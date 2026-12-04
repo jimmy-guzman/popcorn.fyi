@@ -1,5 +1,7 @@
 import type { CellContext } from "@tanstack/react-table";
 
+import type { features } from "@/components/table/table-features";
+
 import { render, screen } from "@/testing/utils";
 
 import { MediaTableCell } from "./media-table-cell";
@@ -10,7 +12,11 @@ describe("MediaTableCell", () => {
       getValue: () => {
         return "tv";
       },
-    } as CellContext<{ id: number; media_type?: string }, string | undefined>;
+    } as CellContext<
+      typeof features,
+      { id: number; media_type?: string },
+      string | undefined
+    >;
 
     await render(<MediaTableCell {...props} />);
 
@@ -22,7 +28,11 @@ describe("MediaTableCell", () => {
       getValue: () => {
         return "movie";
       },
-    } as CellContext<{ id: number; media_type?: string }, string | undefined>;
+    } as CellContext<
+      typeof features,
+      { id: number; media_type?: string },
+      string | undefined
+    >;
 
     await render(<MediaTableCell {...props} />);
 

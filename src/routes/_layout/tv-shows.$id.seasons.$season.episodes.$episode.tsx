@@ -27,11 +27,18 @@ export const Route = createFileRoute(
   },
   loader: async ({ context, params }) => {
     await Promise.all([
-      context.queryClient.ensureQueryData(tvEpisodeOptions(params)),
-      context.queryClient.ensureQueryData(
-        tvSeasonOptions({ id: params.id, season: params.season }),
-      ),
-      context.queryClient.ensureQueryData(tvDetailsOptions(params.id)),
+      context.queryClient.query({
+        ...tvEpisodeOptions(params),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...tvSeasonOptions({ id: params.id, season: params.season }),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...tvDetailsOptions(params.id),
+        staleTime: "static",
+      }),
     ]);
   },
 });

@@ -14,8 +14,14 @@ export const Route = createFileRoute("/_layout/people/$id/")({
   component: RouteComponent,
   loader: async ({ context, params: { id } }) => {
     const [person] = await Promise.all([
-      context.queryClient.ensureQueryData(personDetailsOptions(id)),
-      context.queryClient.ensureQueryData(personCreditsOptions(id)),
+      context.queryClient.query({
+        ...personDetailsOptions(id),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...personCreditsOptions(id),
+        staleTime: "static",
+      }),
     ]);
 
     return { department: person.known_for_department };

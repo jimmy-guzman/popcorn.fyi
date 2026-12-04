@@ -39,11 +39,12 @@ describe("<TvDiscoverList />", () => {
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 
-  it("should show an alert when there are no results", async () => {
+  it("should show an empty state when there are no results", async () => {
     await render(<TvDiscoverList page={1} totalPages={1} tv={[]} />);
 
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "No results available based on your filters.",
-    );
+    expect(screen.getByText("No results")).toBeInTheDocument();
+    expect(
+      screen.getByText("No results available based on your filters."),
+    ).toBeInTheDocument();
   });
 });

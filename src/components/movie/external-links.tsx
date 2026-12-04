@@ -1,9 +1,9 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { cn } from "cn";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { movieExternalOptions } from "@/data/movie/details.external";
-import { cn } from "@/lib/cn";
 
 interface WikipediaButtonProps {
   id: number;
@@ -12,8 +12,8 @@ interface WikipediaButtonProps {
 export const ExternalLinksSkeleton = () => {
   return (
     <>
-      <Skeleton className="h-10 w-10 rounded md:w-32" />
-      <Skeleton className="h-10 w-10 rounded md:w-28" />
+      <Skeleton className="size-10 rounded md:w-32" />
+      <Skeleton className="size-10 rounded md:w-28" />
     </>
   );
 };

@@ -1,13 +1,15 @@
-import type { Header } from "@tanstack/react-table";
+import type { Header, RowData } from "@tanstack/react-table";
 
 import { TableHead } from "@/components/ui/table";
 
+import type { features } from "./table-features";
+
 import { TableHeaderContent } from "./table-header-content";
 
-export const TableColumnHeader = <T,>({
+export const TableColumnHeader = <T extends RowData>({
   header,
 }: {
-  header: Header<T, unknown>;
+  header: Header<typeof features, T>;
 }) => {
   const sorted = header.column.getIsSorted();
   const ariaSort =

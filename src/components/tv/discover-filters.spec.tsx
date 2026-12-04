@@ -1,4 +1,7 @@
+import { http, HttpResponse } from "msw";
+
 import { DiscoverSchema } from "@/data/tv/discover.list";
+import { server } from "@/testing/mocks/server";
 import { render, screen, waitFor } from "@/testing/utils";
 
 import { TvDiscoverFilters } from "./discover-filters";
@@ -113,12 +116,17 @@ describe("TvDiscoverFilters", () => {
   });
 
   it("should name the company chip from a deep link", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () => {
+        return HttpResponse.json({ result: { name: "Marvel Studios" } });
+      }),
+    );
+
     await render(filters, {
       ...discoverRenderOptions,
       initialEntries: [
         '/_layout/tv-shows/discover/_layout?with_companies="420"&watch_region=US',
       ],
-      queryData: [[["company", "details", "420"], { name: "Marvel Studios" }]],
     });
 
     await expect(
@@ -127,12 +135,17 @@ describe("TvDiscoverFilters", () => {
   });
 
   it("should clear the company filter from its active chip", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () => {
+        return HttpResponse.json({ result: { name: "Marvel Studios" } });
+      }),
+    );
+
     const { user } = await render(filters, {
       ...discoverRenderOptions,
       initialEntries: [
         '/_layout/tv-shows/discover/_layout?with_companies="420"&watch_region=US',
       ],
-      queryData: [[["company", "details", "420"], { name: "Marvel Studios" }]],
     });
 
     await user.click(

@@ -17,7 +17,10 @@ export const Route = createFileRoute("/_layout/tv-shows/popular")({
     return { page };
   },
   loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(tvPopularOptions(deps));
+    await context.queryClient.query({
+      ...tvPopularOptions(deps),
+      staleTime: "static",
+    });
   },
   head: () => {
     return {

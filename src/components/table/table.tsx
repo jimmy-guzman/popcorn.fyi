@@ -1,12 +1,6 @@
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import type { ColumnDef, RowData, SortingState } from "@tanstack/react-table";
 
-import {
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { flexRender, useTable } from "@tanstack/react-table";
 import { useState } from "react";
 
 import {
@@ -18,29 +12,27 @@ import {
 } from "@/components/ui/table";
 import { fuzzyFilter } from "@/lib/fuzzy-filter";
 
+import { features } from "./table-features";
 import { TableGlobalFilter } from "./table-global-filter";
 import { TableColumnHeader } from "./table-header";
 
-export const Table = <TData,>({
+export const Table = <TData extends RowData>({
   className,
   columns,
   data,
 }: {
   className?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- TODO: refactor
-  columns: ColumnDef<TData, any>[];
+  columns: ColumnDef<typeof features, TData, any>[];
   data: TData[];
 }) => {
   const [globalFilter, setGlobalFilter] = useState("");
   const [sorting, setSorting] = useState<SortingState>([]);
 
-  // eslint-disable-next-line react-hooks/incompatible-library -- TODO: revisit once eslint rule is stable
-  const table = useReactTable({
+  const table = useTable({
     columns,
     data,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
+    features,
     globalFilterFn: fuzzyFilter,
     onGlobalFilterChange: setGlobalFilter,
     onSortingChange: setSorting,
@@ -78,7 +70,7 @@ export const Table = <TData,>({
               rows.map((row) => {
                 return (
                   <TableRow key={row.id}>
-                    {row.getVisibleCells().map((cell) => {
+                    {row.getAllCells().map((cell) => {
                       return (
                         <TableCell className="tabular-nums" key={cell.id}>
                           {flexRender(
@@ -95,7 +87,7 @@ export const Table = <TData,>({
               <TableRow>
                 <TableCell
                   className="h-24 text-center"
-                  colSpan={table.getVisibleLeafColumns().length || 1}
+                  colSpan={table.getAllLeafColumns().length || 1}
                 >
                   No results.
                 </TableCell>

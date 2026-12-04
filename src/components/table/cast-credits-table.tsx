@@ -1,5 +1,7 @@
 import { createColumnHelper } from "@tanstack/react-table";
 
+import type { features } from "./table-features";
+
 import { MediaTableCell } from "../media/media-table-cell";
 import { Table } from "./table";
 import { TitleNameTableCell } from "./title-name-table-cell";
@@ -17,9 +19,9 @@ interface Credit {
   title?: string;
 }
 
-const columnHelper = createColumnHelper<Credit>();
+const columnHelper = createColumnHelper<typeof features, Credit>();
 
-const columns = [
+const columns = columnHelper.columns([
   columnHelper.accessor("media_type", {
     cell: MediaTableCell,
     enableSorting: false,
@@ -57,7 +59,7 @@ const columns = [
     header: "Episodes",
     sortUndefined: "last",
   }),
-];
+]);
 
 interface CastCreditsTableProps {
   credits: Credit[];

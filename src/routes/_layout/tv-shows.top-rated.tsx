@@ -17,7 +17,10 @@ export const Route = createFileRoute("/_layout/tv-shows/top-rated")({
     return { page };
   },
   loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(tvTopRatedOptions(deps));
+    await context.queryClient.query({
+      ...tvTopRatedOptions(deps),
+      staleTime: "static",
+    });
   },
   head: () => {
     return {

@@ -1,7 +1,7 @@
 import { ShareIcon } from "lucide-react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 
 interface ShareButtonProps {
   /** The title of the content being shared */
@@ -26,13 +26,14 @@ export const ShareButton = ({ title, url }: ShareButtonProps) => {
       });
     } else {
       await navigator.clipboard.writeText(url);
-      toast.success("Link copied to clipboard!");
+      toast.add({ title: "Link copied to clipboard!", type: "success" });
     }
   };
 
   return (
     <Button onClick={handleShare} type="button" variant="outline">
-      <span className="sr-only md:not-sr-only">Share</span> <ShareIcon />
+      <span className="sr-only md:not-sr-only">Share</span>{" "}
+      <ShareIcon data-icon="inline-end" />
     </Button>
   );
 };

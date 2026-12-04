@@ -1,14 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { toast } from "sonner";
+
+import { Toaster } from "@/components/ui/toast";
 
 import { ShareButton } from "./share-button";
-
-vi.mock("sonner", () => {
-  return {
-    toast: { success: vi.fn() },
-  };
-});
 
 describe("ShareButton", () => {
   const title = "Inception";
@@ -46,14 +41,19 @@ describe("ShareButton", () => {
       clipboard: { writeText: writeTextMock },
     });
 
-    render(<ShareButton title={title} url={url} />);
+    render(
+      <>
+        <ShareButton title={title} url={url} />
+        <Toaster />
+      </>,
+    );
 
     await userEvent.click(screen.getByRole("button", { name: /share/i }));
 
     expect(writeTextMock).toHaveBeenCalledExactlyOnceWith(url);
-    expect(toast.success).toHaveBeenCalledExactlyOnceWith(
-      "Link copied to clipboard!",
-    );
+    await expect(
+      screen.findByText("Link copied to clipboard!"),
+    ).resolves.toBeInTheDocument();
   });
 
   it("should render the button with an icon", () => {

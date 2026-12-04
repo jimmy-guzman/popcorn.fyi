@@ -17,7 +17,10 @@ export const Route = createFileRoute("/_layout/movies/top-rated")({
     return { page };
   },
   loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(moviesTopRatedOptions(deps));
+    await context.queryClient.query({
+      ...moviesTopRatedOptions(deps),
+      staleTime: "static",
+    });
   },
   head: () => {
     return {

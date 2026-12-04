@@ -19,7 +19,7 @@ export const SiteNav = () => {
           size="icon"
           variant="ghost"
         >
-          <PopcornIcon className="size-5 shrink-0" />
+          <PopcornIcon aria-hidden />
         </Button>
         <div className="min-w-0 flex-1">
           <SiteNavDesktop items={topNav} />

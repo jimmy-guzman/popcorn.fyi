@@ -36,7 +36,7 @@ export const TableGlobalFilter = ({
           type="button"
           variant="outline"
         >
-          Reset <ListRestartIcon />
+          Reset <ListRestartIcon data-icon="inline-end" />
         </Button>
       ) : null}
     </div>

@@ -6,8 +6,64 @@ cleanupUnusedCatalogs: true
 
 minimumReleaseAgeExclude:
   - "@iconify-json/*"
+  - "@shadcn/registry@0.3.1"
+  - globster@1.0.1
+  - isomorphic-dompurify@4.10.0
+  - knip@6.51.1
+  - lefthook-android-arm64@2.3.1
+  - lefthook-darwin-arm64@2.3.1
+  - lefthook-darwin-x64@2.3.1
+  - lefthook-freebsd-arm64@2.3.1
+  - lefthook-freebsd-x64@2.3.1
+  - lefthook-linux-arm64@2.3.1
+  - lefthook-linux-x64@2.3.1
+  - lefthook-openbsd-arm64@2.3.1
+  - lefthook-openbsd-x64@2.3.1
+  - lefthook-windows-arm64@2.3.1
+  - lefthook-windows-x64@2.3.1
+  - lefthook@2.3.1
+  - shadcn@4.24.1
+  - valibot@1.6.0
+  - "@pnpm/exe.android-arm64@12.27.0"
+  - "@pnpm/exe.android-x64@12.27.0"
+  - "@pnpm/exe.darwin-arm64@12.27.0"
+  - "@pnpm/exe.darwin-x64@12.27.0"
+  - "@pnpm/exe.freebsd-x64@12.27.0"
+  - "@pnpm/exe.linux-arm64-musl@12.27.0"
+  - "@pnpm/exe.linux-arm64@12.27.0"
+  - "@pnpm/exe.linux-loong64@12.27.0"
+  - "@pnpm/exe.linux-ppc64@12.27.0"
+  - "@pnpm/exe.linux-riscv64@12.27.0"
+  - "@pnpm/exe.linux-s390x@12.27.0"
+  - "@pnpm/exe.linux-x64-musl@12.27.0"
+  - "@pnpm/exe.linux-x64@12.27.0"
+  - "@pnpm/exe.netbsd-x64@12.27.0"
+  - "@pnpm/exe.win32-arm64@12.27.0"
+  - "@pnpm/exe.win32-x64@12.27.0"
+  - pnpm@12.27.0
 
 allowBuilds:
   lefthook: true
   msw: true
   unrs-resolver: true
+
+permissions:
+  "@tanstack/devtools-vite":
+    skills: true
+  "@tanstack/match-sorter-utils":
+    skills: true
+  "@tanstack/react-router":
+    skills: [react-router, router-query]
+  "@tanstack/react-start":
+    skills: [react-start]
+  "@tanstack/react-table":
+    skills: [migrate-v8-to-v9, table-state]
+
+skills:
+  dirs:
+    - .agent/skills
+    - .agents/skills
+    - .claude/skills
+    - .cursor/skills
+    - .gemini/skills
+    - .github/skills

@@ -1,4 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
+import { cn } from "cn";
 
 import type { GroupedNavItem, NavItem, SingleNavItem } from "@/config/nav";
 
@@ -11,7 +12,6 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
-import { cn } from "@/lib/cn";
 import { isNavSectionActive } from "@/lib/is-nav-section-active";
 
 function NavTopLevelLink({ item }: { item: SingleNavItem }) {
@@ -31,7 +31,7 @@ function NavTopLevelLink({ item }: { item: SingleNavItem }) {
           />
         }
       >
-        <Icon aria-hidden className="size-5 shrink-0" />
+        <Icon aria-hidden />
         {item.to === "/" ? (
           <span className="sr-only">{item.title}</span>
         ) : (
@@ -55,7 +55,7 @@ function NavGroupedItem({ item }: { item: GroupedNavItem }) {
           "items-center gap-2",
         )}
       >
-        <Icon aria-hidden className="size-5 shrink-0" />
+        <Icon aria-hidden className="size-4" />
         {item.title}
       </NavigationMenuTrigger>
       <NavigationMenuContent>
@@ -78,7 +78,7 @@ function NavGroupedItem({ item }: { item: GroupedNavItem }) {
                     />
                   }
                 >
-                  <SubIcon aria-hidden className="size-4" />
+                  <SubIcon aria-hidden />
                   <span className="text-nowrap">{sub.title}</span>
                 </NavigationMenuLink>
               </li>

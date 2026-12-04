@@ -1,10 +1,12 @@
 import type { CellContext } from "@tanstack/react-table";
 
 import { Link } from "@tanstack/react-router";
+import { cn } from "cn";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { cn } from "@/lib/cn";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
+
+import type { features } from "./table-features";
 
 function initials(label: string) {
   const parts = label.trim().split(/\s+/).filter(Boolean);
@@ -19,13 +21,17 @@ function initials(label: string) {
   return label.slice(0, 2).toUpperCase() || "?";
 }
 
-export const TitleNameTableCell = ({
+export const TitleNameTableCell = <
+  TData extends {
+    id: number;
+    media_type?: string;
+    name?: string;
+    poster_path?: string;
+  },
+>({
   getValue,
   row,
-}: CellContext<
-  { id: number; media_type?: string; name?: string; poster_path?: string },
-  string | undefined
->) => {
+}: CellContext<typeof features, TData, string | undefined>) => {
   const credit = row.original;
   const title = getValue() ?? credit.name ?? "Untitled";
 

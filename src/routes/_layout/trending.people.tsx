@@ -11,7 +11,10 @@ import { seo } from "@/lib/seo";
 export const Route = createFileRoute("/_layout/trending/people")({
   component: RouteComponent,
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(trendingPeopleOptions());
+    await context.queryClient.query({
+      ...trendingPeopleOptions(),
+      staleTime: "static",
+    });
   },
   head: () => {
     return {
