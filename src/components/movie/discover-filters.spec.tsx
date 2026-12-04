@@ -1,4 +1,7 @@
+import { http, HttpResponse } from "msw";
+
 import { DiscoverSchema } from "@/data/movie/discover.list";
+import { server } from "@/testing/mocks/server";
 import { render, screen, waitFor } from "@/testing/utils";
 
 import { MovieDiscoverFilters } from "./discover-filters";
@@ -151,12 +154,17 @@ describe("MovieDiscoverFilters", () => {
   });
 
   it("should name the company chip from a deep link", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () => {
+        return HttpResponse.json({ result: { name: "Marvel Studios" } });
+      }),
+    );
+
     await render(filters, {
       ...discoverRenderOptions,
       initialEntries: [
         '/_layout/movies/discover/_layout?with_companies="420"&watch_region=US',
       ],
-      queryData: [[["company", "details", "420"], { name: "Marvel Studios" }]],
     });
 
     await expect(
@@ -165,12 +173,17 @@ describe("MovieDiscoverFilters", () => {
   });
 
   it("should clear the company filter from its active chip", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () => {
+        return HttpResponse.json({ result: { name: "Marvel Studios" } });
+      }),
+    );
+
     const { user } = await render(filters, {
       ...discoverRenderOptions,
       initialEntries: [
         '/_layout/movies/discover/_layout?with_companies="420"&watch_region=US',
       ],
-      queryData: [[["company", "details", "420"], { name: "Marvel Studios" }]],
     });
 
     await user.click(

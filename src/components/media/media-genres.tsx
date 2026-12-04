@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { cn } from "cn";
 
 import { badgeVariants } from "@/components/ui/badge";
-import { cn } from "@/lib/cn";
 
 interface MediaGenresProps {
   /** List of genres with their IDs and optional names */

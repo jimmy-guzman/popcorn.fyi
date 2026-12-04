@@ -28,9 +28,10 @@ export const Route = createFileRoute("/_layout/collections/$id")({
     },
   },
   loader: async ({ context, params: { id } }) => {
-    const data = await context.queryClient.ensureQueryData(
-      collectionOptions(id),
-    );
+    const data = await context.queryClient.query({
+      ...collectionOptions(id),
+      staleTime: "static",
+    });
 
     return {
       seo: {

@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { noop, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
 
@@ -18,11 +18,12 @@ export const Route = createFileRoute("/_layout/people/$id")({
     },
   },
   loader: async ({ context, params: { id } }) => {
-    const data = await context.queryClient.ensureQueryData(
-      personDetailsOptions(id),
-    );
+    const data = await context.queryClient.query({
+      ...personDetailsOptions(id),
+      staleTime: "static",
+    });
 
-    void context.queryClient.prefetchQuery(personExternalOptions(id));
+    void context.queryClient.query(personExternalOptions(id)).catch(noop);
 
     return {
       seo: {

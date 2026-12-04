@@ -1,4 +1,5 @@
 import { Link, Outlet } from "@tanstack/react-router";
+import { cn } from "cn";
 import { TvMinimalPlayIcon } from "lucide-react";
 import { Suspense } from "react";
 
@@ -10,7 +11,6 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { orEmpty } from "@/lib/array";
-import { cn } from "@/lib/cn";
 import { hasId } from "@/lib/predicates";
 import { quote } from "@/lib/string";
 import { tmdbImageUrl } from "@/lib/tmdb-images";

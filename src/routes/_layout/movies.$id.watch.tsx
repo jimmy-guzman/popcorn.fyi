@@ -8,7 +8,10 @@ export const Route = createFileRoute("/_layout/movies/$id/watch")({
   component: RouteComponent,
 
   loader: async ({ context, params: { id } }) => {
-    await context.queryClient.ensureQueryData(movieProvidersOptions(id));
+    await context.queryClient.query({
+      ...movieProvidersOptions(id),
+      staleTime: "static",
+    });
   },
 });
 

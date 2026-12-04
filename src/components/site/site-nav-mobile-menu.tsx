@@ -18,16 +18,11 @@ import { SiteNavMenuItem } from "./site-nav-menu-item";
 export function SiteNavMobileMenu({ items }: { items: NavItem[] }) {
   return (
     <Drawer>
-      <DrawerTrigger asChild>
-        <Button
-          className="xl:hidden"
-          size="icon-sm"
-          type="button"
-          variant="ghost"
-        >
-          <span className="sr-only">Open Navigation Menu</span>
-          <MenuIcon aria-hidden className="size-5" />
-        </Button>
+      <DrawerTrigger
+        render={<Button className="xl:hidden" size="icon-sm" variant="ghost" />}
+      >
+        <span className="sr-only">Open Navigation Menu</span>
+        <MenuIcon aria-hidden />
       </DrawerTrigger>
       <DrawerContent className="items-stretch px-2 pb-4">
         <DrawerHeader>

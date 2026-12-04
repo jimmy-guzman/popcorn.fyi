@@ -22,7 +22,7 @@ export const SiteNavMenuItemLink = ({ item }: { item: SingleNavItem }) => {
       size="default"
       variant="ghost"
     >
-      <Icon aria-hidden className="size-5 shrink-0" /> {item.title}
+      <Icon aria-hidden data-icon="inline-start" /> {item.title}
     </Button>
   );
 };

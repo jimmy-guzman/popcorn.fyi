@@ -17,7 +17,10 @@ export const Route = createFileRoute("/_layout/tv-shows/airing-today")({
     return { page };
   },
   loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(tvAiringTodayOptions(deps));
+    await context.queryClient.query({
+      ...tvAiringTodayOptions(deps),
+      staleTime: "static",
+    });
   },
   head: () => {
     return {

@@ -31,11 +31,10 @@ export const PersonHero = ({ person }: PersonHeroProps) => {
       </h1>
       <p>Known for {person.known_for_department}</p>
       <Button
-        className="gap-2"
         nativeButton={false}
         render={
           <Link params={{ id: person.id }} to="/people/$id">
-            Details <ArrowRightIcon className="size-4" />
+            Details <ArrowRightIcon data-icon="inline-end" />
           </Link>
         }
       />

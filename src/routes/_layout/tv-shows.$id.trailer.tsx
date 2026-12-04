@@ -8,7 +8,10 @@ import { selectYoutubeTrailer } from "@/lib/tmdb-youtube";
 export const Route = createFileRoute("/_layout/tv-shows/$id/trailer")({
   component: RouteComponent,
   loader: async ({ context, params: { id } }) => {
-    await context.queryClient.ensureQueryData(tvVideosOptions(id));
+    await context.queryClient.query({
+      ...tvVideosOptions(id),
+      staleTime: "static",
+    });
   },
 });
 

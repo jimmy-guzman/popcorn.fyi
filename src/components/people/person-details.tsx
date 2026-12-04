@@ -1,4 +1,5 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { cn } from "cn";
 import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +11,6 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { cn } from "@/lib/cn";
 import { date } from "@/lib/date";
 import { tmdbContent } from "@/lib/tmdb-content";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
@@ -102,9 +102,7 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
       </CardContent>
       <CardFooter className="flex flex-wrap justify-center gap-2 border-0 pt-0 md:justify-start">
         {person.id ? (
-          <Suspense
-            fallback={<Skeleton className="h-10 w-10 rounded md:w-32" />}
-          >
+          <Suspense fallback={<Skeleton className="size-10 rounded md:w-32" />}>
             <WikipediaButton id={person.id} />
           </Suspense>
         ) : null}

@@ -29,8 +29,14 @@ export const Route = createFileRoute("/_layout/tv-shows/$id/seasons/$season/")({
   },
   loader: async ({ context, params }) => {
     await Promise.all([
-      context.queryClient.ensureQueryData(tvSeasonOptions(params)),
-      context.queryClient.ensureQueryData(tvDetailsOptions(params.id)),
+      context.queryClient.query({
+        ...tvSeasonOptions(params),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...tvDetailsOptions(params.id),
+        staleTime: "static",
+      }),
     ]);
   },
 });

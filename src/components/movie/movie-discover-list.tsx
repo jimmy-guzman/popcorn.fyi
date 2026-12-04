@@ -1,6 +1,12 @@
-import { AlertCircleIcon } from "lucide-react";
+import { SearchXIcon } from "lucide-react";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 
 import { ListContent } from "../shared/list-content";
 import { ListPagination } from "../shared/list-pagination";
@@ -37,12 +43,16 @@ export const MovieDiscoverList = ({
       ) : null}
     </div>
   ) : (
-    <Alert variant="destructive">
-      <AlertCircleIcon className="size-6" />
-      <AlertTitle>No results</AlertTitle>
-      <AlertDescription>
-        No results available based on your filters.
-      </AlertDescription>
-    </Alert>
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <SearchXIcon />
+        </EmptyMedia>
+        <EmptyTitle>No results</EmptyTitle>
+        <EmptyDescription>
+          No results available based on your filters.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
   );
 };

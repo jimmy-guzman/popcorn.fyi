@@ -1,6 +1,5 @@
+import { cn } from "cn";
 import { ImageOffIcon } from "lucide-react";
-
-import { cn } from "@/lib/cn";
 
 interface CardImageFallbackProps {
   className?: string;
@@ -16,7 +15,7 @@ export const CardImageFallback = ({ className }: CardImageFallbackProps) => {
       )}
       role="img"
     >
-      <ImageOffIcon aria-hidden className="h-10 w-10" />
+      <ImageOffIcon aria-hidden className="size-10" />
     </div>
   );
 };

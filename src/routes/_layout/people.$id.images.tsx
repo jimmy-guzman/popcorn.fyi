@@ -17,7 +17,10 @@ import { orEmpty } from "@/lib/array";
 export const Route = createFileRoute("/_layout/people/$id/images")({
   component: RouteComponent,
   loader: async ({ context, params: { id } }) => {
-    await context.queryClient.ensureQueryData(personImagesOptions(id));
+    await context.queryClient.query({
+      ...personImagesOptions(id),
+      staleTime: "static",
+    });
   },
 });
 

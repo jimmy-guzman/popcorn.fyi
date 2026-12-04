@@ -14,7 +14,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import HolyLoader from "holy-loader";
 
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toast";
 import { site } from "@/config/site";
 import { seo } from "@/lib/seo";
 
@@ -49,7 +49,7 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
             },
           ]}
         />
-        <Toaster position="bottom-right" />
+        <Toaster />
         <Analytics />
         <SpeedInsights />
         <Scripts />

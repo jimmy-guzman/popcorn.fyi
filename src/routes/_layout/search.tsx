@@ -17,7 +17,10 @@ export const Route = createFileRoute("/_layout/search")({
     return { page, q };
   },
   loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(searchOptions(deps));
+    await context.queryClient.query({
+      ...searchOptions(deps),
+      staleTime: "static",
+    });
   },
   head: ({ match }) => {
     return {

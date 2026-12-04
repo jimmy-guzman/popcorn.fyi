@@ -1,9 +1,7 @@
 import * as React from "react";
-import type { CreateLinkProps } from "@tanstack/react-router";
-import { Link } from "@tanstack/react-router";
+import { cn } from "cn";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -41,9 +39,8 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 
 type PaginationLinkProps = {
   isActive?: boolean;
-  className?: string;
 } & Pick<React.ComponentProps<typeof Button>, "size"> &
-  CreateLinkProps;
+  React.ComponentProps<"a">;
 
 function PaginationLink({
   className,
@@ -58,7 +55,7 @@ function PaginationLink({
       className={cn(className)}
       nativeButton={false}
       render={
-        <Link
+        <a
           aria-current={isActive ? "page" : undefined}
           data-slot="pagination-link"
           data-active={isActive}

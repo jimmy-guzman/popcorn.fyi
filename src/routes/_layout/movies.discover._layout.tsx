@@ -17,10 +17,16 @@ export const Route = createFileRoute("/_layout/movies/discover/_layout")({
   validateSearch: DiscoverSchema,
   loader: async ({ context }) => {
     await Promise.all([
-      context.queryClient.ensureQueryData(movieGenresOptions()),
-      context.queryClient.ensureQueryData(movieProvidersOptions()),
-      context.queryClient.ensureQueryData(regionsOptions()),
-      context.queryClient.ensureQueryData(languagesOptions()),
+      context.queryClient.query({
+        ...movieGenresOptions(),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...movieProvidersOptions(),
+        staleTime: "static",
+      }),
+      context.queryClient.query({ ...regionsOptions(), staleTime: "static" }),
+      context.queryClient.query({ ...languagesOptions(), staleTime: "static" }),
     ]);
   },
   head: () => {

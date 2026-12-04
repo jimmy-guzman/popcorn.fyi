@@ -17,7 +17,10 @@ export const Route = createFileRoute("/_layout/movies/upcoming")({
     return { page };
   },
   loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(moviesUpcomingOptions(deps));
+    await context.queryClient.query({
+      ...moviesUpcomingOptions(deps),
+      staleTime: "static",
+    });
   },
   head: () => {
     return {

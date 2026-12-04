@@ -108,21 +108,35 @@ function Home() {
 export const Route = createFileRoute("/_layout/")({
   component: Home,
   loader: async ({ context }) => {
-    const trending =
-      await context.queryClient.ensureQueryData(trendingAllOptions());
+    const trending = await context.queryClient.query({
+      ...trendingAllOptions(),
+      staleTime: "static",
+    });
     const hero = trending.find(hasId);
 
     if (hero?.media_type === "movie") {
       await Promise.all([
-        context.queryClient.ensureQueryData(movieLogoOptions(hero.id)),
-        context.queryClient.ensureQueryData(movieGenresOptions()),
+        context.queryClient.query({
+          ...movieLogoOptions(hero.id),
+          staleTime: "static",
+        }),
+        context.queryClient.query({
+          ...movieGenresOptions(),
+          staleTime: "static",
+        }),
       ]);
     }
 
     if (hero?.media_type === "tv") {
       await Promise.all([
-        context.queryClient.ensureQueryData(tvLogoOptions(hero.id)),
-        context.queryClient.ensureQueryData(tvGenresOptions()),
+        context.queryClient.query({
+          ...tvLogoOptions(hero.id),
+          staleTime: "static",
+        }),
+        context.queryClient.query({
+          ...tvGenresOptions(),
+          staleTime: "static",
+        }),
       ]);
     }
   },

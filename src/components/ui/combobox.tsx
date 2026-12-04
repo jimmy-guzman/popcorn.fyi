@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
+import { cn } from "cn";
 
-import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import {
   InputGroup,
@@ -280,13 +280,6 @@ function useComboboxAnchor() {
   return React.useRef<HTMLDivElement | null>(null);
 }
 
-type ComboboxNamespace = typeof ComboboxPrimitive & {
-  useFilteredItems: <T = unknown>() => T[];
-};
-
-const useFilteredItems = (ComboboxPrimitive as ComboboxNamespace)
-  .useFilteredItems;
-
 export {
   Combobox,
   ComboboxInput,
@@ -304,5 +297,4 @@ export {
   ComboboxTrigger,
   ComboboxValue,
   useComboboxAnchor,
-  useFilteredItems,
 };

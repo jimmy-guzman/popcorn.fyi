@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { cn } from "cn";
 
 import { buttonVariants } from "@/components/ui/button";
 import { personExternalOptions } from "@/data/people/details.external";
-import { cn } from "@/lib/cn";
 
 interface WikipediaButtonProps {
   id: number;

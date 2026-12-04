@@ -1,4 +1,5 @@
 import { useLocation } from "@tanstack/react-router";
+import { cn } from "cn";
 import { ChevronDownIcon } from "lucide-react";
 
 import type { GroupedNavItem, NavItem } from "@/config/nav";
@@ -9,7 +10,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { cn } from "@/lib/cn";
 import { isNavSectionActive } from "@/lib/is-nav-section-active";
 
 import { SiteNavMenuItemLink } from "./site-nav-menu-item-link";
@@ -34,12 +34,13 @@ const SiteNavCollapsibleMenuItem = ({ item }: { item: GroupedNavItem }) => {
         }
       >
         <span className="flex min-w-0 flex-1 items-center gap-2 text-left">
-          <Icon aria-hidden className="size-5 shrink-0" />
+          <Icon aria-hidden />
           {item.title}
         </span>
         <ChevronDownIcon
           aria-hidden
-          className="size-4 shrink-0 transition-transform group-data-panel-open:rotate-180"
+          className="transition-transform group-data-panel-open:rotate-180"
+          data-icon="inline-end"
         />
       </CollapsibleTrigger>
       <CollapsibleContent>

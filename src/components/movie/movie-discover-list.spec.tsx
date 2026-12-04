@@ -46,10 +46,10 @@ describe("MovieDiscoverList", () => {
     expect(screen.queryByLabelText("Next Page")).not.toBeInTheDocument();
   });
 
-  it("should show an alert message when there are no movies", async () => {
+  it("should show an empty state when there are no movies", async () => {
     await render(<MovieDiscoverList movies={[]} page={1} totalPages={1} />);
 
-    expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(screen.getByText("No results")).toBeInTheDocument();
     expect(
       screen.getByText(/no results available based on your filters/i),
     ).toBeInTheDocument();

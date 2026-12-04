@@ -60,11 +60,10 @@ export const MovieHero = ({
         </div>
       ) : null}
       <Button
-        className="gap-2"
         nativeButton={false}
         render={
           <Link params={{ id: movie.id }} to="/movies/$id">
-            Details <ArrowRightIcon className="size-4" />
+            Details <ArrowRightIcon data-icon="inline-end" />
           </Link>
         }
       />

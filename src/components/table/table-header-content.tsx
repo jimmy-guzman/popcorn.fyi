@@ -1,14 +1,16 @@
-import type { Header } from "@tanstack/react-table";
+import type { Header, RowData } from "@tanstack/react-table";
 
 import { flexRender } from "@tanstack/react-table";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
-export const TableHeaderContent = <T,>({
+import type { features } from "./table-features";
+
+export const TableHeaderContent = <T extends RowData>({
   header,
 }: {
-  header: Header<T, unknown>;
+  header: Header<typeof features, T>;
 }) => {
   if (header.isPlaceholder) {
     return null;
@@ -37,14 +39,14 @@ export const TableHeaderContent = <T,>({
 
   return header.column.getCanSort() ? (
     <Button
-      className="-ml-3 h-8 gap-0 px-3 capitalize"
+      className="-ml-3 h-8 px-3 capitalize"
       onClick={header.column.getToggleSortingHandler()}
       size="sm"
       type="button"
       variant="ghost"
     >
       {headerContent}
-      <SortIcon aria-hidden className="ml-2 size-4 shrink-0" />
+      <SortIcon aria-hidden data-icon="inline-end" />
       <span className="sr-only">{sortDirectionLabel}</span>
     </Button>
   ) : (

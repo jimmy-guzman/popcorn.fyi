@@ -26,7 +26,10 @@ export const Route = createFileRoute("/_layout/movies/discover/_layout/")({
     };
   },
   loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(discoverMoviesOptions(deps));
+    await context.queryClient.query({
+      ...discoverMoviesOptions(deps),
+      staleTime: "static",
+    });
   },
 });
 

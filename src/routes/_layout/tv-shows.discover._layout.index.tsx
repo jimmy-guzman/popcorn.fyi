@@ -23,7 +23,10 @@ export const Route = createFileRoute("/_layout/tv-shows/discover/_layout/")({
     };
   },
   loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(discoverTvOptions(deps));
+    await context.queryClient.query({
+      ...discoverTvOptions(deps),
+      staleTime: "static",
+    });
   },
 });
 

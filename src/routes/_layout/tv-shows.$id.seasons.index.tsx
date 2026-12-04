@@ -26,7 +26,10 @@ import { tmdbImageUrl } from "@/lib/tmdb-images";
 export const Route = createFileRoute("/_layout/tv-shows/$id/seasons/")({
   component: RouteComponent,
   loader: async ({ context, params: { id } }) => {
-    await context.queryClient.ensureQueryData(tvDetailsOptions(id));
+    await context.queryClient.query({
+      ...tvDetailsOptions(id),
+      staleTime: "static",
+    });
   },
 });
 

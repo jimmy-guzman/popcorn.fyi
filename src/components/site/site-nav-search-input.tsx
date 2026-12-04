@@ -57,7 +57,7 @@ export const SiteNavSearchInput = () => {
           value={query}
         />
         <InputGroupAddon align="inline-start">
-          <SearchIcon aria-hidden className="size-4 text-muted-foreground" />
+          <SearchIcon aria-hidden />
         </InputGroupAddon>
       </InputGroup>
     </div>

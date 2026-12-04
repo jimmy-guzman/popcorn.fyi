@@ -1,12 +1,11 @@
-import type { CellContext } from "@tanstack/react-table";
+import type { CellContext, RowData } from "@tanstack/react-table";
 
 import { year } from "@/lib/date";
 
-export const YearTableCell = (
-  props: CellContext<
-    { first_air_date?: string; id: number; release_date?: string },
-    string | undefined
-  >,
+import type { features } from "./table-features";
+
+export const YearTableCell = <TData extends RowData>(
+  props: CellContext<typeof features, TData, string | undefined>,
 ) => {
   const value = props.getValue();
 

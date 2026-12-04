@@ -7,7 +7,10 @@ import { movieCreditsOptions } from "@/data/movie/details.credits";
 export const Route = createFileRoute("/_layout/movies/$id/credits")({
   component: RouteComponent,
   loader: async ({ context, params: { id } }) => {
-    await context.queryClient.ensureQueryData(movieCreditsOptions(id));
+    await context.queryClient.query({
+      ...movieCreditsOptions(id),
+      staleTime: "static",
+    });
   },
 });
 

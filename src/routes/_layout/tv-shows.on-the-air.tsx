@@ -17,7 +17,10 @@ export const Route = createFileRoute("/_layout/tv-shows/on-the-air")({
     return { page };
   },
   loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(tvOnTheAirOptions(deps));
+    await context.queryClient.query({
+      ...tvOnTheAirOptions(deps),
+      staleTime: "static",
+    });
   },
   head: () => {
     return {

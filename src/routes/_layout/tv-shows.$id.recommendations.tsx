@@ -11,7 +11,10 @@ import { hasId } from "@/lib/predicates";
 export const Route = createFileRoute("/_layout/tv-shows/$id/recommendations")({
   component: RouteComponent,
   loader: async ({ context, params: { id } }) => {
-    await context.queryClient.ensureQueryData(tvRecommendationsOptions(id));
+    await context.queryClient.query({
+      ...tvRecommendationsOptions(id),
+      staleTime: "static",
+    });
   },
 });
 
