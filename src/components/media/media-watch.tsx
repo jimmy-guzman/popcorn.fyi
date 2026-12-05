@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { urls } from "@/config/urls";
 
 import { Prose } from "../shared/prose";
@@ -49,7 +50,11 @@ export const MediaWatch = ({ watchProviders }: MediaWatchProps) => (
         ) : null}
       </div>
     ) : (
-      <p>No providers available.</p>
+      <Empty>
+        <EmptyHeader>
+          <EmptyDescription>No providers available.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     )}
 
     <aside>

@@ -1,12 +1,19 @@
+import { VideoOffIcon } from "lucide-react";
 import { isTruthy } from "remeda";
 
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { youtubeVideoUrl } from "@/lib/tmdb-youtube";
 
 interface MediaTrailerDialogProps {
@@ -18,17 +25,9 @@ interface MediaTrailerDialogProps {
 }
 
 const trailerHeading = (trailer: MediaTrailerDialogProps["trailer"]) => {
-  if (!trailer) {
-    return "N/A";
-  }
+  const name = trailer?.name?.trim();
 
-  const name = trailer.name?.trim();
-
-  if (!isTruthy(name)) {
-    return "N/A";
-  }
-
-  return name;
+  return isTruthy(name) ? name : "Trailer";
 };
 
 export const MediaTrailerDialog = ({
@@ -49,22 +48,29 @@ export const MediaTrailerDialog = ({
       <DialogContent className="max-w-5xl sm:max-w-5xl" showCloseButton>
         <DialogHeader>
           <DialogTitle>{heading}</DialogTitle>
-          <DialogDescription>
-            Press ESC key or click outside to close.
-          </DialogDescription>
         </DialogHeader>
         {isTruthy(trailer?.key) ? (
           <iframe
             allow="autoplay; encrypted-media"
             allowFullScreen
-            className="aspect-square size-full rounded sm:aspect-video"
+            className="aspect-video w-full"
             // oxlint-disable-next-line react/iframe-missing-sandbox -- cross-origin YouTube embed needs scripts and same-origin to play; it cannot reach this document
             sandbox="allow-scripts allow-same-origin allow-presentation"
             src={youtubeVideoUrl(trailer.key, { autoplay: true })}
             title={heading}
           />
         ) : (
-          <p>No trailer found.</p>
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <VideoOffIcon />
+              </EmptyMedia>
+              <EmptyTitle>No trailer yet</EmptyTitle>
+              <EmptyDescription>
+                TMDB has no trailer for this title.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         )}
       </DialogContent>
     </Dialog>

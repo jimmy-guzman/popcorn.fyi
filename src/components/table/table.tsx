@@ -2,6 +2,7 @@ import type { ColumnDef, RowData, SortingState } from "@tanstack/react-table";
 import { flexRender, useTable } from "@tanstack/react-table";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import {
   TableBody,
   TableCell,
@@ -15,6 +16,9 @@ import { features } from "./table-features";
 import { TableGlobalFilter } from "./table-global-filter";
 import { TableColumnHeader } from "./table-header";
 
+/** Prolific people have hundreds of credits; render a screenful until asked. */
+const ROW_PREVIEW_LIMIT = 50;
+
 export const Table = <TData extends RowData>({
   className,
   columns,
@@ -27,6 +31,7 @@ export const Table = <TData extends RowData>({
 }) => {
   const [globalFilter, setGlobalFilter] = useState("");
   const [sorting, setSorting] = useState<SortingState>([]);
+  const [showAllRows, setShowAllRows] = useState(false);
 
   const table = useTable({
     columns,
@@ -39,6 +44,7 @@ export const Table = <TData extends RowData>({
   });
 
   const { rows } = table.getRowModel();
+  const visibleRows = showAllRows ? rows : rows.slice(0, ROW_PREVIEW_LIMIT);
 
   return (
     <div className="flex flex-col gap-4">
@@ -62,7 +68,7 @@ export const Table = <TData extends RowData>({
           </TableHeader>
           <TableBody>
             {rows.length > 0 ? (
-              rows.map((row) => (
+              visibleRows.map((row) => (
                 <TableRow key={row.id}>
                   {row.getAllCells().map((cell) => (
                     <TableCell key={cell.id}>
@@ -89,6 +95,20 @@ export const Table = <TData extends RowData>({
           </TableBody>
         </UITable>
       </div>
+      {rows.length > ROW_PREVIEW_LIMIT ? (
+        <div>
+          <Button
+            aria-expanded={showAllRows}
+            onClick={() => {
+              setShowAllRows(!showAllRows);
+            }}
+            type="button"
+            variant="outline"
+          >
+            {showAllRows ? "Show fewer rows" : `Show all ${rows.length} rows`}
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 };

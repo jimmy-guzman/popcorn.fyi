@@ -23,6 +23,7 @@ interface CastListProps {
 export const CastList = ({ cast }: CastListProps) => (
   <ul
     aria-labelledby="cast"
+    id="cast-list"
     className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4"
   >
     {cast.map((person) => {
@@ -31,7 +32,12 @@ export const CastList = ({ cast }: CastListProps) => (
 
       return (
         <li key={person.id}>
-          <Link aria-label={name} params={{ id: person.id }} to="/people/$id">
+          <Link
+            aria-label={name}
+            className="block h-full outline-none hover:ring-2 hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring"
+            params={{ id: person.id }}
+            to="/people/$id"
+          >
             <Card className="h-full" size="sm">
               {isTruthy(person.profile_path) ? (
                 <img

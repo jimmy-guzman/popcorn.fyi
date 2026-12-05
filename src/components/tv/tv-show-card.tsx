@@ -41,42 +41,43 @@ interface TVShowCardProps {
 
 export const TVShowCard = ({ tvShow }: TVShowCardProps) => (
   <HoverCard>
-    <HoverCardTrigger
-      render={
-        <Link
-          aria-label={tvShow.name}
-          params={{ id: tvShow.id }}
-          to="/tv-shows/$id"
-        />
-      }
-    >
-      <Card className="h-full" size="sm">
-        {isTruthy(tvShow.poster_path) ? (
-          <img
-            alt={tvShow.name ?? ""}
-            className="aspect-2/3 w-full shrink-0 object-cover"
-            src={tmdbImageUrl(tvShow.poster_path, "w500")}
-          />
-        ) : (
-          <CardImageFallback />
-        )}
-        <CardHeader>
-          <CardTitle>{tvShow.name}</CardTitle>
-          <CardDescription>
-            {isTruthy(tvShow.first_air_date)
-              ? year(tvShow.first_air_date)
-              : "N/A"}{" "}
-            ·{" "}
-            <MediaRating
-              average={tvShow.vote_average}
-              count={tvShow.vote_count}
+    <HoverCardTrigger render={<div className="h-full" />}>
+      <Link
+        aria-label={tvShow.name}
+        className="block h-full outline-none hover:ring-2 hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring"
+        params={{ id: tvShow.id }}
+        to="/tv-shows/$id"
+      >
+        <Card className="h-full" size="sm">
+          {isTruthy(tvShow.poster_path) ? (
+            <img
+              alt={tvShow.name ?? ""}
+              className="aspect-2/3 w-full shrink-0 object-cover"
+              decoding="async"
+              loading="lazy"
+              src={tmdbImageUrl(tvShow.poster_path, "w500")}
             />
-          </CardDescription>
-          <CardAction>
-            <MediaType mediaType={tvShow.media_type} />
-          </CardAction>
-        </CardHeader>
-      </Card>
+          ) : (
+            <CardImageFallback />
+          )}
+          <CardHeader>
+            <CardTitle>{tvShow.name}</CardTitle>
+            <CardDescription>
+              {isTruthy(tvShow.first_air_date)
+                ? year(tvShow.first_air_date)
+                : "N/A"}{" "}
+              ·{" "}
+              <MediaRating
+                average={tvShow.vote_average}
+                count={tvShow.vote_count}
+              />
+            </CardDescription>
+            <CardAction>
+              <MediaType mediaType={tvShow.media_type} />
+            </CardAction>
+          </CardHeader>
+        </Card>
+      </Link>
     </HoverCardTrigger>
     <HoverCardContent align="start" className="w-96" side="right">
       <MediaPreview

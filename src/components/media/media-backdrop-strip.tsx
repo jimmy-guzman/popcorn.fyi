@@ -49,6 +49,7 @@ const MediaBackdropStrip = ({
         <img
           alt=""
           className="absolute inset-0 size-full object-cover"
+          fetchPriority="high"
           src={tmdbImageUrl(backdropPath, "w1280")}
         />
       ) : null}

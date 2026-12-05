@@ -47,36 +47,43 @@ export const MovieCard = ({ movie }: MovieCardProps) => {
 
   return (
     <HoverCard>
-      <HoverCardTrigger
-        render={
-          <Link aria-label={title} params={{ id: movie.id }} to="/movies/$id" />
-        }
-      >
-        <Card className="h-full" size="sm">
-          {isTruthy(movie.poster_path) ? (
-            <img
-              alt={title}
-              className="aspect-2/3 w-full shrink-0 object-cover"
-              src={tmdbImageUrl(movie.poster_path, "w500")}
-            />
-          ) : (
-            <CardImageFallback />
-          )}
-          <CardHeader>
-            <CardTitle>{title}</CardTitle>
-            <CardDescription>
-              {isTruthy(movie.release_date) ? year(movie.release_date) : "N/A"}{" "}
-              ·{" "}
-              <MediaRating
-                average={movie.vote_average}
-                count={movie.vote_count}
+      <HoverCardTrigger render={<div className="h-full" />}>
+        <Link
+          aria-label={title}
+          className="block h-full outline-none hover:ring-2 hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring"
+          params={{ id: movie.id }}
+          to="/movies/$id"
+        >
+          <Card className="h-full" size="sm">
+            {isTruthy(movie.poster_path) ? (
+              <img
+                alt={title}
+                className="aspect-2/3 w-full shrink-0 object-cover"
+                decoding="async"
+                loading="lazy"
+                src={tmdbImageUrl(movie.poster_path, "w500")}
               />
-            </CardDescription>
-            <CardAction>
-              <MediaType mediaType={movie.media_type} />
-            </CardAction>
-          </CardHeader>
-        </Card>
+            ) : (
+              <CardImageFallback />
+            )}
+            <CardHeader>
+              <CardTitle>{title}</CardTitle>
+              <CardDescription>
+                {isTruthy(movie.release_date)
+                  ? year(movie.release_date)
+                  : "N/A"}{" "}
+                ·{" "}
+                <MediaRating
+                  average={movie.vote_average}
+                  count={movie.vote_count}
+                />
+              </CardDescription>
+              <CardAction>
+                <MediaType mediaType={movie.media_type} />
+              </CardAction>
+            </CardHeader>
+          </Card>
+        </Link>
       </HoverCardTrigger>
       <HoverCardContent align="start" className="w-96" side="right">
         <MediaPreview

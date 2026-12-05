@@ -12,16 +12,16 @@ describe(ListPagination, () => {
     expect(screen.getByText("5")).toBeInTheDocument();
   });
 
-  it("should hide 'Previous' button on the first page", async () => {
+  it("should not link to a previous page on the first page", async () => {
     await render(<ListPagination page={1} totalPages={5} />);
 
-    expect(screen.queryByLabelText("Previous page")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Previous page")).not.toHaveAttribute("href");
   });
 
-  it("should hide 'Next' button on the last page", async () => {
+  it("should not link to a next page on the last page", async () => {
     await render(<ListPagination page={5} totalPages={5} />);
 
-    expect(screen.queryByLabelText("Next page")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Next page")).not.toHaveAttribute("href");
   });
 
   it("should render ellipsis when pagination is large", async () => {
