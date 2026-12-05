@@ -3,6 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import { FontaineTransform } from "fontaine";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import { configDefaults } from "vitest/config";
@@ -13,6 +14,13 @@ export default defineConfig({
   },
   plugins: [
     devtools(),
+    FontaineTransform.vite({
+      fallbacks: {
+        "Departure Mono": ["Courier New"],
+        "IBM Plex Sans Variable": ["Arial"],
+      },
+      resolvePath: (id) => new URL(`public${id}`, import.meta.url),
+    }),
     tailwindcss(),
     tanstackStart(),
     nitro(),

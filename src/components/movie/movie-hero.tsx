@@ -45,9 +45,7 @@ export const MovieHero = ({
         <span className="sr-only">{movie.title}</span>
       </h1>
     ) : (
-      <h1 className="text-5xl font-bold text-pretty lg:text-7xl">
-        {movie.title}
-      </h1>
+      <h1 className="text-5xl text-pretty lg:text-7xl">{movie.title}</h1>
     )}
     <p className="line-clamp-3 max-w-2xl">{movie.overview}</p>
     {genres && genres.length > 0 ? (

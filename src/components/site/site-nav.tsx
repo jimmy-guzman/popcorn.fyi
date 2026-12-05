@@ -8,6 +8,7 @@ import { site } from "@/config/site";
 import { SiteNavDesktop } from "./site-nav-desktop";
 import { SiteNavMobileMenu } from "./site-nav-mobile-menu";
 import { SiteNavSearchInput } from "./site-nav-search-input";
+import { ThemeToggle } from "./theme-toggle";
 
 export const SiteNav = () => (
   <nav className="sticky top-0 z-50 flex w-full min-w-0 flex-nowrap items-center justify-between gap-3 border-b border-border bg-background px-3 py-2">
@@ -26,6 +27,7 @@ export const SiteNav = () => (
 
     <div className="flex shrink-0 items-center gap-2">
       <SiteNavSearchInput />
+      <ThemeToggle />
       <SiteNavMobileMenu items={topNav} />
     </div>
   </nav>

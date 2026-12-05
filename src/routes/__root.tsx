@@ -5,6 +5,7 @@ import {
   createRootRouteWithContext,
   HeadContent,
   Outlet,
+  ScriptOnce,
   Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
@@ -15,11 +16,14 @@ import type { ReactNode } from "react";
 
 import { NotFound } from "@/components/shared/not-found";
 import { SiteLayout } from "@/components/site/site-layout";
+import { THEME_STORAGE_KEY } from "@/components/site/theme-toggle";
 import { Toaster } from "@/components/ui/toast";
 import { site } from "@/config/site";
 import { seo } from "@/lib/seo";
 
 import rootCSS from "@/styles/global.css?url";
+
+const applyStoredTheme = `document.documentElement.classList.toggle("dark", localStorage.getItem("${THEME_STORAGE_KEY}") !== "light")`;
 
 const RootNotFound = () => (
   <SiteLayout>
@@ -34,12 +38,13 @@ const RootComponent = () => (
 );
 
 const RootDocument = ({ children }: Readonly<{ children: ReactNode }>) => (
-  <html className="dark" lang="en">
+  <html className="dark" lang="en" suppressHydrationWarning>
     <HolyLoader color="var(--primary)" ignoreSearchParams />
     <head>
       <HeadContent />
     </head>
     <body className="bg-background">
+      <ScriptOnce>{applyStoredTheme}</ScriptOnce>
       {children}
       <TanStackDevtools
         plugins={[
@@ -67,7 +72,16 @@ export const Route = createRootRouteWithContext<{
   component: RootComponent,
   notFoundComponent: RootNotFound,
   head: () => ({
-    links: [{ href: rootCSS, rel: "stylesheet" }],
+    links: [
+      {
+        as: "font",
+        crossOrigin: "anonymous",
+        href: "/fonts/departure-mono/DepartureMono-Regular.woff2",
+        rel: "preload",
+        type: "font/woff2",
+      },
+      { href: rootCSS, rel: "stylesheet" },
+    ],
     meta: [
       {
         charSet: "utf-8",
