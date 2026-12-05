@@ -59,6 +59,8 @@ permissions:
   "@tanstack/react-table":
     skills: true
 
+  ultracite:
+    skills: true
 skills:
   dirs:
     - .agent/skills
