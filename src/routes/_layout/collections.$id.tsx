@@ -20,12 +20,48 @@ import { seo } from "@/lib/seo";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 import { PathParamsSchema } from "@/schemas/path-params";
 
+const RouteComponent = () => {
+  const { id } = Route.useParams();
+  const { data: collection } = useSuspenseQuery(collectionOptions(id));
+  const parts = orEmpty(collection.parts).toSorted((a, b) =>
+    (a.release_date ?? "").localeCompare(b.release_date ?? ""),
+  );
+
+  return (
+    <div className="flex flex-col gap-8">
+      <Prose>
+        <h1>{collection.name}</h1>
+        {collection.overview ? <p>{collection.overview}</p> : null}
+      </Prose>
+      {parts.length > 0 ? (
+        <ListContent>
+          {parts.map((movie) => (
+            <li key={movie.id}>
+              <MovieCard movie={movie} />
+            </li>
+          ))}
+        </ListContent>
+      ) : (
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <LayersIcon />
+            </EmptyMedia>
+            <EmptyTitle>No movies yet</EmptyTitle>
+            <EmptyDescription>
+              TMDB has no movies listed in this collection.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
+    </div>
+  );
+};
+
 export const Route = createFileRoute("/_layout/collections/$id")({
   component: RouteComponent,
   params: {
-    parse: (params) => {
-      return v.parse(PathParamsSchema, params);
-    },
+    parse: (params) => v.parse(PathParamsSchema, params),
   },
   loader: async ({ context, params: { id } }) => {
     const data = await context.queryClient.query({
@@ -43,45 +79,7 @@ export const Route = createFileRoute("/_layout/collections/$id")({
       },
     };
   },
-  head: ({ loaderData }) => {
-    return {
-      meta: loaderData ? seo(loaderData.seo) : undefined,
-    };
-  },
+  head: ({ loaderData }) => ({
+    meta: loaderData ? seo(loaderData.seo) : undefined,
+  }),
 });
-
-function RouteComponent() {
-  const { id } = Route.useParams();
-  const { data: collection } = useSuspenseQuery(collectionOptions(id));
-  const parts = orEmpty(collection.parts).toSorted((a, b) => {
-    return (a.release_date ?? "").localeCompare(b.release_date ?? "");
-  });
-
-  return (
-    <div className="flex flex-col gap-8">
-      <Prose>
-        <h1>{collection.name}</h1>
-        {collection.overview ? <p>{collection.overview}</p> : null}
-      </Prose>
-      {parts.length > 0 ? (
-        <ListContent>
-          {parts.map((movie) => {
-            return <MovieCard key={movie.id} movie={movie} />;
-          })}
-        </ListContent>
-      ) : (
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <LayersIcon />
-            </EmptyMedia>
-            <EmptyTitle>No movies yet</EmptyTitle>
-            <EmptyDescription>
-              TMDB has no movies listed in this collection.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      )}
-    </div>
-  );
-}

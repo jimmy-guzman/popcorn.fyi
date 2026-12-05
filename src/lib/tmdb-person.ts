@@ -32,11 +32,10 @@ const calculateNotabilityScore = ({
   return qualityScore + trendingBonus;
 };
 
-const sortByNotability = <T extends NotabilityMetrics>(items: T[]) => {
-  return items.toSorted((a, b) => {
-    return calculateNotabilityScore(b) - calculateNotabilityScore(a);
-  });
-};
+const sortByNotability = <T extends NotabilityMetrics>(items: T[]) =>
+  items.toSorted(
+    (a, b) => calculateNotabilityScore(b) - calculateNotabilityScore(a),
+  );
 
 const isSignificantRole = ({
   episode_count = 0,
@@ -44,9 +43,13 @@ const isSignificantRole = ({
   order = 0,
   vote_count = 0,
 }: RoleMetrics) => {
-  if (vote_count <= 0) return false;
+  if (vote_count <= 0) {
+    return false;
+  }
 
-  if (media_type === "tv") return episode_count > MIN_EPISODE_COUNT;
+  if (media_type === "tv") {
+    return episode_count > MIN_EPISODE_COUNT;
+  }
 
   return order < MAX_CAST_ORDER;
 };
@@ -65,9 +68,9 @@ export const getKnownForHighlights = (
     return limit(unique(rankedCastWork, "id"), count);
   }
 
-  const departmentCrewWork = crew.filter((work) => {
-    return work.department === department;
-  });
+  const departmentCrewWork = crew.filter(
+    (work) => work.department === department,
+  );
 
   const rankedCrewWork = sortByNotability(departmentCrewWork);
 

@@ -22,11 +22,8 @@ const trendingAllFn = createServerFn({ method: "GET" }).handler(async () => {
   return limit(shuffle(topTrending), TRENDING_PREVIEW_LIMIT);
 });
 
-export const trendingAllOptions = () => {
-  return queryOptions({
-    queryFn: () => {
-      return trendingAllFn();
-    },
+export const trendingAllOptions = () =>
+  queryOptions({
+    queryFn: () => trendingAllFn(),
     queryKey: ["trending", "list"],
   });
-};

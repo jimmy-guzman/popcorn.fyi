@@ -15,18 +15,18 @@ export const PeopleList = ({
     profile_path?: string;
   }[];
   title: string;
-}) => {
-  return (
-    <div className="grid grid-cols-1 gap-8">
-      <Prose>
-        <h1>{title}</h1>
-        <p>{description}</p>
-      </Prose>
-      <ListContent>
-        {people.map((person) => {
-          return <PersonCard key={person.id} person={person} />;
-        })}
-      </ListContent>
-    </div>
-  );
-};
+}) => (
+  <div className="grid grid-cols-1 gap-8">
+    <Prose>
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </Prose>
+    <ListContent>
+      {people.map((person) => (
+        <li key={person.id}>
+          <PersonCard person={person} />
+        </li>
+      ))}
+    </ListContent>
+  </div>
+);

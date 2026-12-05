@@ -17,11 +17,8 @@ const movieGenresFn = createServerFn({ method: "GET" }).handler(
   },
 );
 
-export const movieGenresOptions = () => {
-  return queryOptions({
-    queryFn: () => {
-      return movieGenresFn();
-    },
+export const movieGenresOptions = () =>
+  queryOptions({
+    queryFn: () => movieGenresFn(),
     queryKey: ["movie", "genres", "list"],
   });
-};

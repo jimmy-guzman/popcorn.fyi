@@ -2,14 +2,13 @@ import { useLocation } from "@tanstack/react-router";
 import { cn } from "cn";
 import { ChevronDownIcon } from "lucide-react";
 
-import type { GroupedNavItem, NavItem } from "@/config/nav";
-
 import { Button } from "@/components/ui/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import type { GroupedNavItem, NavItem } from "@/config/nav";
 import { isNavSectionActive } from "@/lib/is-nav-section-active";
 
 import { SiteNavMenuItemLink } from "./site-nav-menu-item-link";
@@ -45,13 +44,11 @@ const SiteNavCollapsibleMenuItem = ({ item }: { item: GroupedNavItem }) => {
       </CollapsibleTrigger>
       <CollapsibleContent>
         <ul className="flex flex-col gap-0.5 pt-1 pl-2">
-          {item.items.map((sub) => {
-            return (
-              <li key={sub.to}>
-                <SiteNavMenuItemLink item={sub} />
-              </li>
-            );
-          })}
+          {item.items.map((sub) => (
+            <li key={sub.to}>
+              <SiteNavMenuItemLink item={sub} />
+            </li>
+          ))}
         </ul>
       </CollapsibleContent>
     </Collapsible>

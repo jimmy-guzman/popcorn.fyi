@@ -7,6 +7,4 @@ const countFormatter = new Intl.NumberFormat("en");
  *
  * @returns The grouped count, e.g. `12,043`.
  */
-export const count = (value: number) => {
-  return countFormatter.format(value);
-};
+export const count = (value: number) => countFormatter.format(value);

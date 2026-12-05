@@ -1,11 +1,8 @@
-import type * as v from "valibot";
-
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo } from "react";
+import type * as v from "valibot";
 
 import type { ActiveFilter } from "@/components/shared/discover-active-filters";
-import type { DiscoverSchema } from "@/data/movie/discover.list";
-
 import { DiscoverActiveFilters } from "@/components/shared/discover-active-filters";
 import { DiscoverCompanyCombobox } from "@/components/shared/discover-company-combobox";
 import { DiscoverCompanyLabel } from "@/components/shared/discover-company-label";
@@ -13,6 +10,7 @@ import { DiscoverDateField } from "@/components/shared/discover-date-field";
 import { DiscoverFilterCombobox } from "@/components/shared/discover-filter-combobox";
 import { DiscoverFiltersPanel } from "@/components/shared/discover-filters-panel";
 import { Field, FieldLabel } from "@/components/ui/field";
+import type { DiscoverSchema } from "@/data/movie/discover.list";
 
 type MovieDiscoverPatch = Partial<v.InferInput<typeof DiscoverSchema>>;
 type MovieSortBy = v.InferOutput<typeof DiscoverSchema>["sort_by"];
@@ -37,13 +35,7 @@ const sortOptions: { label: string; value: MovieSortBy }[] = [
 const labelFor = (
   options: { label: string; value: string }[],
   value: string | undefined,
-) => {
-  return (
-    options.find((option) => {
-      return option.value === value;
-    })?.label ?? value
-  );
-};
+) => options.find((option) => option.value === value)?.label ?? value;
 
 interface MovieDiscoverFiltersOptions {
   genres: {
@@ -80,57 +72,52 @@ export const MovieDiscoverFilters = ({
 
   const setFilters = (patch: MovieDiscoverPatch) => {
     void navigate({
-      search: (prev) => {
-        return { ...prev, ...patch, page: undefined };
-      },
+      search: (prev) => ({ ...prev, ...patch, page: undefined }),
       to: ".",
     });
   };
 
-  const genreOptions = useMemo(() => {
-    return genres.map((genre) => {
-      return { label: genre.name ?? String(genre.id), value: String(genre.id) };
-    });
-  }, [genres]);
+  const genreOptions = useMemo(
+    () =>
+      genres.map((genre) => ({
+        label: genre.name ?? String(genre.id),
+        value: String(genre.id),
+      })),
+    [genres],
+  );
 
-  const languageOptions = useMemo(() => {
-    return languages
-      .filter((language) => {
-        return language.iso_639_1 !== undefined;
-      })
-      .map((language) => {
-        return {
+  const languageOptions = useMemo(
+    () =>
+      languages
+        .filter((language) => language.iso_639_1 !== undefined)
+        .map((language) => ({
           label: language.english_name ?? String(language.iso_639_1),
           value: String(language.iso_639_1),
-        };
-      });
-  }, [languages]);
+        })),
+    [languages],
+  );
 
-  const providerOptions = useMemo(() => {
-    return providers
-      .filter((provider) => {
-        return provider.provider_id !== undefined;
-      })
-      .map((provider) => {
-        return {
+  const providerOptions = useMemo(
+    () =>
+      providers
+        .filter((provider) => provider.provider_id !== undefined)
+        .map((provider) => ({
           label: provider.provider_name ?? String(provider.provider_id),
           value: String(provider.provider_id),
-        };
-      });
-  }, [providers]);
+        })),
+    [providers],
+  );
 
-  const regionOptions = useMemo(() => {
-    return regions
-      .filter((region) => {
-        return region.iso_3166_1 !== undefined;
-      })
-      .map((region) => {
-        return {
+  const regionOptions = useMemo(
+    () =>
+      regions
+        .filter((region) => region.iso_3166_1 !== undefined)
+        .map((region) => ({
           label: region.english_name ?? String(region.iso_3166_1),
           value: String(region.iso_3166_1),
-        };
-      });
-  }, [regions]);
+        })),
+    [regions],
+  );
 
   const activeFilters: ActiveFilter[] = [];
 
@@ -138,7 +125,7 @@ export const MovieDiscoverFilters = ({
     activeFilters.push({
       key: "with_genres",
       label: "Genre",
-      onClear: () => {
+      handleClear: () => {
         setFilters({ with_genres: undefined });
       },
       value: labelFor(genreOptions, search.with_genres) ?? "",
@@ -149,7 +136,7 @@ export const MovieDiscoverFilters = ({
     activeFilters.push({
       key: "with_original_language",
       label: "Language",
-      onClear: () => {
+      handleClear: () => {
         setFilters({ with_original_language: undefined });
       },
       value: labelFor(languageOptions, search.with_original_language) ?? "",
@@ -160,7 +147,7 @@ export const MovieDiscoverFilters = ({
     activeFilters.push({
       key: "with_watch_providers",
       label: "Provider",
-      onClear: () => {
+      handleClear: () => {
         setFilters({ with_watch_providers: undefined });
       },
       value: labelFor(providerOptions, search.with_watch_providers) ?? "",
@@ -173,7 +160,7 @@ export const MovieDiscoverFilters = ({
     activeFilters.push({
       key: "with_companies",
       label: "Company",
-      onClear: () => {
+      handleClear: () => {
         setFilters({ with_companies: undefined });
       },
       value: <DiscoverCompanyLabel id={withCompanies} />,
@@ -184,7 +171,7 @@ export const MovieDiscoverFilters = ({
     activeFilters.push({
       key: "primary_release_date_gte",
       label: "From",
-      onClear: () => {
+      handleClear: () => {
         setFilters({ primary_release_date_gte: undefined });
       },
       value: search.primary_release_date_gte,
@@ -195,7 +182,7 @@ export const MovieDiscoverFilters = ({
     activeFilters.push({
       key: "primary_release_date_lte",
       label: "To",
-      onClear: () => {
+      handleClear: () => {
         setFilters({ primary_release_date_lte: undefined });
       },
       value: search.primary_release_date_lte,

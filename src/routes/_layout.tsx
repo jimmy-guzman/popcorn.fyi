@@ -10,18 +10,16 @@ import { SiteNav } from "@/components/site/site-nav";
  *
  * @returns The layout structure including navigation, content area, and footer.
  */
-function LayoutComponent() {
-  return (
-    <div className="container mx-auto">
-      <SiteNav />
-      <main className="min-h-screen p-4 pb-16">
-        <Outlet />
-      </main>
-      <SiteFooter />
-      <ScrollTop />
-    </div>
-  );
-}
+const LayoutComponent = () => (
+  <div className="container mx-auto">
+    <SiteNav />
+    <main className="min-h-screen p-4 pb-16">
+      <Outlet />
+    </main>
+    <SiteFooter />
+    <ScrollTop />
+  </div>
+);
 
 export const Route = createFileRoute("/_layout")({
   component: LayoutComponent,

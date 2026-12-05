@@ -7,6 +7,13 @@
       "source": "shadcn/ui",
       "sourceType": "github"
     },
+    "ultracite": {
+      "commit": "f20c7465f610bd6eaa1cc77451ac34ef6ad2d61c",
+      "computedHash": "30a634141d0b85e8d149811e80c98e045d28ddbd132217f38f461c6aaacf2951",
+      "skillPath": "skills/ultracite/SKILL.md",
+      "source": "haydenbleasel/ultracite",
+      "sourceType": "github"
+    },
     "vercel-composition-patterns": {
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
       "computedHash": "f711ed8b16162eaa712abbcdbbae6c926f86c57e60127735fecc3ad0dd85b3fa",

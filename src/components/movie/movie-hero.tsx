@@ -27,46 +27,44 @@ export const MovieHero = ({
   isTrending,
   logo,
   movie,
-}: MovieHeroProps) => {
-  return (
-    <MediaBackdropStrip
-      aria-label={movie.title}
-      backdropPath={movie.backdrop_path}
-      role={movie.backdrop_path ? "img" : undefined}
-    >
-      <div className="flex w-full justify-end gap-2">
-        {isTrending && <TrendingBadge />}
-        <MediaType mediaType={movie.media_type} />
+}: MovieHeroProps) => (
+  <MediaBackdropStrip
+    aria-label={movie.title}
+    backdropPath={movie.backdrop_path}
+    role={movie.backdrop_path ? "img" : undefined}
+  >
+    <div className="flex w-full justify-end gap-2">
+      {isTrending && <TrendingBadge />}
+      <MediaType mediaType={movie.media_type} />
+    </div>
+    {logo?.filePath ? (
+      <h1 className="flex h-24 items-center lg:h-32">
+        <img
+          alt=""
+          aria-hidden
+          className="max-h-full w-auto object-contain drop-shadow-lg"
+          src={tmdbImageUrl(logo.filePath, "w500")}
+        />
+        <span className="sr-only">{movie.title}</span>
+      </h1>
+    ) : (
+      <h1 className="text-5xl font-bold text-pretty lg:text-7xl">
+        {movie.title}
+      </h1>
+    )}
+    <p>{movie.overview}</p>
+    {genres && genres.length > 0 ? (
+      <div className="flex flex-wrap justify-center gap-2">
+        <MediaGenres genres={genres} media="movies" />
       </div>
-      {logo?.filePath ? (
-        <h1 className="flex h-24 items-center lg:h-32">
-          <img
-            alt=""
-            aria-hidden
-            className="max-h-full w-auto object-contain drop-shadow-lg"
-            src={tmdbImageUrl(logo.filePath, "w500")}
-          />
-          <span className="sr-only">{movie.title}</span>
-        </h1>
-      ) : (
-        <h1 className="text-5xl font-bold text-pretty lg:text-7xl">
-          {movie.title}
-        </h1>
-      )}
-      <p>{movie.overview}</p>
-      {genres && genres.length > 0 ? (
-        <div className="flex flex-wrap justify-center gap-2">
-          <MediaGenres genres={genres} media="movies" />
-        </div>
-      ) : null}
-      <Button
-        nativeButton={false}
-        render={
-          <Link params={{ id: movie.id }} to="/movies/$id">
-            Details <ArrowRightIcon data-icon="inline-end" />
-          </Link>
-        }
-      />
-    </MediaBackdropStrip>
-  );
-};
+    ) : null}
+    <Button
+      nativeButton={false}
+      render={
+        <Link params={{ id: movie.id }} to="/movies/$id">
+          Details <ArrowRightIcon data-icon="inline-end" />
+        </Link>
+      }
+    />
+  </MediaBackdropStrip>
+);

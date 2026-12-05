@@ -2,9 +2,7 @@ import * as v from "valibot";
 
 const EmptyString = v.pipe(
   v.literal(""),
-  v.transform(() => {
-    return undefined;
-  }),
+  v.transform((value) => value || undefined),
 );
 
 /**
@@ -26,15 +24,11 @@ export const Filter = v.optional(
  */
 export const NullableString = v.pipe(
   v.nullish(v.string()),
-  v.transform((value) => {
-    return value ?? undefined;
-  }),
+  v.transform((value) => value ?? undefined),
 );
 
 /** Numeric counterpart to {@link NullableString}. */
 export const NullableNumber = v.pipe(
   v.nullish(v.number()),
-  v.transform((value) => {
-    return value ?? undefined;
-  }),
+  v.transform((value) => value ?? undefined),
 );

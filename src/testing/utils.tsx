@@ -1,8 +1,5 @@
-import type { AnyValidator } from "@tanstack/react-router";
-import type { RenderOptions } from "@testing-library/react";
-import type { ReactElement, ReactNode } from "react";
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { AnyValidator } from "@tanstack/react-router";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -10,8 +7,10 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
+import type { RenderOptions } from "@testing-library/react";
 import { act, cleanup, render } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import type { ReactElement, ReactNode } from "react";
 import { useMemo } from "react";
 import { afterEach } from "vitest";
 
@@ -30,7 +29,6 @@ interface WrapperProps {
   validateSearch?: AnyValidator;
 }
 
-// eslint-disable-next-line react-refresh/only-export-components -- this is only used in tests.
 const Wrapper = ({
   children,
   initialEntries,
@@ -39,7 +37,7 @@ const Wrapper = ({
   validateSearch,
 }: WrapperProps) => {
   const { queryClient, router } = useMemo(() => {
-    const queryClient = new QueryClient({
+    const client = new QueryClient({
       defaultOptions: {
         queries: {
           retry: false,
@@ -49,26 +47,22 @@ const Wrapper = ({
 
     if (queryData) {
       for (const [key, data] of queryData) {
-        queryClient.setQueryData(key, data);
+        client.setQueryData(key, data);
       }
     }
 
     const rootRoute = createRootRoute();
     const testingRoute = createRoute({
-      getParentRoute: () => {
-        return rootRoute;
-      },
+      getParentRoute: () => rootRoute,
       path,
       validateSearch,
-      component: () => {
-        return children;
-      },
+      component: () => children,
     });
 
     return {
-      queryClient,
+      queryClient: client,
       router: createRouter({
-        context: { queryClient },
+        context: { queryClient: client },
         history: createMemoryHistory({ initialEntries }),
         routeTree: rootRoute.addChildren([testingRoute]),
       }),
@@ -92,24 +86,22 @@ const customRender = async (
     ...options
   }: Omit<RenderOptions, "wrapper"> & Partial<WrapperProps> = {},
 ) => {
-  // eslint-disable-next-line @typescript-eslint/require-await -- prevents was not wrapped in act(...).
-  const result = await act(async () => {
-    return render(ui, {
-      wrapper: ({ children }) => {
-        return (
-          <Wrapper
-            initialEntries={initialEntries}
-            path={path}
-            queryData={queryData}
-            validateSearch={validateSearch}
-          >
-            {children}
-          </Wrapper>
-        );
-      },
+  // oxlint-disable-next-line require-await -- prevents was not wrapped in act(...).
+  const result = await act(async () =>
+    render(ui, {
+      wrapper: ({ children }) => (
+        <Wrapper
+          initialEntries={initialEntries}
+          path={path}
+          queryData={queryData}
+          validateSearch={validateSearch}
+        >
+          {children}
+        </Wrapper>
+      ),
       ...options,
-    });
-  });
+    }),
+  );
 
   return {
     user: userEvent.setup(),

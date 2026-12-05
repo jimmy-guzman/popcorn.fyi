@@ -56,13 +56,8 @@ const discoverTvFn = createServerFn({ method: "GET" })
     return data;
   });
 
-export const discoverTvOptions = (
-  query: v.InferInput<typeof DiscoverSchema>,
-) => {
-  return queryOptions({
-    queryFn: () => {
-      return discoverTvFn({ data: query });
-    },
+export const discoverTvOptions = (query: v.InferInput<typeof DiscoverSchema>) =>
+  queryOptions({
+    queryFn: () => discoverTvFn({ data: query }),
     queryKey: ["tv", "list", "discover", query],
   });
-};

@@ -1,5 +1,4 @@
 import "@testing-library/jest-dom/vitest";
-
 import { server } from "./mocks/server";
 
 beforeEach(() => {
@@ -27,16 +26,10 @@ vi.mock("@tanstack/start", async () => {
 
   return {
     ...actual,
-    createServerFn: () => {
-      return {
-        validator: () => {
-          return {
-            handler: () => {
-              return vi.fn();
-            },
-          };
-        },
-      };
-    },
+    createServerFn: () => ({
+      validator: () => ({
+        handler: () => vi.fn(),
+      }),
+    }),
   };
 });

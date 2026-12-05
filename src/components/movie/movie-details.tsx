@@ -116,6 +116,7 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
       <MediaDetailViewBackdrop
         aria-label={movie.title}
         backdropPath={movie.backdrop_path}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- CSS background-image backdrop
         role="img"
       />
       <MediaDetailViewRoot>

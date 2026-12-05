@@ -1,9 +1,8 @@
 import { createColumnHelper } from "@tanstack/react-table";
 
-import type { features } from "./table-features";
-
 import { MediaTableCell } from "../media/media-table-cell";
 import { Table } from "./table";
+import type { features } from "./table-features";
 import { TitleNameTableCell } from "./title-name-table-cell";
 import { YearTableCell } from "./year-table-cell";
 
@@ -28,9 +27,7 @@ const columns = columnHelper.columns([
     header: "Media",
   }),
   columnHelper.accessor(
-    (originalRow) => {
-      return originalRow.release_date ?? originalRow.first_air_date;
-    },
+    (originalRow) => originalRow.release_date ?? originalRow.first_air_date,
     {
       cell: YearTableCell,
       header: "Year",
@@ -39,23 +36,17 @@ const columns = columnHelper.columns([
     },
   ),
   columnHelper.accessor(
-    (originalRow) => {
-      return originalRow.title ?? originalRow.name;
-    },
+    (originalRow) => originalRow.title ?? originalRow.name,
     {
       cell: TitleNameTableCell,
       id: "Title/Name",
     },
   ),
   columnHelper.accessor("job", {
-    cell: (info) => {
-      return info.getValue();
-    },
+    cell: (info) => info.getValue(),
   }),
   columnHelper.accessor("department", {
-    cell: (info) => {
-      return info.getValue();
-    },
+    cell: (info) => info.getValue(),
   }),
 ]);
 
@@ -63,6 +54,6 @@ interface CrewCreditsTableProps {
   credits: Credit[];
 }
 
-export const CrewCreditsTable = ({ credits }: CrewCreditsTableProps) => {
-  return <Table columns={columns} data={credits} />;
-};
+export const CrewCreditsTable = ({ credits }: CrewCreditsTableProps) => (
+  <Table columns={columns} data={credits} />
+);

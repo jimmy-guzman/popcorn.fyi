@@ -17,9 +17,7 @@ const PaginationRouterLink = createLink(PaginationLink);
 const PaginationRouterPrevious = createLink(PaginationPrevious);
 const PaginationRouterNext = createLink(PaginationNext);
 
-function clampPage(n: number, max: number) {
-  return Math.min(Math.max(n, 1), max);
-}
+const clampPage = (n: number, max: number) => Math.min(Math.max(n, 1), max);
 
 interface PageSearch {
   page?: number;
@@ -51,9 +49,8 @@ export const ListPagination = ({ page, totalPages }: ListPaginationProps) => {
             />
           </PaginationItem>
         )}
-        {pageNumbers.map((pageNum) => {
-          return pageNum === "ellipsis-before" ||
-            pageNum === "ellipsis-after" ? (
+        {pageNumbers.map((pageNum) =>
+          pageNum === "ellipsis-before" || pageNum === "ellipsis-after" ? (
             <PaginationItem key={pageNum}>
               <PaginationEllipsis />
             </PaginationItem>
@@ -61,20 +58,18 @@ export const ListPagination = ({ page, totalPages }: ListPaginationProps) => {
             <PaginationItem key={pageNum}>
               <PaginationRouterLink
                 isActive={pageNum === page}
-                search={(prev: PageSearch) => {
-                  return {
-                    ...prev,
-                    page: pageNum,
-                  };
-                }}
+                search={(prev: PageSearch) => ({
+                  ...prev,
+                  page: pageNum,
+                })}
                 size="default"
                 to="."
               >
                 {pageNum}
               </PaginationRouterLink>
             </PaginationItem>
-          );
-        })}
+          ),
+        )}
         {page >= cappedTotalPages ? null : (
           <PaginationItem>
             <PaginationRouterNext

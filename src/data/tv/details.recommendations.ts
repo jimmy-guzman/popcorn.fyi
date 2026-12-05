@@ -2,10 +2,9 @@ import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
 
-import type { Id } from "@/schemas/id";
-
 import tmdbClient from "@/integrations/tmdb/client";
 import { tvSeriesRecommendations } from "@/integrations/tmdb/gen/sdk.gen";
+import type { Id } from "@/schemas/id";
 import { IdSchema } from "@/schemas/id";
 import { NullableNumber, NullableString } from "@/schemas/utils";
 
@@ -40,11 +39,8 @@ const tvRecommendationsFn = createServerFn({ method: "GET" })
     return v.parse(RecommendationsSchema, data);
   });
 
-export const tvRecommendationsOptions = (id: Id) => {
-  return queryOptions({
-    queryFn: () => {
-      return tvRecommendationsFn({ data: id });
-    },
+export const tvRecommendationsOptions = (id: Id) =>
+  queryOptions({
+    queryFn: () => tvRecommendationsFn({ data: id }),
     queryKey: ["tv", "details", id, "recommendations"],
   });
-};

@@ -53,11 +53,11 @@ permissions:
   "@tanstack/match-sorter-utils":
     skills: true
   "@tanstack/react-router":
-    skills: [react-router, router-query]
+    skills: true
   "@tanstack/react-start":
-    skills: [react-start]
+    skills: true
   "@tanstack/react-table":
-    skills: [migrate-v8-to-v9, table-state]
+    skills: true
 
 skills:
   dirs:

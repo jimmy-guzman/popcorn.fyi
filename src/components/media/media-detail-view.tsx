@@ -1,15 +1,14 @@
-import type { ComponentProps } from "react";
-
 import { cn } from "cn";
+import type { ComponentProps } from "react";
 
 import { MediaBackdropStrip } from "./media-backdrop-strip";
 
-export function MediaDetailViewRoot({
+export const MediaDetailViewRoot = ({
   className,
   ...props
-}: ComponentProps<"div">) {
-  return <div className={cn("relative z-10", className)} {...props} />;
-}
+}: ComponentProps<"div">) => (
+  <div className={cn("relative z-10", className)} {...props} />
+);
 
 interface MediaDetailViewBackdropProps {
   "aria-label"?: string;
@@ -18,12 +17,12 @@ interface MediaDetailViewBackdropProps {
   "role"?: string;
 }
 
-export function MediaDetailViewBackdrop({
+export const MediaDetailViewBackdrop = ({
   "aria-label": ariaLabel,
   backdropPath,
   className,
   role,
-}: MediaDetailViewBackdropProps) {
+}: MediaDetailViewBackdropProps) => {
   if (!backdropPath) {
     return null;
   }
@@ -37,54 +36,48 @@ export function MediaDetailViewBackdrop({
       role={role}
     />
   );
-}
+};
 
-export function MediaDetailViewHero({
+export const MediaDetailViewHero = ({
   children,
   className,
   ...props
-}: ComponentProps<"div">) {
-  return (
-    <div className={cn("container md:px-16 xl:px-32", className)} {...props}>
-      <div className="grid gap-4 md:grid-cols-[auto,1fr] md:gap-10 xl:gap-16">
-        {children}
-      </div>
+}: ComponentProps<"div">) => (
+  <div className={cn("container md:px-16 xl:px-32", className)} {...props}>
+    <div className="grid gap-4 md:grid-cols-[auto,1fr] md:gap-10 xl:gap-16">
+      {children}
     </div>
-  );
-}
+  </div>
+);
 
 interface MediaDetailViewPosterProps extends ComponentProps<"div"> {
   overlap?: boolean;
 }
 
-export function MediaDetailViewPoster({
+export const MediaDetailViewPoster = ({
   className,
   overlap = true,
   ...props
-}: MediaDetailViewPosterProps) {
-  return (
-    <div
-      className={cn(
-        "relative aspect-2/3 w-full place-self-start md:block md:w-56 lg:w-64 xl:w-80 border",
-        overlap && "md:-mt-40 xl:-mt-56",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+}: MediaDetailViewPosterProps) => (
+  <div
+    className={cn(
+      "relative aspect-2/3 w-full place-self-start border md:block md:w-56 lg:w-64 xl:w-80",
+      overlap && "md:-mt-40 xl:-mt-56",
+      className,
+    )}
+    {...props}
+  />
+);
 
-export function MediaDetailViewContent({
+export const MediaDetailViewContent = ({
   className,
   ...props
-}: ComponentProps<"div">) {
-  return (
-    <div
-      className={cn(
-        "container mt-4 md:mt-8 md:px-16 xl:mt-12 xl:px-32",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+}: ComponentProps<"div">) => (
+  <div
+    className={cn(
+      "container mt-4 md:mt-8 md:px-16 xl:mt-12 xl:px-32",
+      className,
+    )}
+    {...props}
+  />
+);

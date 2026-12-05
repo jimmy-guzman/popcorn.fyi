@@ -14,31 +14,29 @@ export const TableGlobalFilter = ({
   globalFilter,
   resetGlobalFilter,
   setGlobalFilter,
-}: TableGlobalFilterProps) => {
-  return (
-    <div className="flex w-full flex-wrap items-center gap-2">
-      <Input
-        aria-label="Global search"
-        className="max-w-sm"
-        onChange={(event) => {
-          setGlobalFilter(event.target.value);
+}: TableGlobalFilterProps) => (
+  <div className="flex w-full flex-wrap items-center gap-2">
+    <Input
+      aria-label="Global search"
+      className="max-w-sm"
+      onChange={(event) => {
+        setGlobalFilter(event.target.value);
+      }}
+      placeholder="Search..."
+      type="text"
+      value={globalFilter}
+    />
+    {globalFilter ? (
+      <Button
+        onClick={() => {
+          resetGlobalFilter();
         }}
-        placeholder="Search..."
-        type="text"
-        value={globalFilter}
-      />
-      {globalFilter ? (
-        <Button
-          onClick={() => {
-            resetGlobalFilter();
-          }}
-          size="sm"
-          type="button"
-          variant="outline"
-        >
-          Reset <ListRestartIcon data-icon="inline-end" />
-        </Button>
-      ) : null}
-    </div>
-  );
-};
+        size="sm"
+        type="button"
+        variant="outline"
+      >
+        Reset <ListRestartIcon data-icon="inline-end" />
+      </Button>
+    ) : null}
+  </div>
+);

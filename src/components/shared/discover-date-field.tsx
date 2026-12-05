@@ -14,7 +14,7 @@ import {
 
 const parseStoredDate = (value: string | undefined) => {
   if (!value) {
-    return undefined;
+    return;
   }
 
   const parsed = parseISO(value);

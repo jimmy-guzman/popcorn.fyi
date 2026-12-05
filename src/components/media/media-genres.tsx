@@ -21,17 +21,14 @@ interface MediaGenresProps {
  *
  * @returns A list of badges linking to genre-specific discover pages
  */
-export const MediaGenres = ({ genres, media }: MediaGenresProps) => {
-  return genres.map((genre) => {
-    return (
-      <Link
-        className={cn(badgeVariants({ variant: "secondary" }))}
-        key={genre.id}
-        search={{ with_genres: genre.id.toString() }}
-        to={`/${media}/discover`}
-      >
-        {genre.name ?? "Unknown"}
-      </Link>
-    );
-  });
-};
+export const MediaGenres = ({ genres, media }: MediaGenresProps) =>
+  genres.map((genre) => (
+    <Link
+      className={cn(badgeVariants({ variant: "secondary" }))}
+      key={genre.id}
+      search={{ with_genres: genre.id.toString() }}
+      to={`/${media}/discover`}
+    >
+      {genre.name ?? "Unknown"}
+    </Link>
+  ));

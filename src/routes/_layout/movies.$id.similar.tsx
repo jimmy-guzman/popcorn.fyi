@@ -7,17 +7,7 @@ import { Prose } from "@/components/shared/prose";
 import { movieSimilarOptions } from "@/data/movie/details.similar";
 import { hasId } from "@/lib/predicates";
 
-export const Route = createFileRoute("/_layout/movies/$id/similar")({
-  component: RouteComponent,
-  loader: async ({ context, params: { id } }) => {
-    await context.queryClient.query({
-      ...movieSimilarOptions(id),
-      staleTime: "static",
-    });
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { id } = Route.useParams();
   const { data: similar } = useSuspenseQuery(movieSimilarOptions(id));
 
@@ -27,10 +17,22 @@ function RouteComponent() {
         <h2>Similar</h2>
       </Prose>
       <ListContent>
-        {similar.results?.filter(hasId).map((movie) => {
-          return <MovieCard key={movie.id} movie={movie} />;
-        })}
+        {similar.results?.filter(hasId).map((movie) => (
+          <li key={movie.id}>
+            <MovieCard movie={movie} />
+          </li>
+        ))}
       </ListContent>
     </section>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/movies/$id/similar")({
+  component: RouteComponent,
+  loader: async ({ context, params: { id } }) => {
+    await context.queryClient.query({
+      ...movieSimilarOptions(id),
+      staleTime: "static",
+    });
+  },
+});

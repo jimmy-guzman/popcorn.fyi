@@ -1,11 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import type { Id } from "@/schemas/id";
-
 import { urls } from "@/config/urls";
 import tmdbClient from "@/integrations/tmdb/client";
 import { personExternalIds } from "@/integrations/tmdb/gen/sdk.gen";
+import type { Id } from "@/schemas/id";
 import { IdSchema } from "@/schemas/id";
 
 import { wikipediaFn } from "../wikipedia";
@@ -40,11 +39,8 @@ const personExternalFn = createServerFn({ method: "GET" })
     }
   });
 
-export const personExternalOptions = (id: Id) => {
-  return queryOptions({
-    queryFn: () => {
-      return personExternalFn({ data: id });
-    },
+export const personExternalOptions = (id: Id) =>
+  queryOptions({
+    queryFn: () => personExternalFn({ data: id }),
     queryKey: ["person", "details", id, "external"],
   });
-};

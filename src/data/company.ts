@@ -1,10 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import type { Id } from "@/schemas/id";
-
 import tmdbClient from "@/integrations/tmdb/client";
 import { companyDetails } from "@/integrations/tmdb/gen/sdk.gen";
+import type { Id } from "@/schemas/id";
 import { IdSchema } from "@/schemas/id";
 
 const companyFn = createServerFn({ method: "GET" })
@@ -19,11 +18,8 @@ const companyFn = createServerFn({ method: "GET" })
     return { name: data.name };
   });
 
-export const companyOptions = (id: Id) => {
-  return queryOptions({
-    queryFn: () => {
-      return companyFn({ data: id });
-    },
+export const companyOptions = (id: Id) =>
+  queryOptions({
+    queryFn: () => companyFn({ data: id }),
     queryKey: ["company", "details", id],
   });
-};

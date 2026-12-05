@@ -7,7 +7,7 @@
       "outputs": [".nitro/**", ".tanstack/**", ".vercel/**", ".output/**"]
     },
     "lint": {
-      "outputs": [".eslintcache"]
+      "outputs": []
     },
     "format": {},
     "typecheck": {},

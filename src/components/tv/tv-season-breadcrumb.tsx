@@ -23,49 +23,47 @@ export const TvSeasonBreadcrumb = ({
   season,
   seasonName,
   showName,
-}: TvSeasonBreadcrumbProps) => {
-  return (
-    <Breadcrumb>
-      <BreadcrumbList>
-        <BreadcrumbItem>
-          <BreadcrumbLink render={<Link params={{ id }} to="/tv-shows/$id" />}>
-            {showName ?? "TV Show"}
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
+}: TvSeasonBreadcrumbProps) => (
+  <Breadcrumb>
+    <BreadcrumbList>
+      <BreadcrumbItem>
+        <BreadcrumbLink render={<Link params={{ id }} to="/tv-shows/$id" />}>
+          {showName ?? "TV Show"}
+        </BreadcrumbLink>
+      </BreadcrumbItem>
+      <BreadcrumbSeparator />
+      <BreadcrumbItem>
+        <BreadcrumbLink
+          render={<Link params={{ id }} to="/tv-shows/$id/seasons" />}
+        >
+          Seasons
+        </BreadcrumbLink>
+      </BreadcrumbItem>
+      <BreadcrumbSeparator />
+      <BreadcrumbItem>
+        {episodeName === undefined ? (
+          <BreadcrumbPage>{seasonName ?? `Season ${season}`}</BreadcrumbPage>
+        ) : (
           <BreadcrumbLink
-            render={<Link params={{ id }} to="/tv-shows/$id/seasons" />}
+            render={
+              <Link
+                params={{ id, season }}
+                to="/tv-shows/$id/seasons/$season"
+              />
+            }
           >
-            Seasons
+            {seasonName ?? `Season ${season}`}
           </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          {episodeName === undefined ? (
-            <BreadcrumbPage>{seasonName ?? `Season ${season}`}</BreadcrumbPage>
-          ) : (
-            <BreadcrumbLink
-              render={
-                <Link
-                  params={{ id, season }}
-                  to="/tv-shows/$id/seasons/$season"
-                />
-              }
-            >
-              {seasonName ?? `Season ${season}`}
-            </BreadcrumbLink>
-          )}
-        </BreadcrumbItem>
-        {episodeName === undefined ? null : (
-          <>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{episodeName}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </>
         )}
-      </BreadcrumbList>
-    </Breadcrumb>
-  );
-};
+      </BreadcrumbItem>
+      {episodeName === undefined ? null : (
+        <>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>{episodeName}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </>
+      )}
+    </BreadcrumbList>
+  </Breadcrumb>
+);

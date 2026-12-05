@@ -7,7 +7,7 @@ import { NotFound } from "./components/shared/not-found";
 import { Skeleton } from "./components/ui/skeleton";
 import { routeTree } from "./routeTree.gen";
 
-export function getRouter() {
+export const getRouter = () => {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -23,9 +23,9 @@ export function getRouter() {
     context: { queryClient },
     defaultErrorComponent: Error,
     defaultNotFoundComponent: NotFound,
-    defaultPendingComponent: () => {
-      return <Skeleton className="h-svh w-full rounded" />;
-    },
+    defaultPendingComponent: () => (
+      <Skeleton className="h-svh w-full rounded" />
+    ),
     defaultPendingMs: 0,
     defaultPreload: "intent",
     defaultStructuralSharing: true,
@@ -36,4 +36,4 @@ export function getRouter() {
   setupRouterSsrQueryIntegration({ queryClient, router });
 
   return router;
-}
+};

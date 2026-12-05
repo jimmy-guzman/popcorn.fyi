@@ -8,25 +8,7 @@ import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 import { seo } from "@/lib/seo";
 
-export const Route = createFileRoute("/_layout/trending/movies")({
-  component: RouteComponent,
-  loader: async ({ context }) => {
-    await context.queryClient.query({
-      ...trendingMoviesOptions(),
-      staleTime: "static",
-    });
-  },
-  head: () => {
-    return {
-      meta: seo({
-        description: site.pages.trending.movies.description,
-        title: `${site.pages.trending.movies.title} | ${site.title}`,
-      }),
-    };
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { data: movies } = useSuspenseQuery(trendingMoviesOptions());
 
   return (
@@ -36,4 +18,20 @@ function RouteComponent() {
       title={site.pages.trending.movies.title}
     />
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/trending/movies")({
+  component: RouteComponent,
+  loader: async ({ context }) => {
+    await context.queryClient.query({
+      ...trendingMoviesOptions(),
+      staleTime: "static",
+    });
+  },
+  head: () => ({
+    meta: seo({
+      description: site.pages.trending.movies.description,
+      title: `${site.pages.trending.movies.title} | ${site.title}`,
+    }),
+  }),
+});

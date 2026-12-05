@@ -14,18 +14,18 @@ interface MovieListProps {
   title: string;
 }
 
-export const MovieList = ({ description, movies, title }: MovieListProps) => {
-  return (
-    <div className="grid grid-cols-1 gap-8">
-      <Prose>
-        <h1>{title}</h1>
-        <p>{description}</p>
-      </Prose>
-      <ListContent>
-        {movies.map((movie) => {
-          return <MovieCard key={movie.id} movie={movie} />;
-        })}
-      </ListContent>
-    </div>
-  );
-};
+export const MovieList = ({ description, movies, title }: MovieListProps) => (
+  <div className="grid grid-cols-1 gap-8">
+    <Prose>
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </Prose>
+    <ListContent>
+      {movies.map((movie) => (
+        <li key={movie.id}>
+          <MovieCard movie={movie} />
+        </li>
+      ))}
+    </ListContent>
+  </div>
+);

@@ -1,10 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import type { Pagination } from "@/schemas/pagination";
-
 import tmdbClient from "@/integrations/tmdb/client";
 import { personPopularList } from "@/integrations/tmdb/gen/sdk.gen";
+import type { Pagination } from "@/schemas/pagination";
 import { PaginationSchema } from "@/schemas/pagination";
 
 const popularPeopleFn = createServerFn({ method: "GET" })
@@ -19,11 +18,8 @@ const popularPeopleFn = createServerFn({ method: "GET" })
     return data;
   });
 
-export const peoplePopularOptions = (query: Pagination) => {
-  return queryOptions({
-    queryFn: () => {
-      return popularPeopleFn({ data: query });
-    },
+export const peoplePopularOptions = (query: Pagination) =>
+  queryOptions({
+    queryFn: () => popularPeopleFn({ data: query }),
     queryKey: ["people", "list", "popular", query],
   });
-};

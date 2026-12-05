@@ -7,17 +7,7 @@ import { Prose } from "@/components/shared/prose";
 import { movieRecommendationsOptions } from "@/data/movie/details.recommendations";
 import { hasId } from "@/lib/predicates";
 
-export const Route = createFileRoute("/_layout/movies/$id/recommendations")({
-  component: RouteComponent,
-  loader: async ({ context, params: { id } }) => {
-    await context.queryClient.query({
-      ...movieRecommendationsOptions(id),
-      staleTime: "static",
-    });
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { id } = Route.useParams();
   const { data: recommendations } = useSuspenseQuery(
     movieRecommendationsOptions(id),
@@ -29,10 +19,22 @@ function RouteComponent() {
         <h2>Recommendations</h2>
       </Prose>
       <ListContent>
-        {recommendations.results?.filter(hasId).map((movie) => {
-          return <MovieCard key={movie.id} movie={movie} />;
-        })}
+        {recommendations.results?.filter(hasId).map((movie) => (
+          <li key={movie.id}>
+            <MovieCard movie={movie} />
+          </li>
+        ))}
       </ListContent>
     </section>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/movies/$id/recommendations")({
+  component: RouteComponent,
+  loader: async ({ context, params: { id } }) => {
+    await context.queryClient.query({
+      ...movieRecommendationsOptions(id),
+      staleTime: "static",
+    });
+  },
+});

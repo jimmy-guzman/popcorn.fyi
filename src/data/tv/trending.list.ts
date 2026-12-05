@@ -14,11 +14,8 @@ const trendingTvFn = createServerFn({ method: "GET" }).handler(async () => {
   return data;
 });
 
-export const trendingTVOptions = () => {
-  return queryOptions({
-    queryFn: () => {
-      return trendingTvFn();
-    },
+export const trendingTVOptions = () =>
+  queryOptions({
+    queryFn: () => trendingTvFn(),
     queryKey: ["trending", "tv"],
   });
-};

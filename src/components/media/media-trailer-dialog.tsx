@@ -15,15 +15,19 @@ interface MediaTrailerDialogProps {
   };
 }
 
-function trailerHeading(trailer: MediaTrailerDialogProps["trailer"]) {
-  if (!trailer) return "N/A";
+const trailerHeading = (trailer: MediaTrailerDialogProps["trailer"]) => {
+  if (!trailer) {
+    return "N/A";
+  }
 
   const name = trailer.name?.trim();
 
-  if (!name) return "N/A";
+  if (!name) {
+    return "N/A";
+  }
 
   return name;
-}
+};
 
 export const MediaTrailerDialog = ({
   handleClose,
@@ -35,7 +39,9 @@ export const MediaTrailerDialog = ({
     <Dialog
       defaultOpen
       onOpenChange={(open) => {
-        if (!open) handleClose();
+        if (!open) {
+          handleClose();
+        }
       }}
     >
       <DialogContent className="max-w-5xl sm:max-w-5xl" showCloseButton>
@@ -50,7 +56,7 @@ export const MediaTrailerDialog = ({
             allow="autoplay; encrypted-media"
             allowFullScreen
             className="aspect-square size-full rounded sm:aspect-video"
-            // eslint-disable-next-line react-dom/no-unsafe-iframe-sandbox -- TODO: Remove this line when eslint config is fixed
+            // oxlint-disable-next-line react/iframe-missing-sandbox -- cross-origin YouTube embed needs scripts and same-origin to play; it cannot reach this document
             sandbox="allow-scripts allow-same-origin allow-presentation"
             src={youtubeVideoUrl(trailer.key, { autoplay: true })}
             title={heading}

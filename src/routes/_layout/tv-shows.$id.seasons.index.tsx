@@ -23,17 +23,7 @@ import { year } from "@/lib/date";
 import { hasKey } from "@/lib/predicates";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 
-export const Route = createFileRoute("/_layout/tv-shows/$id/seasons/")({
-  component: RouteComponent,
-  loader: async ({ context, params: { id } }) => {
-    await context.queryClient.query({
-      ...tvDetailsOptions(id),
-      staleTime: "static",
-    });
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { id } = Route.useParams();
   const { data: tvShow } = useSuspenseQuery(tvDetailsOptions(id));
   const seasons = orEmpty(tvShow.seasons).filter(hasKey("season_number"));
@@ -60,47 +50,55 @@ function RouteComponent() {
         <h2>Seasons</h2>
       </Prose>
       <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-        {seasons.map((season) => {
-          return (
-            <li key={season.season_number}>
-              <Link
-                aria-label={season.name}
-                params={{ id, season: season.season_number }}
-                to="/tv-shows/$id/seasons/$season"
-              >
-                <Card className="h-full pt-0 shadow-lg" size="sm">
-                  {season.poster_path ? (
-                    <img
-                      alt={season.name ?? "Season"}
-                      className="aspect-2/3 w-full shrink-0 object-cover"
-                      decoding="async"
-                      loading="lazy"
-                      src={tmdbImageUrl(season.poster_path, "w500")}
-                    />
-                  ) : (
-                    <CardImageFallback />
-                  )}
-                  <CardHeader className="gap-2">
-                    <CardTitle className="text-base font-medium">
-                      {season.name}
-                    </CardTitle>
-                    <CardDescription className="tabular-nums">
-                      {[
-                        season.air_date ? year(season.air_date) : undefined,
-                        season.episode_count
-                          ? `${season.episode_count} episodes`
-                          : undefined,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </CardDescription>
-                  </CardHeader>
-                </Card>
-              </Link>
-            </li>
-          );
-        })}
+        {seasons.map((season) => (
+          <li key={season.season_number}>
+            <Link
+              aria-label={season.name}
+              params={{ id, season: season.season_number }}
+              to="/tv-shows/$id/seasons/$season"
+            >
+              <Card className="h-full pt-0 shadow-lg" size="sm">
+                {season.poster_path ? (
+                  <img
+                    alt={season.name ?? "Season"}
+                    className="aspect-2/3 w-full shrink-0 object-cover"
+                    decoding="async"
+                    loading="lazy"
+                    src={tmdbImageUrl(season.poster_path, "w500")}
+                  />
+                ) : (
+                  <CardImageFallback />
+                )}
+                <CardHeader className="gap-2">
+                  <CardTitle className="text-base font-medium">
+                    {season.name}
+                  </CardTitle>
+                  <CardDescription className="tabular-nums">
+                    {[
+                      season.air_date ? year(season.air_date) : undefined,
+                      season.episode_count
+                        ? `${season.episode_count} episodes`
+                        : undefined,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            </Link>
+          </li>
+        ))}
       </ul>
     </section>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/tv-shows/$id/seasons/")({
+  component: RouteComponent,
+  loader: async ({ context, params: { id } }) => {
+    await context.queryClient.query({
+      ...tvDetailsOptions(id),
+      staleTime: "static",
+    });
+  },
+});

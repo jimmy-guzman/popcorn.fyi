@@ -1,11 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import type { Id } from "@/schemas/id";
-
 import tmdbClient from "@/integrations/tmdb/client";
 import { tvSeriesImages } from "@/integrations/tmdb/gen/sdk.gen";
 import { orEmpty } from "@/lib/array";
+import type { Id } from "@/schemas/id";
 import { IdSchema } from "@/schemas/id";
 
 interface Logo {
@@ -17,18 +16,13 @@ interface Logo {
 }
 
 const preferEnglish = (logos: Logo[]) => {
-  const english = logos.filter((logo) => {
-    return logo.iso_639_1 === "en";
-  });
+  const english = logos.filter((logo) => logo.iso_639_1 === "en");
 
   return english.length > 0 ? english : logos;
 };
 
-const highestRated = (logos: Logo[]) => {
-  return logos.toSorted((a, b) => {
-    return (b.vote_average ?? 0) - (a.vote_average ?? 0);
-  })[0];
-};
+const highestRated = (logos: Logo[]) =>
+  logos.toSorted((a, b) => (b.vote_average ?? 0) - (a.vote_average ?? 0))[0];
 
 const tvLogoFn = createServerFn({ method: "GET" })
   .validator(IdSchema)
@@ -53,11 +47,8 @@ const tvLogoFn = createServerFn({ method: "GET" })
     };
   });
 
-export const tvLogoOptions = (id: Id) => {
-  return queryOptions({
-    queryFn: () => {
-      return tvLogoFn({ data: id });
-    },
+export const tvLogoOptions = (id: Id) =>
+  queryOptions({
+    queryFn: () => tvLogoFn({ data: id }),
     queryKey: ["tv", "details", id, "logo"],
   });
-};

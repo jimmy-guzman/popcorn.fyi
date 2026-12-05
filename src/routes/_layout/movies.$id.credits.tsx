@@ -4,6 +4,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MediaCredits } from "@/components/media/media-credits";
 import { movieCreditsOptions } from "@/data/movie/details.credits";
 
+const RouteComponent = () => {
+  const { id } = Route.useParams();
+  const { data: credits } = useSuspenseQuery(movieCreditsOptions(id));
+
+  return <MediaCredits credits={credits} />;
+};
+
 export const Route = createFileRoute("/_layout/movies/$id/credits")({
   component: RouteComponent,
   loader: async ({ context, params: { id } }) => {
@@ -13,10 +20,3 @@ export const Route = createFileRoute("/_layout/movies/$id/credits")({
     });
   },
 });
-
-function RouteComponent() {
-  const { id } = Route.useParams();
-  const { data: credits } = useSuspenseQuery(movieCreditsOptions(id));
-
-  return <MediaCredits credits={credits} />;
-}

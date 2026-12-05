@@ -98,6 +98,7 @@ export const TVShowDetails = ({ tvShow }: TVShowDetailsProps) => {
       <MediaDetailViewBackdrop
         aria-label={tvShow.name}
         backdropPath={tvShow.backdrop_path}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- CSS background-image backdrop
         role="img"
       />
       <MediaDetailViewRoot>

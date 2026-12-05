@@ -1,7 +1,4 @@
 /** True when `pathname` is exactly `sectionTo` or a nested path under it (segment boundary). */
-export function isNavSectionActive(pathname: string, sectionTo: string) {
-  return (
-    pathname === sectionTo ||
-    (sectionTo !== "/" && pathname.startsWith(`${sectionTo}/`))
-  );
-}
+export const isNavSectionActive = (pathname: string, sectionTo: string) =>
+  pathname === sectionTo ||
+  (sectionTo !== "/" && pathname.startsWith(`${sectionTo}/`));

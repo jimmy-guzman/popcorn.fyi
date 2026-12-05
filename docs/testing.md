@@ -52,10 +52,10 @@ Popcorn.fyi uses a layered testing strategy focused on reliability, speed, and d
 src/
   movie/
     movie-card.tsx
-    movie-card.spec.tsx
+    movie-card.test.tsx
   site/
     site-nav.tsx
-    site-nav.spec.tsx
+    site-nav.test.tsx
 libs/
   ui/
     button.tsx
@@ -69,6 +69,7 @@ libs/
 
 ```tsx
 import { render, screen } from "@/testing/utils";
+
 import { MovieCard } from "./movie-card";
 
 describe("MovieCard", () => {
@@ -105,7 +106,9 @@ test("navigates to Movies page", async ({ page }) => {
 ```tsx
 import { rest } from "msw";
 import { setupServer } from "msw/node";
+
 import { render, screen } from "@/testing/utils";
+
 import { MovieList } from "./movie-list";
 
 const server = setupServer(

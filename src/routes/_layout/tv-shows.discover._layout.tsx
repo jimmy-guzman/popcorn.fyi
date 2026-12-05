@@ -12,31 +12,7 @@ import { tvProvidersOptions } from "@/data/tv/providers.list";
 import { hasId } from "@/lib/predicates";
 import { seo } from "@/lib/seo";
 
-export const Route = createFileRoute("/_layout/tv-shows/discover/_layout")({
-  component: RouteComponent,
-  validateSearch: DiscoverSchema,
-  loader: async ({ context }) => {
-    await Promise.all([
-      context.queryClient.query({ ...tvGenresOptions(), staleTime: "static" }),
-      context.queryClient.query({
-        ...tvProvidersOptions(),
-        staleTime: "static",
-      }),
-      context.queryClient.query({ ...regionsOptions(), staleTime: "static" }),
-      context.queryClient.query({ ...languagesOptions(), staleTime: "static" }),
-    ]);
-  },
-  head: () => {
-    return {
-      meta: seo({
-        description: site.pages.discover.tvShows.description,
-        title: `${site.pages.discover.tvShows.title} | ${site.title}`,
-      }),
-    };
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { data: genres } = useSuspenseQuery(tvGenresOptions());
   const { data: providers } = useSuspenseQuery(tvProvidersOptions());
   const { data: regions } = useSuspenseQuery(regionsOptions());
@@ -57,4 +33,26 @@ function RouteComponent() {
       <Outlet />
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/tv-shows/discover/_layout")({
+  component: RouteComponent,
+  validateSearch: DiscoverSchema,
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.query({ ...tvGenresOptions(), staleTime: "static" }),
+      context.queryClient.query({
+        ...tvProvidersOptions(),
+        staleTime: "static",
+      }),
+      context.queryClient.query({ ...regionsOptions(), staleTime: "static" }),
+      context.queryClient.query({ ...languagesOptions(), staleTime: "static" }),
+    ]);
+  },
+  head: () => ({
+    meta: seo({
+      description: site.pages.discover.tvShows.description,
+      title: `${site.pages.discover.tvShows.title} | ${site.title}`,
+    }),
+  }),
+});

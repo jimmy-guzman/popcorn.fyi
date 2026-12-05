@@ -89,14 +89,12 @@ export const MediaPreview = ({
           </div>
           {stats.length > 0 ? (
             <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
-              {stats.map((stat) => {
-                return (
-                  <div className="flex flex-col" key={stat.label}>
-                    <dt className="text-muted-foreground">{stat.label}</dt>
-                    <dd className="tabular-nums">{stat.value}</dd>
-                  </div>
-                );
-              })}
+              {stats.map((stat) => (
+                <div className="flex flex-col" key={stat.label}>
+                  <dt className="text-muted-foreground">{stat.label}</dt>
+                  <dd className="tabular-nums">{stat.value}</dd>
+                </div>
+              ))}
             </dl>
           ) : null}
         </div>

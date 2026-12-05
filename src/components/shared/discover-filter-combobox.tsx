@@ -21,13 +21,11 @@ const DiscoverFilterComboboxItems = ({
 
   return (
     <>
-      {filtered.map((value) => {
-        return (
-          <ComboboxItem key={value} value={value}>
-            {labels.get(value) ?? value}
-          </ComboboxItem>
-        );
-      })}
+      {filtered.map((value) => (
+        <ComboboxItem key={value} value={value}>
+          {labels.get(value) ?? value}
+        </ComboboxItem>
+      ))}
     </>
   );
 };
@@ -44,48 +42,34 @@ interface DiscoverFilterComboboxProps<TValue extends string> {
  * Single-select filter combobox. `null` is the empty value, never `undefined`,
  * which Base UI would read as "uncontrolled".
  */
-export function DiscoverFilterCombobox<TValue extends string>({
+export const DiscoverFilterCombobox = <TValue extends string>({
   id,
   onChange,
   options,
   placeholder,
   value,
-}: DiscoverFilterComboboxProps<TValue>) {
+}: DiscoverFilterComboboxProps<TValue>) => {
   const rows = useMemo(() => {
-    if (
-      value === null ||
-      options.some((option) => {
-        return option.value === value;
-      })
-    ) {
+    if (value === null || options.some((option) => option.value === value)) {
       return options;
     }
 
     return [...options, { label: value, value }];
   }, [options, value]);
 
-  const labels = useMemo(() => {
-    return new Map<string, string>(
-      rows.map((row) => {
-        return [row.value, row.label];
-      }),
-    );
-  }, [rows]);
+  const labels = useMemo(
+    () => new Map<string, string>(rows.map((row) => [row.value, row.label])),
+    [rows],
+  );
 
-  const items = useMemo(() => {
-    return rows.map((row) => {
-      return row.value;
-    });
-  }, [rows]);
+  const items = useMemo(() => rows.map((row) => row.value), [rows]);
 
   return (
     <Combobox
       autoComplete="list"
       autoHighlight
       items={items}
-      itemToStringLabel={(item) => {
-        return labels.get(item) ?? item;
-      }}
+      itemToStringLabel={(item) => labels.get(item) ?? item}
       onValueChange={onChange}
       value={value}
     >
@@ -99,4 +83,4 @@ export function DiscoverFilterCombobox<TValue extends string>({
       </ComboboxInput>
     </Combobox>
   );
-}
+};

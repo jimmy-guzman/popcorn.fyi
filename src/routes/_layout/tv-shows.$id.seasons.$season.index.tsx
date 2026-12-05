@@ -20,28 +20,7 @@ import { orEmpty } from "@/lib/array";
 import { hasKey } from "@/lib/predicates";
 import { SeasonPathParamsSchema } from "@/schemas/path-params";
 
-export const Route = createFileRoute("/_layout/tv-shows/$id/seasons/$season/")({
-  component: RouteComponent,
-  params: {
-    parse: (params) => {
-      return v.parse(SeasonPathParamsSchema, params);
-    },
-  },
-  loader: async ({ context, params }) => {
-    await Promise.all([
-      context.queryClient.query({
-        ...tvSeasonOptions(params),
-        staleTime: "static",
-      }),
-      context.queryClient.query({
-        ...tvDetailsOptions(params.id),
-        staleTime: "static",
-      }),
-    ]);
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { id, season } = Route.useParams();
   const { data: seasonDetails } = useSuspenseQuery(
     tvSeasonOptions({ id, season }),
@@ -54,11 +33,9 @@ function RouteComponent() {
 
   const seasonNumbers = orEmpty(tvShow.seasons)
     .filter(hasKey("season_number"))
-    .map((item) => {
-      return item.season_number;
-    });
+    .map((item) => item.season_number);
   const index = seasonNumbers.indexOf(season);
-  const previous = index > 0 ? seasonNumbers[index - 1] : undefined;
+  const previous = seasonNumbers[index - 1];
   const next = index === -1 ? undefined : seasonNumbers[index + 1];
 
   return (
@@ -75,13 +52,11 @@ function RouteComponent() {
       </Prose>
       {episodes.length > 0 ? (
         <ul className="flex flex-col gap-4">
-          {episodes.map((episode) => {
-            return (
-              <li key={episode.episode_number}>
-                <TvEpisodeCard episode={episode} id={id} season={season} />
-              </li>
-            );
-          })}
+          {episodes.map((episode) => (
+            <li key={episode.episode_number}>
+              <TvEpisodeCard episode={episode} id={id} season={season} />
+            </li>
+          ))}
         </ul>
       ) : (
         <Empty>
@@ -132,4 +107,23 @@ function RouteComponent() {
       </nav>
     </section>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/tv-shows/$id/seasons/$season/")({
+  component: RouteComponent,
+  params: {
+    parse: (params) => v.parse(SeasonPathParamsSchema, params),
+  },
+  loader: async ({ context, params }) => {
+    await Promise.all([
+      context.queryClient.query({
+        ...tvSeasonOptions(params),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...tvDetailsOptions(params.id),
+        staleTime: "static",
+      }),
+    ]);
+  },
+});

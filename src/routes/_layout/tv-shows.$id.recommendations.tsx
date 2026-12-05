@@ -8,17 +8,7 @@ import { tvRecommendationsOptions } from "@/data/tv/details.recommendations";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 
-export const Route = createFileRoute("/_layout/tv-shows/$id/recommendations")({
-  component: RouteComponent,
-  loader: async ({ context, params: { id } }) => {
-    await context.queryClient.query({
-      ...tvRecommendationsOptions(id),
-      staleTime: "static",
-    });
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { id } = Route.useParams();
   const { data: recommendations } = useSuspenseQuery(
     tvRecommendationsOptions(id),
@@ -32,10 +22,22 @@ function RouteComponent() {
       <ListContent>
         {orEmpty(recommendations.results)
           .filter(hasId)
-          .map((tvShow) => {
-            return <TVShowCard key={tvShow.id} tvShow={tvShow} />;
-          })}
+          .map((tvShow) => (
+            <li key={tvShow.id}>
+              <TVShowCard tvShow={tvShow} />
+            </li>
+          ))}
       </ListContent>
     </section>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/tv-shows/$id/recommendations")({
+  component: RouteComponent,
+  loader: async ({ context, params: { id } }) => {
+    await context.queryClient.query({
+      ...tvRecommendationsOptions(id),
+      staleTime: "static",
+    });
+  },
+});

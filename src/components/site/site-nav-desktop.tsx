@@ -1,8 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { cn } from "cn";
 
-import type { GroupedNavItem, NavItem, SingleNavItem } from "@/config/nav";
-
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -12,9 +10,10 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
+import type { GroupedNavItem, NavItem, SingleNavItem } from "@/config/nav";
 import { isNavSectionActive } from "@/lib/is-nav-section-active";
 
-function NavTopLevelLink({ item }: { item: SingleNavItem }) {
+const NavTopLevelLink = ({ item }: { item: SingleNavItem }) => {
   const Icon = item.icon;
 
   return (
@@ -40,9 +39,9 @@ function NavTopLevelLink({ item }: { item: SingleNavItem }) {
       </NavigationMenuLink>
     </NavigationMenuItem>
   );
-}
+};
 
-function NavGroupedItem({ item }: { item: GroupedNavItem }) {
+const NavGroupedItem = ({ item }: { item: GroupedNavItem }) => {
   const { pathname } = useLocation();
   const isSectionActive = isNavSectionActive(pathname, item.to);
   const Icon = item.icon;
@@ -88,24 +87,22 @@ function NavGroupedItem({ item }: { item: GroupedNavItem }) {
       </NavigationMenuContent>
     </NavigationMenuItem>
   );
-}
+};
 
-function NavEntry({ item }: { item: NavItem }) {
+const NavEntry = ({ item }: { item: NavItem }) => {
   if ("items" in item) {
     return <NavGroupedItem item={item} />;
   }
 
   return <NavTopLevelLink item={item} />;
-}
-
-export const SiteNavDesktop = ({ items }: { items: NavItem[] }) => {
-  return (
-    <NavigationMenu className="hidden max-w-none min-w-0 flex-1 justify-start xl:flex">
-      <NavigationMenuList className="[scrollbar-width:thin] flex-nowrap justify-start gap-2 overflow-x-auto">
-        {items.map((item) => {
-          return <NavEntry item={item} key={item.to} />;
-        })}
-      </NavigationMenuList>
-    </NavigationMenu>
-  );
 };
+
+export const SiteNavDesktop = ({ items }: { items: NavItem[] }) => (
+  <NavigationMenu className="hidden max-w-none min-w-0 flex-1 justify-start xl:flex">
+    <NavigationMenuList className="[scrollbar-width:thin] flex-nowrap justify-start gap-2 overflow-x-auto">
+      {items.map((item) => (
+        <NavEntry item={item} key={item.to} />
+      ))}
+    </NavigationMenuList>
+  </NavigationMenu>
+);

@@ -1,10 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import type { Pagination } from "@/schemas/pagination";
-
 import tmdbClient from "@/integrations/tmdb/client";
 import { tvSeriesPopularList } from "@/integrations/tmdb/gen/sdk.gen";
+import type { Pagination } from "@/schemas/pagination";
 import { PaginationSchema } from "@/schemas/pagination";
 
 const tvPopularFn = createServerFn({ method: "GET" })
@@ -19,11 +18,8 @@ const tvPopularFn = createServerFn({ method: "GET" })
     return data;
   });
 
-export const tvPopularOptions = (query: Pagination) => {
-  return queryOptions({
-    queryFn: () => {
-      return tvPopularFn({ data: query });
-    },
+export const tvPopularOptions = (query: Pagination) =>
+  queryOptions({
+    queryFn: () => tvPopularFn({ data: query }),
     queryKey: ["tv", "list", "popular", query],
   });
-};

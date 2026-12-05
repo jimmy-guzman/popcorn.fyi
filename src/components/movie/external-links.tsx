@@ -9,14 +9,12 @@ interface WikipediaButtonProps {
   id: number;
 }
 
-export const ExternalLinksSkeleton = () => {
-  return (
-    <>
-      <Skeleton className="size-10 rounded md:w-32" />
-      <Skeleton className="size-10 rounded md:w-28" />
-    </>
-  );
-};
+export const ExternalLinksSkeleton = () => (
+  <>
+    <Skeleton className="size-10 rounded md:w-32" />
+    <Skeleton className="size-10 rounded md:w-28" />
+  </>
+);
 
 export const ExternalLinks = ({ id }: WikipediaButtonProps) => {
   const { data } = useSuspenseQuery(movieExternalOptions(id));

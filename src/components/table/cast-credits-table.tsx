@@ -1,9 +1,8 @@
 import { createColumnHelper } from "@tanstack/react-table";
 
-import type { features } from "./table-features";
-
 import { MediaTableCell } from "../media/media-table-cell";
 import { Table } from "./table";
+import type { features } from "./table-features";
 import { TitleNameTableCell } from "./title-name-table-cell";
 import { YearTableCell } from "./year-table-cell";
 
@@ -28,9 +27,7 @@ const columns = columnHelper.columns([
     header: "Media",
   }),
   columnHelper.accessor(
-    (originalRow) => {
-      return originalRow.release_date ?? originalRow.first_air_date;
-    },
+    (originalRow) => originalRow.release_date ?? originalRow.first_air_date,
     {
       cell: YearTableCell,
       header: "Year",
@@ -39,23 +36,17 @@ const columns = columnHelper.columns([
     },
   ),
   columnHelper.accessor(
-    (originalRow) => {
-      return originalRow.title ?? originalRow.name;
-    },
+    (originalRow) => originalRow.title ?? originalRow.name,
     {
       cell: TitleNameTableCell,
       header: "Title/Name",
     },
   ),
   columnHelper.accessor("character", {
-    cell: (info) => {
-      return info.getValue();
-    },
+    cell: (info) => info.getValue(),
   }),
   columnHelper.accessor("episode_count", {
-    cell: (info) => {
-      return info.getValue();
-    },
+    cell: (info) => info.getValue(),
     header: "Episodes",
     sortUndefined: "last",
   }),
@@ -65,6 +56,6 @@ interface CastCreditsTableProps {
   credits: Credit[];
 }
 
-export const CastCreditsTable = ({ credits }: CastCreditsTableProps) => {
-  return <Table columns={columns} data={credits} />;
-};
+export const CastCreditsTable = ({ credits }: CastCreditsTableProps) => (
+  <Table columns={columns} data={credits} />
+);

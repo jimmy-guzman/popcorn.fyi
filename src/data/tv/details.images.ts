@@ -1,23 +1,20 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import type { Id } from "@/schemas/id";
-
 import tmdbClient from "@/integrations/tmdb/client";
 import { tvSeriesImages } from "@/integrations/tmdb/gen/sdk.gen";
+import type { Id } from "@/schemas/id";
 import { IdSchema } from "@/schemas/id";
 
 const toImage = (image: {
   file_path?: string;
   height?: number;
   width?: number;
-}) => {
-  return {
-    filePath: image.file_path,
-    height: image.height,
-    width: image.width,
-  };
-};
+}) => ({
+  filePath: image.file_path,
+  height: image.height,
+  width: image.width,
+});
 
 const tvImagesFn = createServerFn({ method: "GET" })
   .validator(IdSchema)
@@ -34,11 +31,8 @@ const tvImagesFn = createServerFn({ method: "GET" })
     };
   });
 
-export const tvImagesOptions = (id: Id) => {
-  return queryOptions({
-    queryFn: () => {
-      return tvImagesFn({ data: id });
-    },
+export const tvImagesOptions = (id: Id) =>
+  queryOptions({
+    queryFn: () => tvImagesFn({ data: id }),
     queryKey: ["tv", "details", id, "images"],
   });
-};

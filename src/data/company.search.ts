@@ -18,17 +18,12 @@ const searchCompaniesFn = createServerFn({ method: "GET" })
 
     return orEmpty(data.results)
       .filter(hasId)
-      .map((company) => {
-        return { id: company.id, name: company.name };
-      });
+      .map((company) => ({ id: company.id, name: company.name }));
   });
 
-export const searchCompaniesOptions = (query: string) => {
-  return queryOptions({
+export const searchCompaniesOptions = (query: string) =>
+  queryOptions({
     enabled: query.trim() !== "",
-    queryFn: () => {
-      return searchCompaniesFn({ data: query });
-    },
+    queryFn: () => searchCompaniesFn({ data: query }),
     queryKey: ["company", "search", query],
   });
-};

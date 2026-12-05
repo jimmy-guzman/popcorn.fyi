@@ -5,17 +5,7 @@ import { MediaTrailerDialog } from "@/components/media/media-trailer-dialog";
 import { movieVideosOptions } from "@/data/movie/details.videos";
 import { selectYoutubeTrailer } from "@/lib/tmdb-youtube";
 
-export const Route = createFileRoute("/_layout/movies/$id/trailer")({
-  component: RouteComponent,
-  loader: async ({ context, params: { id } }) => {
-    await context.queryClient.query({
-      ...movieVideosOptions(id),
-      staleTime: "static",
-    });
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { id } = Route.useParams();
   const navigate = Route.useNavigate();
   const { data: trailer } = useSuspenseQuery({
@@ -31,4 +21,14 @@ function RouteComponent() {
       trailer={trailer}
     />
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/movies/$id/trailer")({
+  component: RouteComponent,
+  loader: async ({ context, params: { id } }) => {
+    await context.queryClient.query({
+      ...movieVideosOptions(id),
+      staleTime: "static",
+    });
+  },
+});

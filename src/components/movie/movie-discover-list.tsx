@@ -30,13 +30,15 @@ export const MovieDiscoverList = ({
   movies,
   page,
   totalPages,
-}: MovieDiscoverListOptions) => {
-  return movies.length > 0 ? (
+}: MovieDiscoverListOptions) =>
+  movies.length > 0 ? (
     <div className="flex flex-col gap-4">
       <ListContent>
-        {movies.map((movie) => {
-          return <MovieCard key={movie.id} movie={movie} />;
-        })}
+        {movies.map((movie) => (
+          <li key={movie.id}>
+            <MovieCard movie={movie} />
+          </li>
+        ))}
       </ListContent>
       {page && totalPages && totalPages > 1 ? (
         <ListPagination page={page} totalPages={totalPages} />
@@ -55,4 +57,3 @@ export const MovieDiscoverList = ({
       </EmptyHeader>
     </Empty>
   );
-};

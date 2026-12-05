@@ -13,7 +13,7 @@ export const composePageNumbers = (currentPage: number, totalPages: number) => {
     pageNumbers.add(1);
   }
 
-  for (let num = startPage; num <= endPage; num++) {
+  for (let num = startPage; num <= endPage; num += 1) {
     pageNumbers.add(num);
   }
 

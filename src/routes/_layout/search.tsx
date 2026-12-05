@@ -10,30 +10,7 @@ import { hasId } from "@/lib/predicates";
 import { seo } from "@/lib/seo";
 import { SearchSchema } from "@/schemas/search";
 
-export const Route = createFileRoute("/_layout/search")({
-  component: RouteComponent,
-  validateSearch: SearchSchema,
-  loaderDeps: ({ search: { page, q } }) => {
-    return { page, q };
-  },
-  loader: async ({ context, deps }) => {
-    await context.queryClient.query({
-      ...searchOptions(deps),
-      staleTime: "static",
-    });
-  },
-  head: ({ match }) => {
-    return {
-      meta: seo({
-        title: match.search.q
-          ? `Search results for "${match.search.q}" | ${site.title}`
-          : `Search | ${site.title}`,
-      }),
-    };
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const search = Route.useSearch();
   const { data } = useSuspenseQuery(searchOptions(search));
 
@@ -48,4 +25,23 @@ function RouteComponent() {
       ) : null}
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/search")({
+  component: RouteComponent,
+  validateSearch: SearchSchema,
+  loaderDeps: ({ search: { page, q } }) => ({ page, q }),
+  loader: async ({ context, deps }) => {
+    await context.queryClient.query({
+      ...searchOptions(deps),
+      staleTime: "static",
+    });
+  },
+  head: ({ match }) => ({
+    meta: seo({
+      title: match.search.q
+        ? `Search results for "${match.search.q}" | ${site.title}`
+        : `Search | ${site.title}`,
+    }),
+  }),
+});
