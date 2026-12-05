@@ -1,6 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalPassThroughEnv": ["TMDB_API_TOKEN"],
+  "globalPassThroughEnv": ["MDBLIST_API_KEY", "TMDB_API_TOKEN"],
   "tasks": {
     "build": {
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
@@ -20,7 +20,7 @@
     },
     "e2e": {
       "dependsOn": ["build"],
-      "passThroughEnv": ["CI", "TMDB_API_TOKEN"],
+      "passThroughEnv": ["CI", "MDBLIST_API_KEY", "TMDB_API_TOKEN"],
       "outputs": ["playwright-report/**", "test-results/**"]
     },
     "e2e:ui": {

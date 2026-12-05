@@ -1,0 +1,116 @@
+// @vitest-environment node
+// getRatings is server-only, so under happy-dom the Start plugin swaps it for a stub that throws.
+
+import { getCache } from "@vercel/functions";
+import { http, HttpResponse } from "msw";
+
+import { server } from "@/testing/mocks/server";
+
+import { getRatings } from "./ratings";
+
+// Off Vercel the cache is an in-memory singleton shared by every test, so each test looks up its own id.
+describe(getRatings, () => {
+  it("should return scores in display order without empty or unknown sources", async () => {
+    server.use(
+      http.get("https://api.mdblist.com/tmdb/movie/550/", () =>
+        HttpResponse.json({
+          ratings: [
+            { source: "metacritic", value: 67 },
+            { source: "trakt", value: 85 },
+            { source: "imdb", value: 8.8 },
+            { source: "tomatoes", value: null },
+            { source: "popcorn", value: 96 },
+          ],
+        }),
+      ),
+    );
+
+    await expect(
+      getRatings({ id: 550, mediaType: "movie" }),
+    ).resolves.toStrictEqual([
+      { source: "imdb", value: 8.8 },
+      { source: "popcorn", value: 96 },
+      { source: "metacritic", value: 67 },
+    ]);
+  });
+
+  it("should return no scores for a title MDBList has not indexed", async () => {
+    server.use(
+      http.get("https://api.mdblist.com/tmdb/movie/551/", () =>
+        HttpResponse.json({ error: "Not found" }, { status: 404 }),
+      ),
+    );
+
+    await expect(
+      getRatings({ id: 551, mediaType: "movie" }),
+    ).resolves.toStrictEqual([]);
+  });
+
+  it("should throw with MDBList's error as the cause when rate limited", async () => {
+    server.use(
+      http.get("https://api.mdblist.com/tmdb/movie/552/", () =>
+        HttpResponse.json(
+          { error: "Daily API limit exceeded!" },
+          { status: 429 },
+        ),
+      ),
+    );
+
+    await expect(getRatings({ id: 552, mediaType: "movie" })).rejects.toThrow(
+      expect.objectContaining({
+        cause: { error: "Daily API limit exceeded!" },
+        message: "MDBList responded 429",
+      }),
+    );
+  });
+
+  it("should look a title up once while its scores are cached", async () => {
+    const requested = vi.fn<() => void>();
+
+    server.use(
+      http.get("https://api.mdblist.com/tmdb/movie/553/", () => {
+        requested();
+
+        return HttpResponse.json({ ratings: [{ source: "imdb", value: 7.1 }] });
+      }),
+    );
+
+    await getRatings({ id: 553, mediaType: "movie" });
+    await getRatings({ id: 553, mediaType: "movie" });
+
+    expect(requested).toHaveBeenCalledOnce();
+  });
+
+  it("should keep a movie's and a show's scores apart when they share an id", async () => {
+    server.use(
+      http.get("https://api.mdblist.com/tmdb/movie/554/", () =>
+        HttpResponse.json({ ratings: [{ source: "imdb", value: 6.2 }] }),
+      ),
+      http.get("https://api.mdblist.com/tmdb/show/554/", () =>
+        HttpResponse.json({ ratings: [{ source: "imdb", value: 9.4 }] }),
+      ),
+    );
+
+    await getRatings({ id: 554, mediaType: "movie" });
+
+    await expect(
+      getRatings({ id: 554, mediaType: "show" }),
+    ).resolves.toStrictEqual([{ source: "imdb", value: 9.4 }]);
+  });
+
+  it("should look a title up again when its cached scores are in an older shape", async () => {
+    await getCache({ namespace: "mdblist" }).set("movie:555", [
+      { source: "letterboxd", value: 4.1 },
+    ]);
+
+    server.use(
+      http.get("https://api.mdblist.com/tmdb/movie/555/", () =>
+        HttpResponse.json({ ratings: [{ source: "imdb", value: 8.3 }] }),
+      ),
+    );
+
+    await expect(
+      getRatings({ id: 555, mediaType: "movie" }),
+    ).resolves.toStrictEqual([{ source: "imdb", value: 8.3 }]);
+  });
+});

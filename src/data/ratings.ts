@@ -1,0 +1,110 @@
+import { queryOptions } from "@tanstack/react-query";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
+import { getCache } from "@vercel/functions";
+import { isNonNullish } from "remeda";
+import * as v from "valibot";
+
+import mdblistClient from "@/integrations/mdblist/client";
+import { rootRetrieve } from "@/integrations/mdblist/gen/sdk.gen";
+import type { Id } from "@/schemas/id";
+import { RatingsInputSchema } from "@/schemas/ratings";
+
+const sources = ["imdb", "tomatoes", "popcorn", "metacritic"] as const;
+
+const MdblistRatingsSchema = v.array(
+  v.object({
+    source: v.string(),
+    value: v.nullable(v.number()),
+  }),
+);
+
+const RatingsSchema = v.array(
+  v.object({
+    source: v.picklist(sources),
+    value: v.number(),
+  }),
+);
+
+/**
+ * Maps an MDBList title lookup to its scores in display order, dropping
+ * sources without a value. Returns an empty list for a title MDBList has not
+ * indexed, and throws on any other failed response.
+ */
+const parseRatingsResponse = ({
+  data,
+  error,
+  response,
+}: Awaited<ReturnType<typeof rootRetrieve<false>>>) => {
+  if (response?.status === 404) {
+    return [];
+  }
+
+  if (data === undefined) {
+    throw new Error(
+      `MDBList responded ${response?.status ?? "without a response"}`,
+      { cause: error },
+    );
+  }
+
+  const ratings = v.parse(MdblistRatingsSchema, data.ratings);
+
+  return sources.flatMap((source) => {
+    const value = ratings.find((rating) => rating.source === source)?.value;
+
+    return isNonNullish(value) ? [{ source, value }] : [];
+  });
+};
+
+/**
+ * Looks up a title's scores, reusing a cached result for a day. Throws when
+ * MDBList fails.
+ */
+export const getRatings = createServerOnlyFn(
+  async ({ id, mediaType }: v.InferOutput<typeof RatingsInputSchema>) => {
+    const cache = getCache({ namespace: "mdblist" });
+    const key = `${mediaType}:${id}`;
+    const hit = v.safeParse(RatingsSchema, await cache.get(key));
+
+    // Entries outlive deploys, so one written in an older shape is looked up again and overwritten.
+    if (hit.success) {
+      return hit.output;
+    }
+
+    const ratings = parseRatingsResponse(
+      await rootRetrieve({
+        client: mdblistClient,
+        path: {
+          media_id: String(id),
+          media_provider: "tmdb",
+          media_type: mediaType,
+        },
+      }),
+    );
+
+    // One MDBList account allows 1,000 requests a day, so each title is looked up about once a day per region.
+    await cache.set(key, ratings, { ttl: 86_400 });
+
+    return ratings;
+  },
+);
+
+const ratingsFn = createServerFn({ method: "GET" })
+  .validator(RatingsInputSchema)
+  .handler(async ({ data }) => await getRatings(data));
+
+export type Rating = Awaited<ReturnType<typeof ratingsFn>>[number];
+
+// MDBList's 429 asks callers to wait for Retry-After, which an immediate retry ignores.
+export const movieRatingsOptions = (id: Id) =>
+  queryOptions({
+    queryFn: async () => await ratingsFn({ data: { id, mediaType: "movie" } }),
+    queryKey: ["movie", "details", id, "ratings"],
+    retry: false,
+  });
+
+export const tvRatingsOptions = (id: Id) =>
+  queryOptions({
+    queryFn: async () => await ratingsFn({ data: { id, mediaType: "show" } }),
+    queryKey: ["tv", "details", id, "ratings"],
+    retry: false,
+  });

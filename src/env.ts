@@ -7,6 +7,7 @@ export const env = createEnv({
   emptyStringAsUndefined: true,
   runtimeEnv: process.env,
   server: {
+    MDBLIST_API_KEY: v.string(),
     TMDB_API_TOKEN: v.string(),
   },
   skipValidation: import.meta.env.MODE === "test",

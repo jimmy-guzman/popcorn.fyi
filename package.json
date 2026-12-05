@@ -35,6 +35,7 @@
     "@tanstack/react-start": "1.170.0",
     "@tanstack/react-table": "9.3.1",
     "@vercel/analytics": "2.0.1",
+    "@vercel/functions": "3.12.1",
     "@vercel/speed-insights": "2.1.1",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",

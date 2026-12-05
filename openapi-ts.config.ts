@@ -15,4 +15,19 @@ export default defineConfig([
       path: "src/integrations/wikidata/gen",
     },
   },
+  {
+    input: "https://api.mdblist.com/schema/?format=json",
+    output: {
+      entryFile: false,
+      path: "src/integrations/mdblist/gen",
+    },
+    // The spec covers lists, scrobbling and social endpoints; popcorn reads only the title lookup.
+    parser: {
+      filters: {
+        operations: {
+          include: ["GET /{media_provider}/{media_type}/{media_id}/"],
+        },
+      },
+    },
+  },
 ]);

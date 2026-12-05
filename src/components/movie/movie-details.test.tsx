@@ -1,3 +1,6 @@
+import { http, HttpResponse } from "msw";
+
+import { server } from "@/testing/mocks/server";
 import { render, screen } from "@/testing/utils";
 
 import { MovieDetails } from "./movie-details";
@@ -15,6 +18,12 @@ const movie = {
 };
 
 describe("<MovieDetails />", () => {
+  beforeEach(() => {
+    server.use(
+      http.get("*/_serverFn/*", () => HttpResponse.json({ result: [] })),
+    );
+  });
+
   it("should render the movie title as a heading", async () => {
     await render(<MovieDetails movie={movie} />, {
       queryData: [[["movie", "details", 100, "external"], {}]],

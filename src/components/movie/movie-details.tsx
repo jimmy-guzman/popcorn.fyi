@@ -12,11 +12,13 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
+import { movieRatingsOptions } from "@/data/ratings";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 import { quote } from "@/lib/string";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 
+import { ExternalRatings } from "../media/external-ratings";
 import {
   MediaDetailViewBackdrop,
   MediaDetailViewContent,
@@ -61,12 +63,15 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
     >
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <MediaRating
               average={movie.vote_average}
               count={movie.vote_count}
             />
-          </span>
+            {isTruthy(movie.id) ? (
+              <ExternalRatings options={movieRatingsOptions(movie.id)} />
+            ) : null}
+          </div>
           <div className="flex flex-wrap gap-2">
             <MediaStatus status={movie.status} />
             <MediaGenres genres={genres} media="movies" />

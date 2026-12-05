@@ -5,12 +5,13 @@ You need:
 - Node, which `.nvmrc` pins
 - [pnpm](https://pnpm.io), at the version `packageManager` pins in `package.json`. Node 26 no longer ships Corepack, so install it with `npm install --global corepack` or install pnpm directly.
 - a [TMDB API read access token](https://www.themoviedb.org/settings/api)
+- an [MDBList API key](https://api.mdblist.com/docs/authentication/) for IMDb, Rotten Tomatoes and Metacritic ratings
 
 Then:
 
 ```bash
 pnpm install
-cp .env.example .env   # set TMDB_API_TOKEN
+cp .env.example .env   # set TMDB_API_TOKEN and MDBLIST_API_KEY
 pnpm exec playwright install --no-shell chromium
 pnpm dev
 ```
@@ -30,14 +31,14 @@ pnpm dev
 | `pnpm fmt` | format check (`pnpm fmt:fix` to fix) |
 | `pnpm fix` | lint and format, auto-fixing |
 | `pnpm knip` | unused code and dependencies |
-| `pnpm openapi-ts` | regenerate the TMDB and Wikidata clients |
+| `pnpm openapi-ts` | regenerate the TMDB, Wikidata, and MDBList clients |
 | `pnpm deps:up` | update dependencies interactively |
 
 `pnpm e2e` serves the build, so run `pnpm build` first. Setup installs only Chromium, so run `pnpm e2e --project=chromium`, as CI does. Outside CI, Playwright reuses any server already on port 3000, such as `pnpm dev`, so stop it first.
 
 ## OpenAPI clients
 
-`pnpm openapi-ts` fetches the TMDB and Wikidata specs named in `openapi-ts.config.ts` and rewrites `src/integrations/*/gen/`. Run `pnpm check` afterwards, since a spec change can break the callers in `src/data/`.
+`pnpm openapi-ts` fetches the TMDB, Wikidata, and MDBList specs named in `openapi-ts.config.ts` and rewrites `src/integrations/*/gen/`. Run `pnpm check` afterwards, since a spec change can break the callers in `src/data/`.
 
 ## Theme and fonts
 
