@@ -67,7 +67,7 @@ export const MediaTrailerDialog = ({
               </EmptyMedia>
               <EmptyTitle>No trailer yet</EmptyTitle>
               <EmptyDescription>
-                TMDB has no trailer for this title.
+                TMDB lists no YouTube trailer for this title.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>

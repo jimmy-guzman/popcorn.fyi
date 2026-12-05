@@ -24,12 +24,13 @@ export const MediaImageGrid = ({
         : "grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5"
     }
   >
-    {images.map((image, index) => {
-      if (!isTruthy(image.filePath)) {
-        return null;
-      }
-
-      return (
+    {images
+      .flatMap((image) =>
+        isTruthy(image.filePath)
+          ? [{ ...image, filePath: image.filePath }]
+          : [],
+      )
+      .map((image, index) => (
         <li key={image.filePath}>
           <a
             href={tmdbImageUrl(image.filePath)}
@@ -51,7 +52,6 @@ export const MediaImageGrid = ({
             />
           </a>
         </li>
-      );
-    })}
+      ))}
   </ul>
 );

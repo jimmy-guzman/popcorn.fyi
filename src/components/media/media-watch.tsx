@@ -29,7 +29,7 @@ export const MediaWatch = ({ watchProviders }: MediaWatchProps) => (
     </Prose>
 
     {watchProviders?.US ? (
-      <div className="flex flex-col gap-4 md:flex-row">
+      <div className="flex flex-col gap-4 md:flex-row md:flex-wrap">
         {watchProviders.US.flatrate ? (
           <MediaProviders
             providers={watchProviders.US.flatrate}

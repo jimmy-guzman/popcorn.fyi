@@ -56,7 +56,7 @@ Actionable future work belongs in GitHub issues. Check for an existing issue fir
 
 - **Duplicate before you abstract, and even then, ask.** Do not extract shared code on the second occurrence. Wait for the third, and only when the copies change together for the same reason. Even then, surface the duplication and propose the extraction rather than doing it unprompted: whether two similar pieces are one concept takes context the person reading the diff has and you may not. A wrong abstraction couples two futures, and once one has to change and the other does not it grows conditionals or splits back apart, costing more than the copies would have.
 
-- **Inline by default, and extract only when the helper earns a name.** Leave single-use helpers at the call site. Pull one out when it is reused, when it hides a complex boundary, or when its name improves the caller. Once a function grows several branches, let it read as the happy path and move the supporting detail into small named helpers below it.
+- **Inline by default, and extract only when the helper earns a name.** Leave single-use helpers at the call site. Pull one out when it is reused, when it hides a complex boundary, or when its name improves the caller. Once a function grows several branches, let it read as the happy path and move the supporting detail into small named helpers above it.
 
 ## Types and errors
 
@@ -86,7 +86,7 @@ Actionable future work belongs in GitHub issues. Check for an existing issue fir
 
 - **Avoid mocks.** Where faking is unavoidable, fake at the furthest boundary, meaning HTTP through MSW, time with fake timers, and not at the module sitting next to the code under test.
 
-- **A test and the behavior it asserts do not change in the same commit.** A failing test means the invariant is wrong or the change is, and deciding which comes before editing either.
+- **A test and the behavior it asserts do not change in the same branch commit.** The squash merge to `main` combines them, which is fine. A failing test means the invariant is wrong or the change is, and deciding which comes before editing either.
 
 ## Fixing bugs
 
@@ -108,7 +108,7 @@ Actionable future work belongs in GitHub issues. Check for an existing issue fir
 pnpm check   # format, knip, lint, types, coverage, build (what CI runs)
 ```
 
-When a route or a user flow changes, also run `pnpm e2e` after `pnpm build`. When the OpenAPI inputs change, regenerate with `pnpm openapi-ts` first.
+When a route or a user flow changes, also run `pnpm e2e --project=chromium` after `pnpm build`. When the OpenAPI inputs change, regenerate with `pnpm openapi-ts` first.
 
 For anything touching the interface, also launch `pnpm dev` and check the affected behavior against the task's acceptance criteria, in light and dark mode. Say which behaviors you checked and which you took from the code alone.
 

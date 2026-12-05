@@ -3,13 +3,12 @@
 You need:
 
 - Node, which `.nvmrc` pins
-- [pnpm](https://pnpm.io), whose version corepack reads out of `package.json`
+- [pnpm](https://pnpm.io), at the version `packageManager` pins in `package.json`. Node 26 no longer ships Corepack, so install it with `npm install --global corepack` or install pnpm directly.
 - a [TMDB API read access token](https://www.themoviedb.org/settings/api)
 
 Then:
 
 ```bash
-corepack enable
 pnpm install
 cp .env.example .env   # set TMDB_API_TOKEN
 pnpm exec playwright install --no-shell chromium
@@ -34,7 +33,7 @@ pnpm dev
 | `pnpm openapi-ts` | regenerate the TMDB and Wikidata clients |
 | `pnpm deps:up` | update dependencies interactively |
 
-`pnpm e2e` serves the build, so run `pnpm build` first. CI runs it in Chromium with `pnpm turbo e2e -- --project=chromium`.
+`pnpm e2e` serves the build, so run `pnpm build` first. Setup installs only Chromium, so run `pnpm e2e --project=chromium`, as CI does. Outside CI, Playwright reuses any server already on port 3000, such as `pnpm dev`, so stop it first.
 
 ## OpenAPI clients
 
