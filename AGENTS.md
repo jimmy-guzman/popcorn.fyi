@@ -1,271 +1,215 @@
 # AGENTS.md
 
-Agent-focused notes for this repo. For humans, see [README.md](README.md).
+Apply these when writing or changing code, and when writing prose in this repo. They override your defaults where they conflict.
 
-## Project
+## Project docs
 
-React app (TanStack Start / Router, TanStack Query) for exploring movies and TV using TMDB and Wikidata APIs.
+Read project docs selectively. `ARCHITECTURE.md` describes ownership and boundaries. `README.md` owns the feature overview. `CONTRIBUTING.md` owns setup, scripts, and maintenance instructions.
 
-## Prerequisites
+Update a document when its retained guidance changes. Routine behavior changes do not require a prose inventory or a documentation approval checkpoint. Implementation and tests provide evidence of current behavior; investigate disagreements with documentation before changing either.
 
-- **Node:** satisfy the range in [`package.json`](package.json) `engines`. For the exact version used locally and in CI, see [`.nvmrc`](.nvmrc).
-- **pnpm:** version pinned in [`package.json`](package.json) `packageManager` (enable via [Corepack](https://nodejs.org/api/corepack.html) or install matching pnpm yourself).
+Actionable future work belongs in GitHub issues. Check for an existing issue first. Record change-specific rationale in commits and PRs. Keep code comments self-contained, with no decision-log citations.
 
-## Setup
+## Naming and layout
 
-```bash
-pnpm install
-cp .env.example .env
-```
+- **Files read bottom-up: helpers at the top, main exported symbol at the bottom.** Scrolling to the end shows the file's public API. Implementation details sit above it in the order you would compose them.
 
-Edit `.env` and set `TMDB_API_TOKEN` (required for API calls; also used by Turborepo tasks per `turbo.json`).
+- **kebab-case for files and directories.** TanStack Router's route filenames (`__root.tsx`, `movies.$id.tsx`) are exempt.
 
-## Commands
+- **Test files are named `*.test.ts` or `*.test.tsx` and live next to the code they test.** Playwright tests live in `e2e/`.
 
-| Task | Command |
-| --- | --- |
-| Dev server | `pnpm dev` |
-| Full check (matches CI: format, knip, lint, types, coverage, build) | `pnpm check` |
-| Unit tests (watch) | `pnpm test` |
-| Unit tests + coverage | `pnpm coverage` |
-| E2E (install Chromium first if needed) | `pnpm exec playwright install --no-shell chromium` then `pnpm e2e` (CI uses `pnpm turbo e2e -- --project=chromium`) |
-| Production build | `pnpm build` |
-| Preview production build locally | `pnpm preview` (after `pnpm build`) |
-| Format (check / fix) | `pnpm fmt` / `pnpm fmt:fix` |
-| Unused code / dependencies (Knip) | `pnpm knip` |
-| Lint (check / fix) | `pnpm lint` / `pnpm lint:fix` |
-| Regenerate OpenAPI client | `pnpm openapi-ts` (see `openapi-ts.config.ts`) |
-
-## Conventions
-
-- **TypeScript:** `strict` mode with `noUncheckedIndexedAccess` and `noImplicitOverride` ([`tsconfig.json`](tsconfig.json)).
-- **Lint:** [Oxlint](https://oxc.rs/docs/guide/usage/linter.html) with [Ultracite](https://www.ultracite.ai) presets (`oxlint.config.ts`), including the opt-in anti-slop, shadcn lint, and landmines presets, plus type-aware rules via `oxlint-tsgolint`. Keep `@interfere/landmines` on 0.1.x until Ultracite's preset supports its newer exports.
-- **Format:** [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) with the Ultracite preset (`oxfmt.config.ts`).
-- **UI:** Tailwind CSS v4 and shadcn/ui (`package.json` dependencies).
-
-When changing API client types or OpenAPI inputs, run `pnpm openapi-ts` and ensure `pnpm check` still passes.
-
-## Styling
-
-- Interface work follows [TASTE.md](TASTE.md). Read it before changing UI.
-- Theme: shadcn preset `b3yyjTTV20` (lyra) for structure, with the color tokens in `src/styles/global.css` overridden by hand: neutral surfaces, cream text, muted teal primary. Re-applying the preset (`pnpm dlx shadcn@latest apply b3yyjTTV20 --only theme,font`) overwrites those tokens, so restore them afterwards.
-- Fonts: IBM Plex Sans for body, Departure Mono (self-hosted in `public/fonts/departure-mono/`, OFL) as `--font-heading`, used by `h1` to `h3` and the shadcn card, dialog, drawer, and empty titles. Departure Mono has one weight, so don't rely on bold for headings. [fontaine](https://github.com/made-in-common/fontaine) (`vite.config.ts`) generates metric-matched fallbacks to prevent layout shift. When adding a font, add it to the plugin's `fallbacks` and put `"<Font> fallback"` right after it in the `--font-*` variable.
-- Light and dark mode: dark is the default. `ThemeToggle` toggles the `dark` class on `<html>` and stores the choice in `localStorage` (`theme`). A `ScriptOnce` in `__root.tsx` applies it before first paint. Use semantic tokens for color, not `dark:` color overrides. Known exception: `Prose` uses `dark:prose-invert`.
-- `global.css` also holds two global overrides: under `prefers-reduced-motion` it removes tw-animate movement and limits transitions to opacity and color, and on coarse pointers inputs are 16px to stop iOS focus zoom. The 16px rule sits outside `@layer`, so it beats the `text-xs` utility on `Input`.
-- Linked cards wrap the shadcn `Card` in a `Link` (a plain `<a>` for external URLs) with `block h-full outline-none hover:ring-2 hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring`. This is the approved hover and focus treatment for clickable cards; reuse it as is.
-- Use shadcn/ui components for all UI primitives (buttons, inputs, dialogs, etc.). Do not reimplement these.
-- Files in `src/components/ui/**` are generated by the shadcn CLI. Never edit them directly. If a component needs different behavior, stop and ask before proceeding.
-- Keep custom CSS and Tailwind on shadcn components minimal. Prefer shadcn defaults. If you think custom styling is needed, stop and ask before writing it.
-- `shadcn/no-restyle` enforces the above: do not override a shadcn component's spacing, typography, shape, or effects through `className`. Use its variants and sizes, or put layout classes on a plain wrapper element.
-- shadcn components may keep their built-in sizes, even below the 44px hit target in TASTE.md.
-- Navigation styled as a button is `<Link className={buttonVariants(...)}>`, not `<Button render={<Link />}>`, so it keeps the link role. Use `Button` with `render` only when the control needs `disabled`.
-- Brand icons come from Iconify's static classes (`iconify simple-icons--<name>`), not the arbitrary `icon-[...]` form.
-- If a design requires something shadcn does not obviously provide, first check the shadcn/ui registry (https://ui.shadcn.com/docs/components) before building anything custom. If nothing in the registry fits, stop and ask before building custom.
-
-## Code style & structure
-
-- **Files read bottom-up: helpers at the top, main exported symbol at the bottom.** The file's public API is immediately visible when you scroll to the end, and implementation details are grouped in the order you'd naturally compose them.
-
-- **Kebab-case for all filenames and directories. Framework-reserved filenames (e.g. `page.tsx`, `layout.tsx`) are exempt.** One casing rule means no bikeshedding at import time. Framework conventions override because fighting them breaks tooling.
-
-- **Use `satisfies` for type narrowing where possible.** Preserves the literal type instead of widening to the annotation, which keeps downstream inference tight without giving up the shape check.
-
-- **Test files use the `.test.ts` suffix and live next to the code they test.** Colocation makes tests discoverable alongside the thing they cover, and a single suffix keeps test runners' glob configs simple.
-
-## Code design
-
-- **Extraction is a design decision, not a refactor.** When you see duplication, surface it and propose. Do not extract shared helpers, types, or components unprompted, regardless of usage count. Whether two similar blocks are one concept or two is a judgment you don't have the context to make alone.
-- **No speculative generality.** Don't add config options, generic parameters, or extension points for use cases that don't exist yet. The right abstraction for a future need is almost never the one you'd guess before seeing it.
-- **Duplication is cheaper than the wrong abstraction.** Code that looks similar isn't necessarily the same thing. Deduping two unrelated pieces couples their futures; when one needs to change and the other doesn't, the abstraction has to grow conditionals or split back apart, both of which are worse than having kept them separate.
-
-## Type discipline
-
-- **Do not reach for `as`, `!`, or `any` without first exhausting proper solutions. Understand the type error before casting.** A type error is signal. Casting silences the signal without fixing the underlying mismatch, and the bug usually surfaces later in a worse place.
-
-- **Use [remeda](https://remedajs.com) predicates for conditions on nullable values.** `typescript/strict-boolean-expressions` rejects bare truthiness on nullable strings and numbers, and `eqeqeq` rejects `!= null`. Use `isTruthy(x)` when `""` or `0` also means "absent" and `isNonNullish(x)` when they are real values. TMDB returns `null` for fields its OpenAPI types mark as optional, so never check those with `!== undefined` alone.
-
-- **No return type annotations on functions with a body, exported or not. Exceptions: type predicates, `never`, and interface method signatures.** Enforced by `landmines-types/no-explicit-return-types`. Inference already knows the return type; an annotation duplicates it and can widen or drift from what the body actually returns. To pin a contract, use `satisfies` on the value or type the interface the function implements.
-
-## Comments
+- **Name functions for what they do.** A caller should predict a function's return and throw behavior from its name. Do not hide filtering, auth, routing, or special-casing inside a function named for fetching or computing. Split a function that decides whether work should happen from the one that does it, and name the deciding part.
 
 - **A comment carries a why, never a what.** JSDoc carries the contract. `TODO` and `FIXME` carry a known gap. A line comment earns its place when it holds reasoning the code cannot: a platform quirk, a race, a measured value, or the rejected alternative sitting one line away. Delete the ones that restate what the line below already says, since those are the ones that drift into lies.
 
-## Testing
+- **Generated files are edited by nobody.** `src/components/ui/**` comes from the shadcn CLI, `src/integrations/*/gen/**` from `pnpm openapi-ts`, and `src/routeTree.gen.ts` from the router plugin. Regenerate them instead.
 
-- **Test behavior, not implementation.** Assert what a caller or user observes, not how the code achieves it. "Caller" and "user" scale with the unit under test: for a component it's the person clicking, for a function it's the code calling it. Tests that assert internals break on every refactor and prove nothing about whether the code works.
+- **Ultracite, on oxlint and oxfmt, is the only formatter and linter.** A rule is turned off or narrowed only in `oxlint.config.ts`, with the reason on the line above it. Everywhere else a false positive is suppressed at the call site with `oxlint-disable-next-line` and a reason after `--`. Never suppress a `react/*` diagnostic owned by the React Compiler, since suppressions hide compilation bailouts. `@shadcn/lint` keeps a component's appearance inside `src/components/ui/` and leaves a call site only placement.
 
-- **Mock at the furthest boundary.** When something must be faked, fake it as close to the external edge as possible: HTTP at the network layer (e.g. MSW), time with fake timers, randomness with a seeded source. Avoid mocking your own modules; a test that stubs the function next to the code under test exercises almost nothing and passes while real integration is broken.
+- **Icons come from `lucide-react`, always the `Icon`-suffixed export.** Brand icons use Iconify's `iconify simple-icons--<name>` classes. Use `cn()` from the `cn` package for conditional Tailwind classes.
 
-- **Prefer clarity over DRY in tests.** Inline setup, repeat literals, skip shared fixtures when they'd obscure the case under test. A test's job is to be readable in isolation; the pull toward DRY that makes production code better usually makes tests worse.
+## Shaping a unit
 
-- **Test real behavior, not hypothetical behavior.** Cover the cases the contract actually promises. Do not manufacture edge cases the code doesn't claim to handle just to pad coverage.
+- **Build the smallest thing that answers the request.** Skip config objects, options bags, plugin hooks, and abstraction layers for needs nobody stated. Reach for a function before a class, and a class before a framework, and a dependency last of all. `pnpm knip` has to stay clean.
 
-## Static analysis
+- **One reason to change per unit.** Needing "and" to describe it means splitting it. Group code that changes together and separate code that changes for different reasons.
 
-- **Resolve warnings and errors your changes introduce before finishing. Fix the root cause, not the symptom. Do not silence with rule overrides or type casts.** Warnings and errors are there because something is genuinely off. Silencing them turns a solvable problem into a latent one.
+- **Derive values, do not assemble them.** A binding should be the result of an expression at the point of declaration. Branching, trying, or looping to populate a binding is a function waiting to be extracted, and pulling it out leaves code that produces a value where code used to mutate one into place.
 
-## Docs
+- **Separate commands from queries.** Do not return a value from a function whose job is a side effect, and do not mutate state in a function whose job is to answer a question.
 
-- **After introducing a new pattern, feature, convention, or structural change, ask whether `AGENTS.md` and/or `README.md` should be updated, then apply the changes.** Docs rot the moment the code moves without them. Catching the update at the point of change is the only time it reliably happens.
+- **Do not optimize before it is measured.** Write the clear version. Add caching, memoization, or a clever data structure once a profiler names the cost, and not before.
 
-## Writing
+## Boundaries between units
 
-- **No em dashes.** Use a comma, period, or restructure the sentence instead. Em dashes create rhythm that doesn't translate well to technical writing. They can feel informal or ambiguous about the relationship between clauses.
+- **Depend on abstractions you pass in, not concretions you reach for.** Keep API access at the boundaries described in `ARCHITECTURE.md`. Server functions in `src/data/` call TMDB and Wikidata through the generated clients; components read through the query options `src/data/` exports. Test at the network boundary with MSW.
 
-- **No horizontal rules as section dividers.** Don't use `---` to separate sections when a heading is already doing that job. Headings provide structure and are navigable. A `---` on top of a heading is visual noise with no semantic value. Exception: `---` is fine as a thematic break when there is no heading on either side (e.g. a closing thought separated from the last section).
+- **Hide what varies behind a stable surface.** Keep implementation details, data shapes, and library choices private to their module. Expose the narrowest interface callers need.
 
-- **No curly/smart quotes in prose.** Use straight quotes (`"`) not curly quotes (U+201C `\u201C` / U+201D `\u201D`). Curly quotes are inconsistent across editors and tools, and can cause subtle encoding issues. Straight quotes are unambiguous. Applies to prose only. Code blocks are verbatim and exempt.
+- **Keep changes local.** Do not chain through objects like `a.b.c.d`, and do not wire modules together for convenience.
 
-- **Sentence case subheadings.** Write `## Like this` not `## Like This`. Subheadings are not titles. Sentence case reads more naturally in technical prose and avoids the stiffness of title case. Exception: proper nouns and acronyms follow their standard casing (e.g. `## Working with TypeScript`).
+- **Prefer composition over inheritance.** Compose small functions or pass dependencies in. Inheritance suits a true is-a relationship, which comes up rarely.
 
-## Pausing
+## Editing existing code
 
-- **Between phases:** After completing a discrete chunk of work, stop. Post a short summary, then ask before starting the next. A summary creates a checkpoint for course correction before the next chunk compounds on the last.
+- **Replace, do not accumulate.** When changing behavior, remove the old path. Do not add a branch or a flag beside the code you are superseding. Question any change that only grows the file, and aim for code the next person can delete.
 
-- **On uncertainty:** If a decision is not covered by existing rules or context, do not invent. Stop and ask. Invented conventions are worse than absent ones. They look authoritative while being arbitrary.
+- **Duplicate before you abstract, and even then, ask.** Do not extract shared code on the second occurrence. Wait for the third, and only when the copies change together for the same reason. Even then, surface the duplication and propose the extraction rather than doing it unprompted: whether two similar pieces are one concept takes context the person reading the diff has and you may not. A wrong abstraction couples two futures, and once one has to change and the other does not it grows conditionals or splits back apart, costing more than the copies would have.
 
-- **On a debug loop:** If the same error persists after 3 consecutive fix attempts, stop. Report the error, what was tried, and the likely cause. Do not attempt a fourth fix without input. Repeated failed attempts usually mean the mental model is wrong, not the fix. More attempts make it worse.
+- **Inline by default, and extract only when the helper earns a name.** Leave single-use helpers at the call site. Pull one out when it is reused, when it hides a complex boundary, or when its name improves the caller. Once a function grows several branches, let it read as the happy path and move the supporting detail into small named helpers below it.
 
-## Branching & commits
+## Types and errors
 
-- **Branch naming: `{type}-{short-description}` in kebab-case. Types: `feat`, `fix`, `refactor`, `chore`, `docs`, `ci`.** Predictable branch names make history scannable and let tooling infer intent from the name alone.
+- **Do not reach for `as`, `!`, or escape-hatch types before exhausting proper solutions. Understand the type error before silencing it.** A cast leaves the mismatch to surface further from its cause.
 
-- **Commits: Conventional Commits with emoji after the colon and lowercase description. Format: `<type>: <emoji> <description>`. Subject under 50 chars, body wrapped at 72.** Structured subjects are readable in every git UI, parseable by release tooling, and the length caps keep `git log --oneline` usable.
+- **Do not annotate the return type of a function with a body.** Type predicates, `never`, and interface method signatures are the exception. `landmines-types/no-explicit-return-types` enforces it. To pin a contract, use `satisfies` on the value.
 
-- **Commit emojis:** `feat` → ✨, `fix` → 🐛, `docs` → 📝, `chore` → 🤖, `ci` → 👷, `test` → ✅, `refactor` → 🔄, `style` → 🎨, `perf` → ⚡️, `revert` → ⏪, `release` → 🚀. Visual anchors for scanning log output; the mapping is fixed so commits stay consistent across projects.
+- **TMDB returns `null` for fields its OpenAPI types mark optional.** Check them with remeda's `isNonNullish`, or `isTruthy` when `""` or `0` also means absent, never with `!== undefined` alone.
 
-- **Do not commit directly to `main`. Branch first.** Branches create a review surface and a revert point. Direct commits skip both.
+- **Fail loud, never default silently.** Do not paper over missing or invalid data with fallback values, coalescing defaults, or swallowed exceptions. Parse and reject bad input where it enters, so the failure names its cause on the first line of the stack trace. Server functions validate their input with a valibot schema from `src/schemas/`. A route loader's best-effort prefetch is the exception, and swallows its failure with `.catch(noop)` so the page still renders.
 
-- **PRs: branch off `main`, title follows Conventional Commits, squash merge.** One logical change per commit in history, and PR titles double as release notes when they follow the same format as commits.
+- **Await promises inside `async` functions and catch failures with `try/catch`, never with `.catch`.** One construct catches a synchronous throw and a rejection alike, and a callback that cannot be `async` calls one that is. The best-effort prefetch above is the exception.
 
-# Ultracite Code Standards
-
-This project uses **Ultracite**, a zero-config preset that enforces strict code quality standards through automated formatting and linting.
-
-## Quick Reference
-
-- **Format code**: `pnpm exec ultracite fix`
-- **Check for issues**: `pnpm exec ultracite check`
-- **Diagnose setup**: `pnpm exec ultracite doctor`
-
-Oxlint + Oxfmt (the underlying engine) provides robust linting and formatting. Most issues are automatically fixable.
-
----
-
-## Core Principles
-
-Write code that is **accessible, performant, type-safe, and maintainable**. Focus on clarity and explicit intent over brevity.
-
-### Type Safety & Explicitness
-
-- Use explicit types for function parameters and return values when they enhance clarity
-- Prefer `unknown` over `any` when the type is genuinely unknown
-- Use const assertions (`as const`) for immutable values and literal types
-- Leverage TypeScript's type narrowing instead of type assertions
-- Use meaningful variable names instead of magic numbers - extract constants with descriptive names
-
-### Modern JavaScript/TypeScript
-
-- Write functions as arrow functions assigned to `const`, and define them above where they're used
-- Prefer `for...of` loops over `.forEach()` and indexed `for` loops
-- Use optional chaining (`?.`) and nullish coalescing (`??`) for safer property access
-- Prefer template literals over string concatenation
-- Use destructuring for object and array assignments
-- Use `const` by default, `let` only when reassignment is needed, never `var`
-
-### Async & Promises
-
-- Always `await` promises in async functions - don't forget to use the return value
-- Use `async/await` syntax instead of promise chains for better readability
-- Handle errors appropriately in async code with try-catch blocks
-- Don't use async functions as Promise executors
-
-### React & JSX
-
-- Use function components over class components
-- Call hooks at the top level only, never conditionally
-- When a hook dependency rule fires, first check whether the effect is needed, and whether adding the dependency changes when it runs
-- Use the `key` prop for elements in iterables (prefer unique IDs over array indices)
-- Nest children between opening and closing tags instead of passing as props
-- Don't define components inside other components
-- In JSX, work out a multi-way condition in a variable or helper above the `return`, not in a chain of ternaries
-
-### Accessibility
-
-- Use semantic HTML first; add ARIA only when no native element fits
-- Provide meaningful alt text for images
-- Use proper heading hierarchy
-- Add labels for form inputs
-- Make anything clickable a `<button>` or a link, so it works from the keyboard; don't add key handlers to a `<div>`
-- Use semantic elements (`<button>`, `<nav>`, etc.) instead of divs with roles
-
-### Error Handling & Debugging
-
-- Remove `console.log`, `debugger`, and `alert` statements from production code
-- Throw `Error` objects with descriptive messages, not strings or other values
-- Use `try-catch` blocks meaningfully - don't catch errors just to rethrow them
-- Prefer early returns over nested conditionals for error cases
-
-### Code Organization
-
-- Keep functions focused and under reasonable cognitive complexity limits
-- Extract complex conditions into well-named boolean variables
-- Use early returns to reduce nesting, and put braces around every `if` body, including a one-line guard
-- Use a single ternary for a choice between two values. For three or more outcomes, use early returns or a lookup; never nest ternaries
-- Group related code together and separate concerns
-- Avoid import cycles; move shared code into a module both sides import
-- TODO and FIXME comments are allowed for known gaps. For an existing one, do the task, delete it if it's done, or leave it
-
-### Security
-
-- Add `rel="noopener noreferrer"` when using `target="_blank"` on links
-- Avoid `dangerouslySetInnerHTML` unless absolutely necessary
-- Don't use `eval()` or assign directly to `document.cookie`
-- Validate and sanitize user input
-
-### Performance
-
-- Avoid spread syntax in accumulators within loops
-- Use top-level regex literals instead of creating them in loops, unless the regex has the `g` or `y` flag (a shared one keeps its position between calls)
-- Avoid barrel files (index files that only re-export other modules) inside an app; a package's entry point is fine
-- Use proper image components (e.g., Next.js `<Image>`) over `<img>` tags
-
-### Framework-Specific Guidance
-
-**Next.js:**
-
-- Use Next.js `<Image>` component for images
-- Use `next/head` or App Router metadata API for head elements
-- Use Server Components for async data fetching instead of async Client Components
-
-**React 19+:**
-
-- Use ref as a prop instead of `React.forwardRef`
-
-**Solid/Svelte/Vue/Qwik:**
-
-- Use `class` and `for` attributes (not `className` or `htmlFor`)
-
----
+- **Resolve warnings and errors your changes introduce before finishing. Fix the root cause.** Silencing a warning converts a problem you can solve now into one that surfaces later without the warning attached.
 
 ## Testing
 
-- Write assertions inside `it()` or `test()` blocks
-- Avoid done callbacks in async tests - use async/await instead
-- Don't use `.only` or `.skip` in committed code
-- Keep test suites reasonably flat - avoid excessive `describe` nesting
+- **Use the existing test tools instead of rebuilding their infrastructure.** Use `render` from `@/testing/utils` for components, since it supplies the router and query client. Query controls by role or label and use `user-event` for interactions. Shared setup in `src/testing/` owns the MSW server, cleanup, and DOM matchers; do not add per-file servers, roots, or polling loops.
 
-## When Oxlint + Oxfmt Can't Help
+- **Test behavior, not implementation.** Assert what a caller or user observes. Both terms scale with the unit under test: for a component it is the person clicking, for a function it is the code calling it.
 
-Oxlint + Oxfmt will catch most mechanical issues automatically. Focus your attention on:
+- **Every test title starts with `should`.** The title has to finish the sentence "it should ...", which forces it to name an observable outcome. A title that cannot finish it is describing the implementation.
 
-1. **Business logic correctness** - Oxlint + Oxfmt can't validate your algorithms
-2. **Meaningful naming** - Use descriptive names for functions, variables, and types
-3. **Architecture decisions** - Component structure, data flow, and API design
-4. **Edge cases** - Handle boundary conditions and error states
-5. **User experience** - Accessibility, performance, and usability considerations
-6. **Documentation** - Add comments for complex logic, but prefer self-documenting code
+- **Prefer clarity over DRY in tests.** Inline the setup, repeat the literals, and skip a shared fixture that would hide the case under test. A test has to be readable on its own.
 
----
+- **Test real behavior, not hypothetical behavior.** Cover the cases the contract promises. Do not manufacture edge cases the code makes no claim about.
 
-Most formatting and common issues are automatically fixed by Oxlint + Oxfmt. Run `pnpm exec ultracite fix` before committing to ensure compliance.
+- **Avoid mocks.** Where faking is unavoidable, fake at the furthest boundary, meaning HTTP through MSW, time with fake timers, and not at the module sitting next to the code under test.
+
+- **A test and the behavior it asserts do not change in the same commit.** A failing test means the invariant is wrong or the change is, and deciding which comes before editing either.
+
+## Fixing bugs
+
+- **Diagnose the root cause before fixing, on every fix.** The analysis is mandatory; refactoring on it is not. Before fixing, ask why the architecture allowed the bug to exist and whether the same structure keeps producing others like it.
+
+- **Prefer structural fixes over symptom patches.** A fix that removes the structural condition beats a guard, a special case, or a workaround that leaves the enabling structure standing. Reach for the symptom-layer patch once the root-cause fix is infeasible or belongs in a separate change, and never because it is larger or harder. When you do patch at the symptom layer, say so and name the root cause you are deferring.
+
+## Deciding what to do
+
+- **Judge work by correctness and feasibility, and frame choices the same way.** Ask whether a piece of work is correct, whether the current state is wrong or inconsistent, and whether it serves the goal. Cost, effort, and "is it worth it" decide nothing, and ROI is not one of the frames to present. Do not label a known-wrong thing low-value, marginal, an edge case, or not worth it to justify leaving it unfixed.
+
+- **The only reason to stop is provable impossibility.** Hard, heavy, expensive, and a lot of work are not reasons to stop. Proven impossible or blocked is. Unsure which one you are looking at means finding out by trying it, measuring it, or proving it, before deciding.
+
+## Verification
+
+`CONTRIBUTING.md` lists the scripts. This is the gate. After every set of changes, run it before considering the task done:
+
+```txt
+pnpm check   # format, knip, lint, types, coverage, build (what CI runs)
+```
+
+When a route or a user flow changes, also run `pnpm e2e` after `pnpm build`. When the OpenAPI inputs change, regenerate with `pnpm openapi-ts` first.
+
+For anything touching the interface, also launch `pnpm dev` and check the affected behavior against the task's acceptance criteria, in light and dark mode. Say which behaviors you checked and which you took from the code alone.
+
+## When to stop and ask
+
+- **Between phases:** after completing a discrete chunk of work, stop. Post a short summary, then ask before starting the next. The summary is a checkpoint where someone can correct course, before the next chunk compounds on the last.
+
+- **On scope:** list the files a task will touch before touching them. Anything outside the list stops and asks. The list is what the reviewer approved when they approved the task.
+
+- **On uncertainty:** where existing rules and the docs above do not cover a decision, stop and ask instead of inventing. An invented convention reads as authoritative while being arbitrary, which makes it harder to spot than a missing one.
+
+- **On a debug loop:** after 3 consecutive fix attempts on the same error, stop. Report the error, what was tried, and the likely cause. Do not attempt a fourth fix without input. Repeated failures point at the mental model more often than at the fix, and each further attempt buries the evidence deeper.
+
+## Evidence and verdicts
+
+- **Attach evidence to every summary, and name the weakest part of it.** List the commands run and their results, the tests that now cover the change, and the observable behavior nothing checked. Then point at a file and a line and say what to run or read to test it, since a hedge covering the whole change gives a reviewer nowhere to start and you are the only one holding that information. A summary of what changed repeats the diff at lower resolution.
+
+- **Report the decisions the spec did not make.** A task leaves things open: error shapes, ordering, what a partial state means. The implementation settles them. List what it settled, so the verdict covers those choices.
+
+- **Split a task you cannot produce complete evidence for.** A task whose weakest part lands in several places at once, or whose decision list runs past what a reviewer can hold, has bundled work that then takes one verdict. Diff size measures how much code arrived and says nothing about how many choices sit inside it.
+
+- **A finding you are not fixing gets written down.** An out-of-scope defect gets a GitHub issue, and an out-of-scope question goes to the person reviewing. Neither one widens the current change, and neither one reaches the end of the phase unwritten.
+
+## Writing prose
+
+These rules cover every markdown file here, plus commit messages and PR bodies.
+
+### Formatting
+
+- **No em dashes or en dashes.** Use a comma, a period, or a colon. Real punctuation says how the clauses relate. The ASCII `--` substitute goes too.
+
+- **One line per paragraph, and no hard wrap.** A renderer reflows the text, so a newline inside a paragraph changes nothing on screen and costs a diff: changing one word rewraps every line under it. Let the editor soft-wrap. A heading, a table row, a list item, and a code block each keep their own line.
+
+- **No horizontal rules above a heading.** The heading already divides the section. As a thematic break with no heading on either side, a rule is fine.
+
+- **Straight quotes only, never curly.** Editors and tools disagree about curly quotes and some of them mangle the encoding. Code blocks are verbatim and exempt.
+
+- **Sentence case subheadings.** Write `## Like this`, not `## Like This`. Proper nouns and acronyms keep their own casing.
+
+- **No emoji in prose.** The gitmoji in a commit message is a required field of that format and stays.
+
+- **Bold separates two kinds of content and never emphasizes one kind.** Use it for a field name against its value, or a rule against its rationale. Bolding the opening sentence of a paragraph fakes a heading. Promote it to a real heading or leave it as a sentence.
+
+### Words
+
+- **User-facing text in the app uses sentence case.** Name the action a control performs.
+
+- **Cut adverbs that only add emphasis.** Genuinely, actually, really, simply, truly, fundamentally, inherently, crucially, importantly, just. They assert a force the sentence has not earned. An adverb that changes the meaning, like "only" or "directly", stays.
+
+- **Cut throat-clearing, emphasis crutches, and meta-commentary.** "Here's the thing", "It turns out", "The truth is", "Let me be clear", "Full stop", "Let that sink in", "This matters because", "Make no mistake", "It's worth noting", "At its core", "At the end of the day", "When it comes to", "Let's dive in", "In this section we'll".
+
+- **Cut business jargon.** Navigate, unpack, lean into, landscape, game-changer, double down, deep dive, circle back, moving forward.
+
+- **Cut filler.** "In order to" is "to". "Due to the fact that" is "because".
+
+- **Use verbs, not nominalizations.** "Creates interfaces" beats "the creation of interfaces". A nominalization hides the actor and lengthens the sentence around it.
+
+- **Repeat the clearest term instead of cycling synonyms.** A reader tracking two words for one thing has to keep checking whether they mean the same thing.
+
+### Sentences
+
+- **Active voice, with the actor named where one exists.** Passive voice drops the actor. Do not manufacture a human actor for a system behavior: "the query is refetched after five minutes" is correct and has nobody to name.
+
+- **Short sentences.** Cut comma chains, participial constructions, and parenthetical asides. Read it aloud. Stumbling means it is still too long.
+
+- **No sentence opens on an inverted Wh- clause.** "What triggers the refetch is a stale query" holds the subject back to build suspense. Write "a stale query triggers the refetch". A conditional opening is different and stays.
+
+- **No binary contrast where one side is a foil.** This bans "not X, it's Y", "the question isn't X, it's Y", "stops being X and becomes Y", and "X. That's it." A contrast earns its place when both sides name something a person would pick. It fails when one side exists to make the other sound better.
+
+- **No rhetorical setups, and no abstraction acting like a person.** This bans "what if", "think about it", "the data tells us". Name whoever or whatever does the thing.
+
+### Paragraphs
+
+- **One thought per paragraph, main idea first.** A reader decides from the opening sentence whether to keep going.
+
+- **No paragraph ends on a punchy one-liner.** A closing fragment that sounds quotable is doing rhythm instead of work.
+
+- **Vary rhythm.** Avoid three consecutive sentences of the same length.
+
+- **Two items beat three.** Do not pad a list to a triplet. Readers hear the rule of three as cadence, so a padded third item announces that the writing is shaped for effect.
+
+### Claims
+
+- **State a claim with its evidence.** "Fast and lightweight" is not a claim. A bundle size or a benchmark is.
+
+- **No unfounded evaluation.** This bans "the best framework", "everyone knows", "obviously".
+
+- **No vague declaratives.** This bans "the reasons are structural", "the implications are significant". Name the reason or the implication.
+
+- **No lazy extreme doing vague work.** Every, always, never, everyone, nobody. A constraint in `ARCHITECTURE.md` is exempt, where "never" is the normative operator of a testable statement.
+
+- **Never invent a fact, a name, a date, or a citation to satisfy any rule above.** Specificity comes from the source or from the author. Adding a plausible detail during a rewrite puts a falsehood into a document people rely on.
+
+### Voice
+
+- **Third person for the system, imperative for instructions.** `AGENTS.md` gives instructions and addresses the reader. `ARCHITECTURE.md` describes a system and does not.
+
+## Git and PRs
+
+- **Branch naming: `{type}-{short-description}` in kebab-case.** Types: `feat`, `fix`, `refactor`, `chore`, `docs`, `ci`.
+
+- **Commit with `pnpm gitzy commit`** (Conventional Commits plus emoji, lowercase subjects under 50 characters, body wrapped at 72). Inline flags: `pnpm gitzy commit --type feat -m "subject" --body "..."`, and `-D` for a dry run. Write the message with gitzy rather than typing the header by hand: the emoji is a required field of the format and the one for a type is not guessable.
+
+- **Never commit directly to `main`.** Branch off `main`, open a PR with `gh pr create`, and squash merge. Squashing keeps one logical change per commit in history, and titles in the commit format double as release notes.
