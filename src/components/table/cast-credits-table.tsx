@@ -44,6 +44,7 @@ const columns = columnHelper.columns([
   ),
   columnHelper.accessor("character", {
     cell: (info) => info.getValue(),
+    header: "Character",
   }),
   columnHelper.accessor("episode_count", {
     cell: (info) => info.getValue(),

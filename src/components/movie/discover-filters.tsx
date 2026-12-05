@@ -1,5 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo } from "react";
+import { isTruthy } from "remeda";
 import type * as v from "valibot";
 
 import type { ActiveFilter } from "@/components/shared/discover-active-filters";
@@ -13,6 +14,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import type { DiscoverSchema } from "@/data/movie/discover.list";
 
 type MovieDiscoverPatch = Partial<v.InferInput<typeof DiscoverSchema>>;
+
 type MovieSortBy = v.InferOutput<typeof DiscoverSchema>["sort_by"];
 
 const sortOptions: { label: string; value: MovieSortBy }[] = [
@@ -121,7 +123,7 @@ export const MovieDiscoverFilters = ({
 
   const activeFilters: ActiveFilter[] = [];
 
-  if (search.with_genres) {
+  if (isTruthy(search.with_genres)) {
     activeFilters.push({
       key: "with_genres",
       label: "Genre",
@@ -132,7 +134,7 @@ export const MovieDiscoverFilters = ({
     });
   }
 
-  if (search.with_original_language) {
+  if (isTruthy(search.with_original_language)) {
     activeFilters.push({
       key: "with_original_language",
       label: "Language",
@@ -143,7 +145,7 @@ export const MovieDiscoverFilters = ({
     });
   }
 
-  if (search.with_watch_providers) {
+  if (isTruthy(search.with_watch_providers)) {
     activeFilters.push({
       key: "with_watch_providers",
       label: "Provider",
@@ -154,7 +156,7 @@ export const MovieDiscoverFilters = ({
     });
   }
 
-  if (search.with_companies) {
+  if (isTruthy(search.with_companies)) {
     const withCompanies = search.with_companies;
 
     activeFilters.push({
@@ -167,7 +169,7 @@ export const MovieDiscoverFilters = ({
     });
   }
 
-  if (search.primary_release_date_gte) {
+  if (isTruthy(search.primary_release_date_gte)) {
     activeFilters.push({
       key: "primary_release_date_gte",
       label: "From",
@@ -178,7 +180,7 @@ export const MovieDiscoverFilters = ({
     });
   }
 
-  if (search.primary_release_date_lte) {
+  if (isTruthy(search.primary_release_date_lte)) {
     activeFilters.push({
       key: "primary_release_date_lte",
       label: "To",

@@ -1,3 +1,5 @@
+import { isTruthy } from "remeda";
+
 import { Badge } from "@/components/ui/badge";
 
 interface MediaStatusProps {
@@ -5,4 +7,4 @@ interface MediaStatusProps {
 }
 
 export const MediaStatus = ({ status }: MediaStatusProps) =>
-  status ? <Badge variant="secondary">{status}</Badge> : null;
+  isTruthy(status) ? <Badge variant="secondary">{status}</Badge> : null;

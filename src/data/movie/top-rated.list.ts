@@ -20,6 +20,6 @@ const topRatedMoviesFn = createServerFn({ method: "GET" })
 
 export const moviesTopRatedOptions = (query: Pagination) =>
   queryOptions({
-    queryFn: () => topRatedMoviesFn({ data: query }),
+    queryFn: async () => await topRatedMoviesFn({ data: query }),
     queryKey: ["movie", "list", "top-rated", query],
   });

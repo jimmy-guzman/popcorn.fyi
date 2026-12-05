@@ -5,7 +5,7 @@
  *
  * @returns   A new array containing the elements of the input array in random order.
  */
-export const shuffle = <T>(arr: T[]): T[] =>
+export const shuffle = <T>(arr: T[]) =>
   arr
     .map((item) => ({ item, sort: Math.random() }))
     .toSorted((a, b) => a.sort - b.sort)
@@ -38,11 +38,7 @@ export const limit = <T>(array: T[], maxLength: number) => {
  *
  * @returns A new array containing only unique objects based on the specified key.
  */
-export const unique = <T>(array: T[], key: keyof T): T[] => {
-  if (array.length === 0) {
-    return [];
-  }
-
+export const unique = <T>(array: T[], key: keyof T) => {
   if (array.length === 1) {
     return [...array];
   }
@@ -62,4 +58,4 @@ export const unique = <T>(array: T[], key: keyof T): T[] => {
   return result;
 };
 
-export const orEmpty = <T>(items: null | T[] | undefined): T[] => items ?? [];
+export const orEmpty = <T>(items: null | T[] | undefined) => items ?? [];

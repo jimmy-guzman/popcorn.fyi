@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { LayersIcon } from "lucide-react";
+import { isTruthy } from "remeda";
 import * as v from "valibot";
 
 import { MovieCard } from "@/components/movie/movie-card";
@@ -23,6 +24,7 @@ import { PathParamsSchema } from "@/schemas/path-params";
 const RouteComponent = () => {
   const { id } = Route.useParams();
   const { data: collection } = useSuspenseQuery(collectionOptions(id));
+
   const parts = orEmpty(collection.parts).toSorted((a, b) =>
     (a.release_date ?? "").localeCompare(b.release_date ?? ""),
   );
@@ -31,7 +33,7 @@ const RouteComponent = () => {
     <div className="flex flex-col gap-8">
       <Prose>
         <h1>{collection.name}</h1>
-        {collection.overview ? <p>{collection.overview}</p> : null}
+        {isTruthy(collection.overview) ? <p>{collection.overview}</p> : null}
       </Prose>
       {parts.length > 0 ? (
         <ListContent>
@@ -72,8 +74,10 @@ export const Route = createFileRoute("/_layout/collections/$id")({
     return {
       seo: {
         description: data.overview,
-        image: data.poster_path ? tmdbImageUrl(data.poster_path) : undefined,
-        title: data.name
+        image: isTruthy(data.poster_path)
+          ? tmdbImageUrl(data.poster_path)
+          : undefined,
+        title: isTruthy(data.name)
           ? `${data.name} | ${site.title}`
           : `Collection | ${site.title}`,
       },

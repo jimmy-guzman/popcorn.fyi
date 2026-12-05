@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import type { ComponentProps } from "react";
+import { isTruthy } from "remeda";
 
 import { MediaBackdropStrip } from "./media-backdrop-strip";
 
@@ -23,7 +24,7 @@ export const MediaDetailViewBackdrop = ({
   className,
   role,
 }: MediaDetailViewBackdropProps) => {
-  if (!backdropPath) {
+  if (!isTruthy(backdropPath)) {
     return null;
   }
 

@@ -20,6 +20,6 @@ const tvAiringTodayFn = createServerFn({ method: "GET" })
 
 export const tvAiringTodayOptions = (query: Pagination) =>
   queryOptions({
-    queryFn: () => tvAiringTodayFn({ data: query }),
+    queryFn: async () => await tvAiringTodayFn({ data: query }),
     queryKey: ["tv", "list", "airing-today", query],
   });

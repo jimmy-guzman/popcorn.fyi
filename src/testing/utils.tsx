@@ -11,7 +11,7 @@ import type { RenderOptions } from "@testing-library/react";
 import { act, cleanup, render } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import type { ReactElement, ReactNode } from "react";
-import { useMemo } from "react";
+import { isValidElement, useMemo } from "react";
 import { afterEach } from "vitest";
 
 import type { FileRoutesById } from "@/routeTree.gen";
@@ -52,11 +52,12 @@ const Wrapper = ({
     }
 
     const rootRoute = createRootRoute();
+
     const testingRoute = createRoute({
       getParentRoute: () => rootRoute,
       path,
       validateSearch,
-      component: () => children,
+      component: () => (isValidElement(children) ? children : null),
     });
 
     return {

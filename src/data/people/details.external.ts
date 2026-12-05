@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
+import { isTruthy } from "remeda";
 
 import { urls } from "@/config/urls";
 import tmdbClient from "@/integrations/tmdb/client";
@@ -20,12 +21,14 @@ const personExternalFn = createServerFn({ method: "GET" })
 
     const base = {
       imdb_id: data.imdb_id,
-      imdb_url: data.imdb_id ? `${urls.imdb}/name/${data.imdb_id}` : undefined,
+      imdb_url: isTruthy(data.imdb_id)
+        ? `${urls.imdb}/name/${data.imdb_id}`
+        : undefined,
       wikidata_id: data.wikidata_id,
       wikipedia_url: null,
     };
 
-    if (!base.wikidata_id) {
+    if (!isTruthy(base.wikidata_id)) {
       return base;
     }
 
@@ -41,6 +44,6 @@ const personExternalFn = createServerFn({ method: "GET" })
 
 export const personExternalOptions = (id: Id) =>
   queryOptions({
-    queryFn: () => personExternalFn({ data: id }),
+    queryFn: async () => await personExternalFn({ data: id }),
     queryKey: ["person", "details", id, "external"],
   });

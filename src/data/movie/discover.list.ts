@@ -64,6 +64,6 @@ export const discoverMoviesOptions = (
   query: v.InferInput<typeof DiscoverSchema>,
 ) =>
   queryOptions({
-    queryFn: () => discoverMoviesFn({ data: query }),
+    queryFn: async () => await discoverMoviesFn({ data: query }),
     queryKey: ["movie", "list", "discover", query],
   });

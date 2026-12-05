@@ -47,6 +47,6 @@ const collectionFn = createServerFn({ method: "GET" })
 
 export const collectionOptions = (id: Id) =>
   queryOptions({
-    queryFn: () => collectionFn({ data: id }),
+    queryFn: async () => await collectionFn({ data: id }),
     queryKey: ["collection", id],
   });

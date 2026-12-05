@@ -1,8 +1,10 @@
+import { capitalize, isTruthy } from "remeda";
+
 import { Badge } from "@/components/ui/badge";
 
 export const MediaType = ({ mediaType }: { mediaType?: string }) =>
-  mediaType ? (
-    <Badge className="text-nowrap capitalize" variant="secondary">
-      {mediaType === "tv" ? "TV Show" : mediaType}
+  isTruthy(mediaType) ? (
+    <Badge variant="secondary">
+      {mediaType === "tv" ? "TV Show" : capitalize(mediaType)}
     </Badge>
   ) : null;

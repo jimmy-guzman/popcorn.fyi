@@ -1,4 +1,5 @@
 import { SearchXIcon } from "lucide-react";
+import { isTruthy } from "remeda";
 
 import {
   Empty,
@@ -40,7 +41,7 @@ export const MovieDiscoverList = ({
           </li>
         ))}
       </ListContent>
-      {page && totalPages && totalPages > 1 ? (
+      {isTruthy(page) && isTruthy(totalPages) && totalPages > 1 ? (
         <ListPagination page={page} totalPages={totalPages} />
       ) : null}
     </div>

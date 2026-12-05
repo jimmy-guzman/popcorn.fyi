@@ -1,4 +1,5 @@
 import { PlayIcon } from "lucide-react";
+import { isTruthy } from "remeda";
 
 import {
   Card,
@@ -20,7 +21,7 @@ interface MediaVideoCardProps {
 export const MediaVideoCard = ({ video }: MediaVideoCardProps) => {
   const name = video.name ?? "Untitled";
 
-  if (!video.key) {
+  if (!isTruthy(video.key)) {
     return null;
   }
 
@@ -31,7 +32,7 @@ export const MediaVideoCard = ({ video }: MediaVideoCardProps) => {
       rel="noreferrer"
       target="_blank"
     >
-      <Card className="relative h-full pt-0 shadow-lg" size="sm">
+      <Card className="relative h-full" size="sm">
         <img
           alt={name}
           className="aspect-video w-full shrink-0 object-cover"
@@ -45,9 +46,11 @@ export const MediaVideoCard = ({ video }: MediaVideoCardProps) => {
             className="size-10 rounded-full bg-background/70 p-2"
           />
         </span>
-        <CardHeader className="gap-2">
-          <CardTitle className="text-base font-medium">{name}</CardTitle>
-          {video.type ? <CardDescription>{video.type}</CardDescription> : null}
+        <CardHeader>
+          <CardTitle>{name}</CardTitle>
+          {isTruthy(video.type) ? (
+            <CardDescription>{video.type}</CardDescription>
+          ) : null}
         </CardHeader>
       </Card>
     </a>

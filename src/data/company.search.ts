@@ -24,6 +24,6 @@ const searchCompaniesFn = createServerFn({ method: "GET" })
 export const searchCompaniesOptions = (query: string) =>
   queryOptions({
     enabled: query.trim() !== "",
-    queryFn: () => searchCompaniesFn({ data: query }),
+    queryFn: async () => await searchCompaniesFn({ data: query }),
     queryKey: ["company", "search", query],
   });

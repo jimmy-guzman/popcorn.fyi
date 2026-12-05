@@ -20,6 +20,6 @@ const companyFn = createServerFn({ method: "GET" })
 
 export const companyOptions = (id: Id) =>
   queryOptions({
-    queryFn: () => companyFn({ data: id }),
+    queryFn: async () => await companyFn({ data: id }),
     queryKey: ["company", "details", id],
   });

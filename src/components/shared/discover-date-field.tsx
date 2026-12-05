@@ -13,11 +13,7 @@ import {
 } from "@/components/ui/popover";
 
 const parseStoredDate = (value: string | undefined) => {
-  if (!value) {
-    return;
-  }
-
-  const parsed = parseISO(value);
+  const parsed = parseISO(value ?? "");
 
   return isValid(parsed) ? parsed : undefined;
 };
@@ -41,7 +37,7 @@ export const DiscoverDateField = ({
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <PopoverTrigger
-        className="w-full justify-between font-normal"
+        className="w-full justify-between"
         id={id}
         render={<Button variant="outline" />}
       >
@@ -50,7 +46,7 @@ export const DiscoverDateField = ({
         </span>
         <CalendarIcon className="shrink-0 text-muted-foreground" />
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-auto p-0">
+      <PopoverContent align="end" className="w-auto">
         <Calendar
           captionLayout="dropdown"
           mode="single"

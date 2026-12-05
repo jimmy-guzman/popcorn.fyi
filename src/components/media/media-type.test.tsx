@@ -18,6 +18,6 @@ describe(MediaType, () => {
   it("should render media type", async () => {
     await render(<MediaType mediaType="movie" />);
 
-    expect(screen.getByText("movie")).toBeInTheDocument();
+    expect(screen.getByText("Movie")).toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
 import { noop, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { isTruthy } from "remeda";
 import * as v from "valibot";
 
 import { PersonDetails } from "@/components/people/person-details";
@@ -32,8 +33,10 @@ export const Route = createFileRoute("/_layout/people/$id")({
 
     return {
       seo: {
-        image: data.profile_path ? tmdbImageUrl(data.profile_path) : undefined,
-        title: data.name
+        image: isTruthy(data.profile_path)
+          ? tmdbImageUrl(data.profile_path)
+          : undefined,
+        title: isTruthy(data.name)
           ? `${data.name} | People | ${site.title}`
           : `People | ${site.title}`,
       },

@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeftIcon, ChevronRightIcon, TvIcon } from "lucide-react";
+import { isTruthy } from "remeda";
 import * as v from "valibot";
 
 import { Prose } from "@/components/shared/prose";
@@ -22,9 +23,11 @@ import { SeasonPathParamsSchema } from "@/schemas/path-params";
 
 const RouteComponent = () => {
   const { id, season } = Route.useParams();
+
   const { data: seasonDetails } = useSuspenseQuery(
     tvSeasonOptions({ id, season }),
   );
+
   const { data: tvShow } = useSuspenseQuery(tvDetailsOptions(id));
 
   const episodes = orEmpty(seasonDetails.episodes).filter(
@@ -34,6 +37,7 @@ const RouteComponent = () => {
   const seasonNumbers = orEmpty(tvShow.seasons)
     .filter(hasKey("season_number"))
     .map((item) => item.season_number);
+
   const index = seasonNumbers.indexOf(season);
   const previous = seasonNumbers[index - 1];
   const next = index === -1 ? undefined : seasonNumbers[index + 1];
@@ -48,7 +52,9 @@ const RouteComponent = () => {
       />
       <Prose>
         <h2>{seasonDetails.name}</h2>
-        {seasonDetails.overview ? <p>{seasonDetails.overview}</p> : null}
+        {isTruthy(seasonDetails.overview) ? (
+          <p>{seasonDetails.overview}</p>
+        ) : null}
       </Prose>
       {episodes.length > 0 ? (
         <ul className="flex flex-col gap-4">

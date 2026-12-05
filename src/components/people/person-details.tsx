@@ -1,6 +1,7 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { cn } from "cn";
 import { Suspense } from "react";
+import { isTruthy } from "remeda";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -44,12 +45,13 @@ interface PersonDetailsProps {
 export const PersonDetails = ({ person }: PersonDetailsProps) => {
   const tabValue = useRouterState({
     select: (s) => {
-      if (!person.id) {
-        return;
+      if (person.id === undefined) {
+        return null;
       }
 
       const pathname =
         s.location.pathname.replace(/\/$/u, "") || s.location.pathname;
+
       const base = `/people/${person.id}`;
 
       if (pathname === `${base}/credits`) {
@@ -63,37 +65,39 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
       if (pathname === base) {
         return "known-for";
       }
+
+      return null;
     },
   });
 
   const card = (
     <Card
-      className={cn("min-w-0 flex-1", !person.profile_path && "md:col-span-2")}
+      className={cn(
+        "min-w-0 flex-1",
+        !isTruthy(person.profile_path) && "md:col-span-2",
+      )}
     >
-      <CardHeader
-        className={cn(
-          "flex flex-row flex-wrap gap-2 border-0 pb-2",
-          "lg:flex-nowrap lg:justify-end",
-        )}
-      >
-        <MediaRating average={person.popularity} />
-        <Badge variant="secondary">
-          {person.known_for_department ?? "N/A"}
-        </Badge>
+      <CardHeader>
+        <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:justify-end">
+          <MediaRating average={person.popularity} />
+          <Badge variant="secondary">
+            {person.known_for_department ?? "N/A"}
+          </Badge>
+        </div>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4 pt-0">
+      <CardContent>
         <Prose size="lg">
           <h1>{person.name}</h1>
-          {person.birthday ? (
+          {isTruthy(person.birthday) ? (
             <p>
-              {person.place_of_birth
+              {isTruthy(person.place_of_birth)
                 ? `${date(person.birthday)} - ${person.place_of_birth}`
                 : date(person.birthday)}
             </p>
           ) : (
             <p>No birthday available.</p>
           )}
-          {person.biography ? (
+          {isTruthy(person.biography) ? (
             <div
               // Biography HTML is sanitized in `tmdbContent` (DOMPurify).
               // oxlint-disable-next-line react/no-danger -- sanitized HTML only
@@ -106,15 +110,17 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
           )}
         </Prose>
       </CardContent>
-      <CardFooter className="flex flex-wrap justify-center gap-2 border-0 pt-0 md:justify-start">
-        {person.id ? (
-          <Suspense fallback={<Skeleton className="size-10 rounded md:w-32" />}>
-            <WikipediaButton id={person.id} />
-          </Suspense>
-        ) : null}
-        {person.name && person.id ? (
-          <ShareButton title={person.name} url={`/people/${person.id}`} />
-        ) : null}
+      <CardFooter>
+        <div className="flex w-full flex-wrap justify-center gap-2 md:justify-start">
+          {isTruthy(person.id) ? (
+            <Suspense fallback={<Skeleton className="size-10 md:w-32" />}>
+              <WikipediaButton id={person.id} />
+            </Suspense>
+          ) : null}
+          {isTruthy(person.name) && isTruthy(person.id) ? (
+            <ShareButton title={person.name} url={`/people/${person.id}`} />
+          ) : null}
+        </div>
       </CardFooter>
     </Card>
   );
@@ -130,10 +136,12 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
       <MediaDetailViewRoot>
         <MediaDetailViewHero
           className={
-            person.backdrop_path ? "md:-mt-32 xl:-mt-40" : "md:mt-8 xl:mt-12"
+            isTruthy(person.backdrop_path)
+              ? "md:-mt-32 xl:-mt-40"
+              : "md:mt-8 xl:mt-12"
           }
         >
-          {person.profile_path ? (
+          {isTruthy(person.profile_path) ? (
             <MediaDetailViewPoster overlap={Boolean(person.backdrop_path)}>
               <img
                 alt={person.name ?? "Person image"}
@@ -145,9 +153,9 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
           {card}
         </MediaDetailViewHero>
         <MediaDetailViewContent className="flex flex-col gap-8">
-          {person.id ? (
-            <Tabs value={tabValue ?? null}>
-              <TabsList className="w-full [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden rounded border md:w-auto md:justify-center [&::-webkit-scrollbar]:hidden">
+          {isTruthy(person.id) ? (
+            <Tabs value={tabValue}>
+              <TabsList className="w-full [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden md:w-auto md:justify-center [&::-webkit-scrollbar]:hidden">
                 <TabsTrigger
                   nativeButton={false}
                   render={

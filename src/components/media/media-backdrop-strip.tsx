@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
+import { isTruthy } from "remeda";
 
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 
@@ -39,7 +40,7 @@ const MediaBackdropStrip = ({
     <div
       aria-label={ariaLabel}
       className={cn(
-        "relative w-full overflow-hidden bg-muted bg-cover bg-center",
+        "relative w-full overflow-hidden bg-muted",
         (isHeroContent || hasBackdrop) && "min-h-[calc(100dvh-5rem)]",
         isHeroContent
           ? "flex flex-col items-center justify-center rounded px-4 py-12 text-center sm:px-8 sm:py-16"
@@ -48,12 +49,14 @@ const MediaBackdropStrip = ({
         innerClassName,
       )}
       role={role}
-      style={
-        hasBackdrop && backdropPath
-          ? { backgroundImage: `url(${tmdbImageUrl(backdropPath)})` }
-          : undefined
-      }
     >
+      {isTruthy(backdropPath) ? (
+        <img
+          alt=""
+          className="absolute inset-0 size-full object-cover"
+          src={tmdbImageUrl(backdropPath)}
+        />
+      ) : null}
       {hasBackdrop ? (
         <div
           aria-hidden
@@ -65,12 +68,12 @@ const MediaBackdropStrip = ({
           )}
         />
       ) : null}
-      {children ? (
+      {isTruthy(children) ? (
         <div
           className={cn(
             "relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center gap-5",
             hasBackdrop
-              ? "text-zinc-50 [&_h1]:drop-shadow-md [&_p]:drop-shadow-md"
+              ? "dark text-foreground [&_h1]:drop-shadow-md [&_p]:drop-shadow-md"
               : "text-foreground",
           )}
         >

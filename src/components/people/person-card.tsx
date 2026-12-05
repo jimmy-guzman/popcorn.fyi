@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { isTruthy } from "remeda";
 
 import {
   Card,
@@ -26,8 +27,8 @@ interface PersonCardProps {
 
 export const PersonCard = ({ person }: PersonCardProps) => (
   <Link aria-label={person.name} params={{ id: person.id }} to="/people/$id">
-    <Card className="h-full pt-0 shadow-lg" size="sm">
-      {person.profile_path ? (
+    <Card className="h-full" size="sm">
+      {isTruthy(person.profile_path) ? (
         <img
           alt={person.name ?? ""}
           className="aspect-2/3 w-full shrink-0 object-cover"
@@ -36,14 +37,16 @@ export const PersonCard = ({ person }: PersonCardProps) => (
       ) : (
         <CardImageFallback />
       )}
-      <CardHeader className="gap-2">
-        <CardTitle className="text-base font-medium">{person.name}</CardTitle>
+      <CardHeader>
+        <CardTitle>{person.name}</CardTitle>
         <CardDescription>
           Known for {person.known_for_department ?? "N/A"}
         </CardDescription>
-        <CardAction className="flex gap-2">
-          <MediaRating average={person.popularity} />
-          <MediaType mediaType={person.media_type} />
+        <CardAction>
+          <div className="flex gap-2">
+            <MediaRating average={person.popularity} />
+            <MediaType mediaType={person.media_type} />
+          </div>
         </CardAction>
       </CardHeader>
     </Card>

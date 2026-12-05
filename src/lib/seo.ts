@@ -1,3 +1,5 @@
+import { isTruthy } from "remeda";
+
 /**
  * Props for configuring SEO meta tags.
  */
@@ -62,7 +64,7 @@ export const seo = ({ description, image, keywords, title, url }: SeoProps) => {
     { content: "website", property: "og:type" },
   ] satisfies MetaTag[];
 
-  if (description) {
+  if (isTruthy(description)) {
     meta.push(
       { content: description, name: "description" },
       { content: description, name: "twitter:description" },
@@ -70,15 +72,15 @@ export const seo = ({ description, image, keywords, title, url }: SeoProps) => {
     );
   }
 
-  if (keywords) {
+  if (isTruthy(keywords)) {
     meta.push({ content: keywords, name: "keywords" });
   }
 
-  if (url) {
+  if (isTruthy(url)) {
     meta.push({ content: url, property: "og:url" });
   }
 
-  if (image) {
+  if (isTruthy(image)) {
     meta.push({ content: image, property: "og:image" });
   }
 

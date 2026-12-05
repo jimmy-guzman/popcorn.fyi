@@ -20,6 +20,6 @@ const popularMoviesFn = createServerFn({ method: "GET" })
 
 export const moviesPopularOptions = (query: Pagination) =>
   queryOptions({
-    queryFn: () => popularMoviesFn({ data: query }),
+    queryFn: async () => await popularMoviesFn({ data: query }),
     queryKey: ["movie", "list", "popular", query],
   });

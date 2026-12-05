@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { cn } from "cn";
+import { isTruthy } from "remeda";
 
 import { buttonVariants } from "@/components/ui/button";
 import { personExternalOptions } from "@/data/people/details.external";
@@ -11,7 +12,7 @@ interface WikipediaButtonProps {
 export const WikipediaButton = ({ id }: WikipediaButtonProps) => {
   const { data } = useSuspenseQuery(personExternalOptions(id));
 
-  return data.wikipedia_url ? (
+  return isTruthy(data.wikipedia_url) ? (
     <a
       className={cn(buttonVariants({ variant: "outline" }), "gap-2")}
       href={data.wikipedia_url}
@@ -19,7 +20,7 @@ export const WikipediaButton = ({ id }: WikipediaButtonProps) => {
       target="_blank"
     >
       <span className="sr-only md:not-sr-only">Wikipedia</span>{" "}
-      <span className="icon-[simple-icons--wikipedia] size-5" />
+      <span className="iconify size-5 simple-icons--wikipedia" />
     </a>
   ) : null;
 };

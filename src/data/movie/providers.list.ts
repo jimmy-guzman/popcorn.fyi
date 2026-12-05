@@ -19,6 +19,6 @@ const movieProvidersFn = createServerFn({ method: "GET" }).handler(
 
 export const movieProvidersOptions = () =>
   queryOptions({
-    queryFn: () => movieProvidersFn(),
+    queryFn: async () => await movieProvidersFn(),
     queryKey: ["movie", "providers", "list"],
   });

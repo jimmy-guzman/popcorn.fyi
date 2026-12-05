@@ -50,6 +50,7 @@ describe(MediaTrailerDialog, () => {
 
   it("should call handleClose when ESC key is pressed", async () => {
     const handleClose = vi.fn<() => void>();
+
     const { user } = await render(
       <MediaTrailerDialog handleClose={handleClose} />,
     );
@@ -61,6 +62,7 @@ describe(MediaTrailerDialog, () => {
 
   it("should call handleClose when clicking outside the modal", async () => {
     const handleClose = vi.fn<() => void>();
+
     const { user } = await render(
       <MediaTrailerDialog handleClose={handleClose} />,
     );

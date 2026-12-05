@@ -20,6 +20,6 @@ const nowPlayingMoviesFn = createServerFn({ method: "GET" })
 
 export const moviesNowPlayingOptions = (query: Pagination) =>
   queryOptions({
-    queryFn: () => nowPlayingMoviesFn({ data: query }),
+    queryFn: async () => await nowPlayingMoviesFn({ data: query }),
     queryKey: ["movie", "list", "now-playing", query],
   });

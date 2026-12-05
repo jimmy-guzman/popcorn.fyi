@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Fragment } from "react/jsx-runtime";
+import { isTruthy } from "remeda";
 
 import { MediaOverviewList } from "@/components/media/media-overview-list";
 import { Prose } from "@/components/shared/prose";
@@ -14,6 +15,7 @@ const RouteComponent = () => {
   const { data: tvShow } = useSuspenseQuery(tvDetailsOptions(id));
 
   const createdBy = orEmpty(tvShow.created_by).filter(hasId);
+
   const productionCompanies = orEmpty(tvShow.production_companies).filter(
     hasId,
   );
@@ -43,11 +45,15 @@ const RouteComponent = () => {
     },
     {
       title: "First Air Date",
-      value: tvShow.first_air_date ? date(tvShow.first_air_date) : "N/A",
+      value: isTruthy(tvShow.first_air_date)
+        ? date(tvShow.first_air_date)
+        : "N/A",
     },
     {
       title: "Last Air Date",
-      value: tvShow.last_air_date ? date(tvShow.last_air_date) : "N/A",
+      value: isTruthy(tvShow.last_air_date)
+        ? date(tvShow.last_air_date)
+        : "N/A",
     },
     {
       title: "Seasons",

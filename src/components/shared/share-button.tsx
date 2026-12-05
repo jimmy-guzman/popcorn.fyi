@@ -19,11 +19,10 @@ interface ShareButtonProps {
  */
 export const ShareButton = ({ title, url }: ShareButtonProps) => {
   const handleShare = async () => {
-    if (typeof navigator.share === "function") {
-      await navigator.share({
-        title,
-        url,
-      });
+    const data = { title, url };
+
+    if (navigator.canShare?.(data)) {
+      await navigator.share(data);
     } else {
       await navigator.clipboard.writeText(url);
       toast.add({ title: "Link copied to clipboard!", type: "success" });
@@ -31,7 +30,13 @@ export const ShareButton = ({ title, url }: ShareButtonProps) => {
   };
 
   return (
-    <Button onClick={handleShare} type="button" variant="outline">
+    <Button
+      onClick={() => {
+        void handleShare();
+      }}
+      type="button"
+      variant="outline"
+    >
       <span className="sr-only md:not-sr-only">Share</span>{" "}
       <ShareIcon data-icon="inline-end" />
     </Button>

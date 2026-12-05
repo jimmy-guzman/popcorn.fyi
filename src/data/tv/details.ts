@@ -22,6 +22,6 @@ const tvDetailsFn = createServerFn({ method: "GET" })
 
 export const tvDetailsOptions = (id: Id) =>
   queryOptions({
-    queryFn: () => tvDetailsFn({ data: id }),
+    queryFn: async () => await tvDetailsFn({ data: id }),
     queryKey: ["tv", "details", id],
   });

@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { cn } from "cn";
+import { isTruthy } from "remeda";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,8 +12,8 @@ interface WikipediaButtonProps {
 
 export const ExternalLinksSkeleton = () => (
   <>
-    <Skeleton className="size-10 rounded md:w-32" />
-    <Skeleton className="size-10 rounded md:w-28" />
+    <Skeleton className="size-10 md:w-32" />
+    <Skeleton className="size-10 md:w-28" />
   </>
 );
 
@@ -21,7 +22,7 @@ export const ExternalLinks = ({ id }: WikipediaButtonProps) => {
 
   return (
     <>
-      {data.wikipedia_url && (
+      {isTruthy(data.wikipedia_url) && (
         <a
           className={cn(buttonVariants({ variant: "outline" }), "gap-2")}
           href={data.wikipedia_url}
@@ -29,10 +30,10 @@ export const ExternalLinks = ({ id }: WikipediaButtonProps) => {
           target="_blank"
         >
           <span className="sr-only md:not-sr-only">Wikipedia</span>{" "}
-          <span className="icon-[simple-icons--wikipedia] size-5" />
+          <span className="iconify size-5 simple-icons--wikipedia" />
         </a>
       )}
-      {data.imdb_url && (
+      {isTruthy(data.imdb_url) && (
         <a
           className={cn(buttonVariants({ variant: "outline" }), "gap-2")}
           href={data.imdb_url}
@@ -40,7 +41,7 @@ export const ExternalLinks = ({ id }: WikipediaButtonProps) => {
           target="_blank"
         >
           <span className="sr-only md:not-sr-only">IMDb</span>{" "}
-          <span className="icon-[simple-icons--imdb] size-5" />
+          <span className="iconify size-5 simple-icons--imdb" />
         </a>
       )}
     </>

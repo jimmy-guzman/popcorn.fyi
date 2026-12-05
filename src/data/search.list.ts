@@ -23,6 +23,6 @@ const searchFn = createServerFn({ method: "GET" })
 
 export const searchOptions = (search: Search) =>
   queryOptions({
-    queryFn: () => searchFn({ data: search }),
+    queryFn: async () => await searchFn({ data: search }),
     queryKey: ["search", "list", search],
   });

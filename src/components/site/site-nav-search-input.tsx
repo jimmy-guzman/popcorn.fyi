@@ -46,9 +46,9 @@ export const SiteNavSearchInput = () => {
           onChange={(event) => {
             setQuery(event.target.value);
           }}
-          onKeyDown={async (event) => {
+          onKeyDown={(event) => {
             if (event.key === "Enter") {
-              await navigate({ search: { q: query }, to: "/search" });
+              void navigate({ search: { q: query }, to: "/search" });
             }
           }}
           placeholder="Search..."

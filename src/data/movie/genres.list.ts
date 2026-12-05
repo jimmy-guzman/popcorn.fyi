@@ -19,6 +19,6 @@ const movieGenresFn = createServerFn({ method: "GET" }).handler(
 
 export const movieGenresOptions = () =>
   queryOptions({
-    queryFn: () => movieGenresFn(),
+    queryFn: async () => await movieGenresFn(),
     queryKey: ["movie", "genres", "list"],
   });

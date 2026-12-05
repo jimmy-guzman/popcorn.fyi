@@ -1,3 +1,5 @@
+import { isTruthy } from "remeda";
+
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 
 interface MediaImageGridProps {
@@ -23,7 +25,7 @@ export const MediaImageGrid = ({
     }
   >
     {images.map((image) => {
-      if (!image.filePath) {
+      if (!isTruthy(image.filePath)) {
         return null;
       }
 

@@ -1,3 +1,5 @@
+import { within } from "@testing-library/react";
+
 import { render, screen } from "@/testing/utils";
 
 import { PersonHero } from "./person-hero";
@@ -52,9 +54,9 @@ describe("<PersonHero />", () => {
 
     const hero = screen.getByLabelText("Leonardo DiCaprio");
 
-    expect(hero).toBeInTheDocument();
-    expect(hero).toHaveStyle(
-      'background-image: url("https://image.tmdb.org/t/p/original//backdrop.jpg")',
+    expect(within(hero).getByRole("presentation")).toHaveAttribute(
+      "src",
+      "https://image.tmdb.org/t/p/original//backdrop.jpg",
     );
   });
 
@@ -65,9 +67,6 @@ describe("<PersonHero />", () => {
 
     const hero = screen.getByLabelText("Leonardo DiCaprio");
 
-    expect(hero).toBeInTheDocument();
-    expect(hero).not.toHaveStyle(
-      'background-image: url("https://image.tmdb.org/t/p/original//backdrop.jpg")',
-    );
+    expect(within(hero).queryByRole("presentation")).not.toBeInTheDocument();
   });
 });

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { isTruthy } from "remeda";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -48,8 +49,8 @@ export const TVShowCard = ({ tvShow }: TVShowCardProps) => (
         />
       }
     >
-      <Card className="h-full pt-0 shadow-lg" size="sm">
-        {tvShow.poster_path ? (
+      <Card className="h-full" size="sm">
+        {isTruthy(tvShow.poster_path) ? (
           <img
             alt={tvShow.name ?? ""}
             className="aspect-2/3 w-full shrink-0 object-cover"
@@ -58,19 +59,23 @@ export const TVShowCard = ({ tvShow }: TVShowCardProps) => (
         ) : (
           <CardImageFallback />
         )}
-        <CardHeader className="gap-2">
-          <CardTitle className="text-base font-medium">{tvShow.name}</CardTitle>
-          <CardDescription className="tabular-nums">
-            {tvShow.first_air_date ? year(tvShow.first_air_date) : "N/A"}
+        <CardHeader>
+          <CardTitle>{tvShow.name}</CardTitle>
+          <CardDescription>
+            {isTruthy(tvShow.first_air_date)
+              ? year(tvShow.first_air_date)
+              : "N/A"}
           </CardDescription>
-          <CardAction className="flex gap-2">
-            <MediaRating average={tvShow.vote_average} />
-            <MediaType mediaType={tvShow.media_type} />
+          <CardAction>
+            <div className="flex gap-2">
+              <MediaRating average={tvShow.vote_average} />
+              <MediaType mediaType={tvShow.media_type} />
+            </div>
           </CardAction>
         </CardHeader>
       </Card>
     </HoverCardTrigger>
-    <HoverCardContent align="start" className="w-96 p-0" side="right">
+    <HoverCardContent align="start" className="w-96" side="right">
       <MediaPreview
         action={
           <Button

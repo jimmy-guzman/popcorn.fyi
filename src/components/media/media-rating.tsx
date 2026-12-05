@@ -5,7 +5,7 @@ interface MediaRatingProps {
 }
 
 export const MediaRating = ({ average }: MediaRatingProps) => (
-  <Badge className="tabular-nums" variant="default">
-    {typeof average === "number" ? average.toFixed(1) : "N/A"}
+  <Badge variant="default">
+    {average === undefined ? "N/A" : average.toFixed(1)}
   </Badge>
 );

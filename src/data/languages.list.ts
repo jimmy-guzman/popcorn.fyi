@@ -18,6 +18,6 @@ const languagesFn = createServerFn({ method: "GET" }).handler(async () => {
 
 export const languagesOptions = () =>
   queryOptions({
-    queryFn: () => languagesFn(),
+    queryFn: async () => await languagesFn(),
     queryKey: ["languages", "list"],
   });

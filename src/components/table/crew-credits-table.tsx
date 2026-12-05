@@ -44,9 +44,11 @@ const columns = columnHelper.columns([
   ),
   columnHelper.accessor("job", {
     cell: (info) => info.getValue(),
+    header: "Job",
   }),
   columnHelper.accessor("department", {
     cell: (info) => info.getValue(),
+    header: "Department",
   }),
 ]);
 

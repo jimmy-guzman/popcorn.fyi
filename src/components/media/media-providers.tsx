@@ -1,3 +1,5 @@
+import { capitalize, isTruthy } from "remeda";
+
 import {
   TableBody,
   TableCell,
@@ -23,7 +25,7 @@ export const MediaProviders = ({ providers, title }: MediaProvidersProps) => (
     <UITable>
       <TableHeader>
         <TableRow>
-          <TableHead className="text-base uppercase">{title}</TableHead>
+          <TableHead>{capitalize(title)}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -31,9 +33,9 @@ export const MediaProviders = ({ providers, title }: MediaProvidersProps) => (
           const trimmed = provider.provider_name?.trim() ?? "";
           const label = trimmed === "" ? "Unknown Provider" : trimmed;
 
-          return provider.logo_path ? (
+          return isTruthy(provider.logo_path) ? (
             <TableRow key={provider.provider_id}>
-              <TableCell className="text-base">
+              <TableCell>
                 <div className="flex items-center gap-3">
                   <div className="size-14 shrink-0 overflow-hidden rounded-xl border border-border">
                     <img

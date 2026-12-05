@@ -23,9 +23,7 @@ export const getRouter = () => {
     context: { queryClient },
     defaultErrorComponent: Error,
     defaultNotFoundComponent: NotFound,
-    defaultPendingComponent: () => (
-      <Skeleton className="h-svh w-full rounded" />
-    ),
+    defaultPendingComponent: () => <Skeleton className="h-svh w-full" />,
     defaultPendingMs: 0,
     defaultPreload: "intent",
     defaultStructuralSharing: true,

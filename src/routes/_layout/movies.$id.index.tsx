@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Fragment } from "react/jsx-runtime";
+import { isTruthy } from "remeda";
 
 import { MediaOverviewList } from "@/components/media/media-overview-list";
 import { Prose } from "@/components/shared/prose";
@@ -22,7 +23,7 @@ const RouteComponent = () => {
   const overview = [
     {
       title: "Release Date",
-      value: movie.release_date ? date(movie.release_date) : "N/A",
+      value: isTruthy(movie.release_date) ? date(movie.release_date) : "N/A",
     },
 
     {
@@ -31,15 +32,17 @@ const RouteComponent = () => {
     },
     {
       title: "Runtime",
-      value: movie.runtime ? time(movie.runtime * ONE_MINUTE_MS) : "N/A",
+      value: isTruthy(movie.runtime)
+        ? time(movie.runtime * ONE_MINUTE_MS)
+        : "N/A",
     },
     {
       title: "Budget",
-      value: movie.budget ? currency(movie.budget) : "N/A",
+      value: isTruthy(movie.budget) ? currency(movie.budget) : "N/A",
     },
     {
       title: "Revenue",
-      value: movie.revenue ? currency(movie.revenue) : "N/A",
+      value: isTruthy(movie.revenue) ? currency(movie.revenue) : "N/A",
     },
     {
       title: "Language",
