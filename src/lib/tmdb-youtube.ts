@@ -1,3 +1,5 @@
+import { firstBy } from "remeda";
+
 export const selectYoutubeTrailer = ({
   results,
 }: {
@@ -8,9 +10,12 @@ export const selectYoutubeTrailer = ({
     type?: string;
   }[];
 }) =>
-  results
-    ?.toSorted((a) => (a.official === true ? -1 : 1))
-    .find((result) => result.type === "Trailer" && result.site === "YouTube");
+  firstBy(
+    (results ?? []).filter(
+      (result) => result.type === "Trailer" && result.site === "YouTube",
+    ),
+    [(result) => result.official === true, "desc"],
+  );
 
 export const youtubeVideoUrl = (
   key: string,

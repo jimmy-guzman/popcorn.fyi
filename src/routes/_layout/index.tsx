@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { isTruthy } from "remeda";
+import { isTruthy, take } from "remeda";
 
 import { MediaListItem } from "@/components/media/media-list-item";
 import { MovieHero } from "@/components/movie/movie-hero";
@@ -13,7 +13,7 @@ import { movieGenresOptions } from "@/data/movie/genres.list";
 import { trendingAllOptions } from "@/data/trending.list";
 import { tvLogoOptions } from "@/data/tv/details.logo";
 import { tvGenresOptions } from "@/data/tv/genres.list";
-import { limit, orEmpty } from "@/lib/array";
+import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 
 const HERO_GENRE_LIMIT = 3;
@@ -32,7 +32,7 @@ const namedGenres = (
   genreIds: number[] | undefined,
   genres: { id?: number; name?: string }[],
 ) =>
-  limit(
+  take(
     orEmpty(genreIds).flatMap((genreId) => {
       const genre = genres.find((candidate) => candidate.id === genreId);
 

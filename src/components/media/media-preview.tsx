@@ -52,7 +52,7 @@ export const MediaPreview = ({
     voteCount === undefined
       ? undefined
       : { label: "Votes", value: count(voteCount) },
-  ].filter(Boolean);
+  ].filter(isTruthy);
 
   return (
     <div className="flex flex-col">

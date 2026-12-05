@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
-import { isTruthy } from "remeda";
+import { firstBy, isTruthy } from "remeda";
 
 import tmdbClient from "@/integrations/tmdb/client";
 import { movieImages } from "@/integrations/tmdb/gen/sdk.gen";
@@ -23,7 +23,7 @@ const preferEnglish = (logos: Logo[]) => {
 };
 
 const highestRated = (logos: Logo[]) =>
-  logos.toSorted((a, b) => (b.vote_average ?? 0) - (a.vote_average ?? 0))[0];
+  firstBy(logos, [(logo) => logo.vote_average ?? 0, "desc"]);
 
 const movieLogoFn = createServerFn({ method: "GET" })
   .validator(IdSchema)

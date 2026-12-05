@@ -1,6 +1,6 @@
-import type { PersonCredits } from "@/data/people/details.credits";
+import { sortBy, take, uniqueBy } from "remeda";
 
-import { limit, unique } from "./array";
+import type { PersonCredits } from "@/data/people/details.credits";
 
 const VOTE_COUNT_DIVISOR = 1000;
 const MIN_EPISODE_COUNT = 5;
@@ -33,9 +33,7 @@ const calculateNotabilityScore = ({
 };
 
 const sortByNotability = <T extends NotabilityMetrics>(items: T[]) =>
-  items.toSorted(
-    (a, b) => calculateNotabilityScore(b) - calculateNotabilityScore(a),
-  );
+  sortBy(items, [calculateNotabilityScore, "desc"]);
 
 const isSignificantRole = ({
   episode_count = 0,
@@ -65,7 +63,10 @@ export const getKnownForHighlights = (
     const significantCastRoles = cast.filter(isSignificantRole);
     const rankedCastWork = sortByNotability(significantCastRoles);
 
-    return limit(unique(rankedCastWork, "id"), count);
+    return take(
+      uniqueBy(rankedCastWork, (work) => work.id),
+      count,
+    );
   }
 
   const departmentCrewWork = crew.filter(
@@ -74,5 +75,8 @@ export const getKnownForHighlights = (
 
   const rankedCrewWork = sortByNotability(departmentCrewWork);
 
-  return limit(unique(rankedCrewWork, "id"), count);
+  return take(
+    uniqueBy(rankedCrewWork, (work) => work.id),
+    count,
+  );
 };

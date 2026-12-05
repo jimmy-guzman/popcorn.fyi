@@ -1,3 +1,5 @@
+import { range } from "remeda";
+
 export const composePageNumbers = (currentPage: number, totalPages: number) => {
   const pageNumbers = new Set<"ellipsis-after" | "ellipsis-before" | number>();
 
@@ -13,7 +15,7 @@ export const composePageNumbers = (currentPage: number, totalPages: number) => {
     pageNumbers.add(1);
   }
 
-  for (let num = startPage; num <= endPage; num += 1) {
+  for (const num of range(startPage, endPage + 1)) {
     pageNumbers.add(num);
   }
 

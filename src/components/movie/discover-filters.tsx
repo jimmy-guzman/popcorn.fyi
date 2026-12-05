@@ -91,7 +91,7 @@ export const MovieDiscoverFilters = ({
   const languageOptions = useMemo(
     () =>
       languages
-        .filter((language) => language.iso_639_1 !== undefined)
+        .filter((language) => isTruthy(language.iso_639_1))
         .map((language) => ({
           label: language.english_name ?? String(language.iso_639_1),
           value: String(language.iso_639_1),
@@ -102,7 +102,7 @@ export const MovieDiscoverFilters = ({
   const providerOptions = useMemo(
     () =>
       providers
-        .filter((provider) => provider.provider_id !== undefined)
+        .filter((provider) => isTruthy(provider.provider_id))
         .map((provider) => ({
           label: provider.provider_name ?? String(provider.provider_id),
           value: String(provider.provider_id),
@@ -113,7 +113,7 @@ export const MovieDiscoverFilters = ({
   const regionOptions = useMemo(
     () =>
       regions
-        .filter((region) => region.iso_3166_1 !== undefined)
+        .filter((region) => isTruthy(region.iso_3166_1))
         .map((region) => ({
           label: region.english_name ?? String(region.iso_3166_1),
           value: String(region.iso_3166_1),

@@ -90,11 +90,15 @@ const RouteComponent = () => {
       title: "Production countries",
       value: tvShow.production_countries
         ?.map((country) => country.name)
+        .filter(isTruthy)
         .join(", "),
     },
     {
       title: "Networks",
-      value: tvShow.networks?.map((network) => network.name).join(", "),
+      value: tvShow.networks
+        ?.map((network) => network.name)
+        .filter(isTruthy)
+        .join(", "),
     },
   ];
 

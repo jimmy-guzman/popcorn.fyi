@@ -73,6 +73,7 @@ const RouteComponent = () => {
       title: "Production countries",
       value: movie.production_countries
         ?.map((country) => country.name)
+        .filter(isTruthy)
         .join(", "),
     },
   ];

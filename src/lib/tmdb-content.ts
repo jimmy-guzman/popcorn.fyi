@@ -1,9 +1,10 @@
 import { sanitize } from "isomorphic-dompurify";
+import { isTruthy } from "remeda";
 
 export const tmdbContent = (string: string) => {
   const html = string
     .split("\n")
-    .filter((section) => section !== "")
+    .filter(isTruthy)
     .map((section) => `<p>${section}</p>`)
     .join("");
 

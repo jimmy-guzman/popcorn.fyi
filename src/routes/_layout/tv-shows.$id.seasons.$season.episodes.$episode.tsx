@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { isTruthy } from "remeda";
+import { isNonNullish, isTruthy } from "remeda";
 import * as v from "valibot";
 
 import { Prose } from "@/components/shared/prose";
@@ -62,15 +62,15 @@ const RouteComponent = () => {
         />
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        {details.vote_average === undefined ? null : (
+        {isNonNullish(details.vote_average) ? (
           <Badge variant="default">{details.vote_average.toFixed(1)}</Badge>
-        )}
+        ) : null}
         <span className="text-muted-foreground tabular-nums">
           {[
             isTruthy(details.air_date) ? date(details.air_date) : undefined,
             isTruthy(details.runtime) ? `${details.runtime} min` : undefined,
           ]
-            .filter(Boolean)
+            .filter(isTruthy)
             .join(" · ")}
         </span>
       </div>

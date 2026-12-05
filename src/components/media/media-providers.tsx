@@ -30,8 +30,8 @@ export const MediaProviders = ({ providers, title }: MediaProvidersProps) => (
       </TableHeader>
       <TableBody>
         {providers.filter(hasKey("provider_id")).map((provider) => {
-          const trimmed = provider.provider_name?.trim() ?? "";
-          const label = trimmed === "" ? "Unknown provider" : trimmed;
+          const name = provider.provider_name?.trim();
+          const label = isTruthy(name) ? name : "Unknown provider";
 
           return isTruthy(provider.logo_path) ? (
             <TableRow key={provider.provider_id}>
