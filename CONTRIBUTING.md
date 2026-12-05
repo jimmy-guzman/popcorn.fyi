@@ -2,7 +2,7 @@
 
 Thanks for your interest in contributing! Whether you're fixing bugs, adding features, or improving docs, all contributions are welcome.
 
-## Quick Start
+## Quick start
 
 ```bash
 gh repo clone jimmy-guzman/popcorn.fyi
@@ -15,7 +15,7 @@ pnpm dev
 
 You'll need to add your API keys to `.env` - see the [README](./README.md) for details.
 
-## Before You Submit
+## Before you submit
 
 Run the full check to make sure everything passes:
 
@@ -32,7 +32,7 @@ This runs formatting, linting, type checking, tests, and builds the project.
 - Co-locate tests with components
 - Follow conventional commits (`feat:`, `fix:`, `docs:`)
 
-## Project Structure
+## Project structure
 
 ```
 popcorn.fyi/
@@ -55,31 +55,31 @@ popcorn.fyi/
 └── public/                 # Static assets
 ```
 
-## Available Commands
+## Available commands
 
-| Command           | Description                       |
-| ----------------- | --------------------------------- |
-| `pnpm dev`        | Start development server          |
-| `pnpm build`      | Build for production              |
-| `pnpm test`       | Run unit/integration tests        |
-| `pnpm e2e`        | Run end-to-end tests              |
-| `pnpm e2e:ui`     | Run E2E tests with UI             |
-| `pnpm coverage`   | Generate test coverage report     |
-| `pnpm format`     | Check code formatting             |
-| `pnpm format:fix` | Fix code formatting               |
-| `pnpm lint`       | Run Oxlint                        |
-| `pnpm lint:fix`   | Fix Oxlint issues                 |
-| `pnpm typecheck`  | Check TypeScript types            |
-| `pnpm check`      | Run all quality checks            |
-| `pnpm deps:up`    | Update dependencies interactively |
+| Command          | Description                       |
+| ---------------- | --------------------------------- |
+| `pnpm dev`       | Start development server          |
+| `pnpm build`     | Build for production              |
+| `pnpm test`      | Run unit/integration tests        |
+| `pnpm e2e`       | Run end-to-end tests              |
+| `pnpm e2e:ui`    | Run E2E tests with UI             |
+| `pnpm coverage`  | Generate test coverage report     |
+| `pnpm fmt`       | Check code formatting             |
+| `pnpm fmt:fix`   | Fix code formatting               |
+| `pnpm lint`      | Run Oxlint                        |
+| `pnpm lint:fix`  | Fix Oxlint issues                 |
+| `pnpm typecheck` | Check TypeScript types            |
+| `pnpm check`     | Run all quality checks            |
+| `pnpm deps:up`   | Update dependencies interactively |
 
-## Learn More
+## Learn more
 
 - **Architecture:** [docs/architecture.md](./docs/architecture.md) - System design and tech stack
 - **Testing:** [docs/testing.md](./docs/testing.md) - Testing strategy and examples
 - **CI/CD:** [docs/ci-cd.md](./docs/ci-cd.md) - Build and deployment process
 
-## Need Help?
+## Need help?
 
 Open an issue if you're stuck, found a bug, or have ideas for improvements.
 

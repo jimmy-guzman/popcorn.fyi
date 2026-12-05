@@ -21,7 +21,9 @@ const RouteComponent = () => {
         query={search.q}
         results={orEmpty(data.results).filter(hasId)}
       />
-      {isTruthy(data.page) && isTruthy(data.total_pages) ? (
+      {isTruthy(data.page) &&
+      isTruthy(data.total_pages) &&
+      data.total_pages > 1 ? (
         <ListPagination page={data.page} totalPages={data.total_pages} />
       ) : null}
     </div>

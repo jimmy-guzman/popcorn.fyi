@@ -1,3 +1,8 @@
+const dateFormatter = new Intl.DateTimeFormat("en", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
+
 /**
  * Formats a date string into a human-readable format.
  *
@@ -9,11 +14,6 @@
  *
  * @throws {RangeError} If the date string is invalid.
  */
-const dateFormatter = new Intl.DateTimeFormat("en", {
-  dateStyle: "medium",
-  timeZone: "UTC",
-});
-
 export const date = (value: string) => dateFormatter.format(new Date(value));
 
-export const year = (value: string) => new Date(value).getFullYear();
+export const year = (value: string) => new Date(value).getUTCFullYear();

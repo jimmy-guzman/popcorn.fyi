@@ -4,7 +4,8 @@ import { TvMinimalPlayIcon } from "lucide-react";
 import { Suspense } from "react";
 import { isTruthy } from "remeda";
 
-import { Button } from "@/components/ui/button";
+import { ExternalLinksSkeleton } from "@/components/shared/external-links";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -28,7 +29,7 @@ import { MediaRating } from "../media/media-rating";
 import { MediaStatus } from "../media/media-status";
 import { Prose } from "../shared/prose";
 import { ShareButton } from "../shared/share-button";
-import { ExternalLinks, ExternalLinksSkeleton } from "./external-links";
+import { TVShowExternalLinks } from "./external-links";
 import { TvShowDetailsTabs } from "./tv-show-details-tabs";
 
 interface TVShowDetailsProps {
@@ -42,6 +43,7 @@ interface TVShowDetailsProps {
     status?: string;
     tagline?: string;
     vote_average?: number;
+    vote_count?: number;
   };
 }
 
@@ -56,10 +58,17 @@ export const TVShowDetails = ({ tvShow }: TVShowDetailsProps) => {
       )}
     >
       <CardHeader>
-        <div className="flex flex-wrap gap-2 xl:flex-nowrap xl:justify-end">
-          <MediaRating average={tvShow.vote_average} />
-          <MediaStatus status={tvShow.status} />
-          <MediaGenres genres={genres} media="tv-shows" />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm">
+            <MediaRating
+              average={tvShow.vote_average}
+              count={tvShow.vote_count}
+            />
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <MediaStatus status={tvShow.status} />
+            <MediaGenres genres={genres} media="tv-shows" />
+          </div>
         </div>
       </CardHeader>
       <CardContent>
@@ -70,22 +79,19 @@ export const TVShowDetails = ({ tvShow }: TVShowDetailsProps) => {
         </Prose>
       </CardContent>
       <CardFooter>
-        <div className="flex w-full flex-wrap justify-center gap-2 md:justify-start">
+        <div className="flex w-full flex-wrap gap-2">
           {isTruthy(tvShow.id) ? (
-            <Button
-              nativeButton={false}
-              render={
-                <Link params={{ id: tvShow.id }} to="/tv-shows/$id/trailer">
-                  <span className="sr-only md:not-sr-only">Watch Trailer</span>
-                  <TvMinimalPlayIcon data-icon="inline-end" />
-                </Link>
-              }
-              variant="outline"
-            />
+            <Link
+              className={buttonVariants({ variant: "outline" })}
+              params={{ id: tvShow.id }}
+              to="/tv-shows/$id/trailer"
+            >
+              Trailer <TvMinimalPlayIcon data-icon="inline-end" />
+            </Link>
           ) : null}
           {isTruthy(tvShow.id) ? (
             <Suspense fallback={<ExternalLinksSkeleton />}>
-              <ExternalLinks id={tvShow.id} />
+              <TVShowExternalLinks id={tvShow.id} />
             </Suspense>
           ) : null}
           {isTruthy(tvShow.name) ? (
@@ -98,12 +104,7 @@ export const TVShowDetails = ({ tvShow }: TVShowDetailsProps) => {
 
   return (
     <div className="flex min-h-screen flex-col gap-0">
-      <MediaDetailViewBackdrop
-        aria-label={tvShow.name}
-        backdropPath={tvShow.backdrop_path}
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- CSS background-image backdrop
-        role="img"
-      />
+      <MediaDetailViewBackdrop backdropPath={tvShow.backdrop_path} />
       <MediaDetailViewRoot>
         <MediaDetailViewHero
           className={

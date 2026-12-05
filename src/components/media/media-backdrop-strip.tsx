@@ -5,27 +5,23 @@ import { isTruthy } from "remeda";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 
 interface MediaBackdropStripProps {
-  "aria-label"?: string;
-  "backdropPath"?: null | string;
+  backdropPath?: null | string;
   /** Break out of `main` horizontal padding (`p-4`). */
-  "bleed"?: boolean;
+  bleed?: boolean;
   /** Applied to the bleed wrapper when `bleed` is true (e.g. `hidden md:block` on detail pages). */
-  "bleedClassName"?: string;
-  "children"?: ReactNode;
-  "className"?: string;
-  "innerClassName"?: string;
-  "role"?: string;
+  bleedClassName?: string;
+  children?: ReactNode;
+  className?: string;
+  innerClassName?: string;
 }
 
 const MediaBackdropStrip = ({
-  "aria-label": ariaLabel,
   backdropPath,
   bleed = false,
   bleedClassName,
   children,
   className,
   innerClassName,
-  role,
 }: MediaBackdropStripProps) => {
   const hasBackdrop = Boolean(backdropPath);
   const showShell = hasBackdrop || Boolean(children);
@@ -38,23 +34,22 @@ const MediaBackdropStrip = ({
 
   const inner = (
     <div
-      aria-label={ariaLabel}
       className={cn(
         "relative w-full overflow-hidden bg-muted",
-        (isHeroContent || hasBackdrop) && "min-h-[calc(100dvh-5rem)]",
+        isHeroContent && "min-h-[70dvh]",
+        !isHeroContent && hasBackdrop && "min-h-[calc(100dvh-5rem)]",
         isHeroContent
           ? "flex flex-col items-center justify-center rounded px-4 py-12 text-center sm:px-8 sm:py-16"
           : "rounded",
         className,
         innerClassName,
       )}
-      role={role}
     >
       {isTruthy(backdropPath) ? (
         <img
           alt=""
           className="absolute inset-0 size-full object-cover"
-          src={tmdbImageUrl(backdropPath)}
+          src={tmdbImageUrl(backdropPath, "w1280")}
         />
       ) : null}
       {hasBackdrop ? (

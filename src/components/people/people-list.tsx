@@ -3,11 +3,9 @@ import { Prose } from "../shared/prose";
 import { PersonCard } from "./person-card";
 
 export const PeopleList = ({
-  description,
   people,
   title,
 }: {
-  description: string;
   people: {
     id: number;
     known_for_department?: string;
@@ -19,7 +17,6 @@ export const PeopleList = ({
   <div className="grid grid-cols-1 gap-8">
     <Prose>
       <h1>{title}</h1>
-      <p>{description}</p>
     </Prose>
     <ListContent>
       {people.map((person) => (

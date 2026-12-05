@@ -9,6 +9,7 @@ import { movieDetailsOptions } from "@/data/movie/details";
 import { orEmpty } from "@/lib/array";
 import { currency } from "@/lib/currency";
 import { date } from "@/lib/date";
+import { language } from "@/lib/language";
 import { hasId } from "@/lib/predicates";
 import { time } from "@/lib/time";
 
@@ -22,12 +23,12 @@ const RouteComponent = () => {
 
   const overview = [
     {
-      title: "Release Date",
+      title: "Release date",
       value: isTruthy(movie.release_date) ? date(movie.release_date) : "N/A",
     },
 
     {
-      title: "Original Title",
+      title: "Original title",
       value: movie.original_title,
     },
     {
@@ -46,10 +47,12 @@ const RouteComponent = () => {
     },
     {
       title: "Language",
-      value: movie.original_language,
+      value: isTruthy(movie.original_language)
+        ? language(movie.original_language)
+        : undefined,
     },
     {
-      title: "Production Companies",
+      title: "Production companies",
       value:
         productionCompanies.length > 0
           ? productionCompanies.map((productionCompany, index, array) => (
@@ -67,7 +70,7 @@ const RouteComponent = () => {
           : "N/A",
     },
     {
-      title: "Production Countries",
+      title: "Production countries",
       value: movie.production_countries
         ?.map((country) => country.name)
         .join(", "),

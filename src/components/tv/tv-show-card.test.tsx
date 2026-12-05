@@ -21,6 +21,11 @@ const tvShow = {
 };
 
 describe(TVShowCard, () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
   it("should render image when it exists", async () => {
     await render(<TVShowCard tvShow={tvShow} />);
 
@@ -50,7 +55,7 @@ describe(TVShowCard, () => {
   it("should render year vote when it exists", async () => {
     await render(<TVShowCard tvShow={tvShow} />);
 
-    const year = screen.getByText("2024");
+    const year = screen.getByText(/^2024 ·/u);
 
     expect(year).toBeInTheDocument();
   });
@@ -63,5 +68,27 @@ describe(TVShowCard, () => {
     const year = screen.queryByText("2024");
 
     expect(year).not.toBeInTheDocument();
+  });
+
+  it("should say first airs on the evening before the premiere", async () => {
+    vi.stubEnv("TZ", "America/Los_Angeles");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-05T02:00:00Z"));
+
+    const { user } = await render(
+      <TVShowCard tvShow={{ ...tvShow, first_air_date: "2026-12-05" }} />,
+    );
+
+    await user.hover(screen.getByRole("link", { name: tvShow.name }));
+
+    await expect(screen.findByText("First airs")).resolves.toBeInTheDocument();
+  });
+
+  it("should say first aired once the premiere has passed", async () => {
+    const { user } = await render(<TVShowCard tvShow={tvShow} />);
+
+    await user.hover(screen.getByRole("link", { name: tvShow.name }));
+
+    await expect(screen.findByText("First aired")).resolves.toBeInTheDocument();
   });
 });

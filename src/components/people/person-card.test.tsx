@@ -91,8 +91,8 @@ describe(PersonCard, () => {
   it("should render known for", async () => {
     await render(<PersonCard person={person} />);
 
-    const text = screen.getByText(`Known for ${person.known_for_department}`);
-
-    expect(text).toBeInTheDocument();
+    expect(screen.getByText(/^Known for /u)).toHaveTextContent(
+      `Known for ${person.known_for_department}`,
+    );
   });
 });

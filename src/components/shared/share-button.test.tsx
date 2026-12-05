@@ -42,9 +42,7 @@ describe(ShareButton, () => {
     await userEvent.click(screen.getByRole("button", { name: /share/iu }));
 
     await expect(navigator.clipboard.readText()).resolves.toBe(url);
-    await expect(
-      screen.findByText("Link copied to clipboard!"),
-    ).resolves.toBeInTheDocument();
+    await expect(screen.findByText("Link copied")).resolves.toBeInTheDocument();
   });
 
   it("should render the button with an icon", () => {

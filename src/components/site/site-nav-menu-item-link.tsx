@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
+import { cn } from "cn";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import type { SingleNavItem } from "@/config/nav";
 import { isNavSectionActive } from "@/lib/is-nav-section-active";
 
@@ -9,14 +10,18 @@ export const SiteNavMenuItemLink = ({ item }: { item: SingleNavItem }) => {
   const Icon = item.icon;
 
   return (
-    <Button
-      className="h-auto min-w-0 justify-start"
-      nativeButton={false}
-      render={<Link to={item.to} />}
-      size="default"
-      variant={isNavSectionActive(pathname, item.to) ? "secondary" : "ghost"}
+    <Link
+      className={cn(
+        buttonVariants({
+          variant: isNavSectionActive(pathname, item.to)
+            ? "secondary"
+            : "ghost",
+        }),
+        "h-auto min-w-0 justify-start",
+      )}
+      to={item.to}
     >
       <Icon aria-hidden data-icon="inline-start" /> {item.title}
-    </Button>
+    </Link>
   );
 };

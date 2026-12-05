@@ -25,7 +25,7 @@ export const ShareButton = ({ title, url }: ShareButtonProps) => {
       await navigator.share(data);
     } else {
       await navigator.clipboard.writeText(url);
-      toast.add({ title: "Link copied to clipboard!", type: "success" });
+      toast.add({ title: "Link copied", type: "success" });
     }
   };
 
@@ -37,8 +37,7 @@ export const ShareButton = ({ title, url }: ShareButtonProps) => {
       type="button"
       variant="outline"
     >
-      <span className="sr-only md:not-sr-only">Share</span>{" "}
-      <ShareIcon data-icon="inline-end" />
+      Share <ShareIcon data-icon="inline-end" />
     </Button>
   );
 };

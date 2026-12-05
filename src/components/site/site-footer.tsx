@@ -62,7 +62,7 @@ export const SiteFooter = () => (
         <p>
           Data provided by{" "}
           <a
-            aria-label="TMDB Logo"
+            aria-label="TMDB"
             className={footerProseLinkClassName}
             href={urls.tmdb}
             rel="noreferrer"
@@ -72,7 +72,7 @@ export const SiteFooter = () => (
           </a>
           and{" "}
           <a
-            aria-label="Wikidata Logo"
+            aria-label="Wikidata"
             className={footerProseLinkClassName}
             href={urls.wikidata}
             rel="noreferrer"

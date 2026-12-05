@@ -1,11 +1,20 @@
-import { Badge } from "@/components/ui/badge";
+import { isTruthy } from "remeda";
 
 interface MediaRatingProps {
-  average?: number;
+  average?: null | number;
+  count?: null | number;
 }
 
-export const MediaRating = ({ average }: MediaRatingProps) => (
-  <Badge variant="default">
-    {average === undefined ? "N/A" : average.toFixed(1)}
-  </Badge>
-);
+export const MediaRating = ({ average, count }: MediaRatingProps) => {
+  if (!isTruthy(average) || count === 0) {
+    return <span className="text-muted-foreground">No votes yet</span>;
+  }
+
+  return (
+    <span className="whitespace-nowrap tabular-nums">
+      <span className="sr-only">Rated </span>
+      {average.toFixed(1)}
+      <span className="text-muted-foreground">/10</span>
+    </span>
+  );
+};

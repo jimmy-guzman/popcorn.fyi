@@ -6,7 +6,7 @@ describe(SiteFooter, () => {
   it("should render TMDB link", async () => {
     await render(<SiteFooter />);
 
-    const link = screen.getByRole("link", { name: "TMDB Logo" });
+    const link = screen.getByRole("link", { name: "TMDB" });
 
     expect(link).toBeInTheDocument();
   });
@@ -14,7 +14,7 @@ describe(SiteFooter, () => {
   it("should render wikidata link", async () => {
     await render(<SiteFooter />);
 
-    const link = screen.getByRole("link", { name: "Wikidata Logo" });
+    const link = screen.getByRole("link", { name: "Wikidata" });
 
     expect(link).toBeInTheDocument();
   });

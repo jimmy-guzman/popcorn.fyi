@@ -13,7 +13,6 @@ const RouteComponent = () => {
 
   return (
     <MovieList
-      description={site.pages.trending.movies.description}
       movies={orEmpty(movies.results).filter(hasId)}
       title={site.pages.trending.movies.title}
     />

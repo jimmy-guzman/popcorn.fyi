@@ -1,10 +1,8 @@
 # 🍿 popcorn.fyi
 
-> A fast and fun way to explore and discover your favorite movies and TV shows — powered by [TMDB](https://developer.themoviedb.org) and [Wikidata](https://www.wikidata.org/).
+> A fast and fun way to explore and discover your favorite movies and TV shows, powered by [TMDB](https://developer.themoviedb.org) and [Wikidata](https://www.wikidata.org/).
 >
 > **[🌐 Try it live](https://popcorn.fyi)**
-
----
 
 ## 🏆 Features
 
@@ -14,10 +12,8 @@
 - Peek at a title's backdrop, overview, and details without leaving the grid
 - Explore similar titles and see where to watch them
 - Find people, explore their credits, and browse their photos
-- Land on a trending hero with cover art and one-click genre jumps
-- Share pages or jump to Wikipedia with one click
-
----
+- Land on a trending hero with cover art and one-click genre jumps, with more trending titles below
+- Share pages or jump to Wikipedia or IMDb with one click
 
 ## 🎥 Demo
 
@@ -25,9 +21,7 @@
   <img src="./assets/discover-movies.png" alt="Discover Movies Page" width="700"/>
 </p>
 
----
-
-## 🛠 Tech Stack
+## 🛠 Tech stack
 
 ### **Frontend**
 
@@ -40,7 +34,7 @@
 
 - **APIs:** [TMDB](https://developer.themoviedb.org/reference/intro/getting-started), [Wikidata](https://www.wikidata.org/w/api.php)
 
-### **Dev & Infra**
+### **Dev & infra**
 
 - **Build System:** [Turborepo](https://turbo.build/repo) (single-package workspace)
 - **Package Manager:** [pnpm](https://pnpm.io)
@@ -49,9 +43,7 @@
 - **Deployment:** [Vercel](https://vercel.com)
 - **Coverage:** [Codecov](https://about.codecov.io)
 
----
-
-## ⚡ Getting Started
+## ⚡ Getting started
 
 Make sure you have [pnpm](https://pnpm.io) installed, then run:
 
@@ -62,22 +54,16 @@ cp .env.example .env
 pnpm dev
 ```
 
----
-
-### 🔐 Environment Variables
+### 🔐 Environment variables
 
 | Variable         | Description                                             |
 | ---------------- | ------------------------------------------------------- |
 | `TMDB_API_TOKEN` | [TMDB API Key](https://www.themoviedb.org/settings/api) |
 
----
-
 ## 💪 Contributing
 
-Found a bug or have an idea? Open an issue or submit a PR — contributions are welcome!
-
----
+Found a bug or have an idea? Open an issue or submit a PR. Contributions are welcome!
 
 ## 🙌 Acknowledgements
 
-Big thanks to [@oktay](https://github.com/oktay) — this project was inspired by their [movies](https://github.com/oktay/movies) app.
+Big thanks to [@oktay](https://github.com/oktay). This project was inspired by their [movies](https://github.com/oktay/movies) app.

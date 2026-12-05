@@ -18,7 +18,6 @@ const RouteComponent = () => {
   return (
     <div className="flex flex-col gap-4">
       <PeopleList
-        description={site.pages.popular.people.description}
         people={orEmpty(people.results).filter(hasId)}
         title={site.pages.popular.people.title}
       />
@@ -41,6 +40,7 @@ export const Route = createFileRoute("/_layout/people/popular")({
   },
   head: () => ({
     meta: seo({
+      description: site.pages.popular.people.description,
       title: `${site.pages.popular.people.title} | ${site.title}`,
     }),
   }),

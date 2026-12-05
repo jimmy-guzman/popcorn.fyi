@@ -1,8 +1,9 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { cn } from "cn";
 import { Suspense } from "react";
-import { isTruthy } from "remeda";
+import { isNonNullish, isTruthy } from "remeda";
 
+import { ExternalLinksSkeleton } from "@/components/shared/external-links";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -10,7 +11,6 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { date } from "@/lib/date";
 import { tmdbContent } from "@/lib/tmdb-content";
@@ -23,10 +23,9 @@ import {
   MediaDetailViewPoster,
   MediaDetailViewRoot,
 } from "../media/media-detail-view";
-import { MediaRating } from "../media/media-rating";
 import { Prose } from "../shared/prose";
 import { ShareButton } from "../shared/share-button";
-import { WikipediaButton } from "./wikipedia-button";
+import { PersonExternalLinks } from "./external-links";
 
 interface PersonDetailsProps {
   person: {
@@ -79,7 +78,11 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
     >
       <CardHeader>
         <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:justify-end">
-          <MediaRating average={person.popularity} />
+          {isNonNullish(person.popularity) ? (
+            <Badge variant="secondary">
+              Popularity {person.popularity.toFixed(1)}
+            </Badge>
+          ) : null}
           <Badge variant="secondary">
             {person.known_for_department ?? "N/A"}
           </Badge>
@@ -99,8 +102,7 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
           )}
           {isTruthy(person.biography) ? (
             <div
-              // Biography HTML is sanitized in `tmdbContent` (DOMPurify).
-              // oxlint-disable-next-line react/no-danger -- sanitized HTML only
+              // oxlint-disable-next-line react/no-danger -- sanitized by tmdbContent (DOMPurify)
               dangerouslySetInnerHTML={{
                 __html: tmdbContent(person.biography),
               }}
@@ -111,10 +113,10 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
         </Prose>
       </CardContent>
       <CardFooter>
-        <div className="flex w-full flex-wrap justify-center gap-2 md:justify-start">
+        <div className="flex w-full flex-wrap gap-2">
           {isTruthy(person.id) ? (
-            <Suspense fallback={<Skeleton className="size-10 md:w-32" />}>
-              <WikipediaButton id={person.id} />
+            <Suspense fallback={<ExternalLinksSkeleton />}>
+              <PersonExternalLinks id={person.id} />
             </Suspense>
           ) : null}
           {isTruthy(person.name) && isTruthy(person.id) ? (
@@ -127,12 +129,7 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
 
   return (
     <div className="flex min-h-screen flex-col gap-0">
-      <MediaDetailViewBackdrop
-        aria-label={person.name}
-        backdropPath={person.backdrop_path}
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- CSS background-image backdrop
-        role="img"
-      />
+      <MediaDetailViewBackdrop backdropPath={person.backdrop_path} />
       <MediaDetailViewRoot>
         <MediaDetailViewHero
           className={
@@ -167,7 +164,7 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
                   }
                   value="known-for"
                 >
-                  Known For
+                  Known for
                 </TabsTrigger>
                 <TabsTrigger
                   nativeButton={false}

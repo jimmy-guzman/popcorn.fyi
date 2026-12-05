@@ -4,33 +4,19 @@ export const site = {
     airingToday: {
       tvShows: {
         description: "Explore TV shows airing today.",
-        title: "TV Shows Airing Today",
+        title: "TV shows airing today",
       },
     },
     discover: {
       movies: {
         description:
           "Explore movies by genre, provider, region, release date, and sort order.",
-        title: "Discover Movies",
+        title: "Discover movies",
       },
       tvShows: {
         description:
           "Explore TV shows by genre, provider, region, release date, and sort order.",
-        title: "Discover TV Shows",
-      },
-    },
-    favorites: {
-      movies: {
-        description: "All your favorite movies in one place.",
-        title: "Favorite Movies",
-      },
-      people: {
-        description: "All your favorite actors and creators in one place.",
-        title: "Favorite People",
-      },
-      tvShows: {
-        description: "All your favorite TV shows in one place.",
-        title: "Favorite TV Shows",
+        title: "Discover TV shows",
       },
     },
     media: {
@@ -48,67 +34,57 @@ export const site = {
     nowPlaying: {
       movies: {
         description: "Explore movies playing in theaters now.",
-        title: "Now Playing Movies",
+        title: "Now playing movies",
       },
     },
     onTheAir: {
       tvShows: {
         description: "Explore TV shows airing this week.",
-        title: "TV Shows On The Air",
+        title: "TV shows on the air",
       },
     },
     popular: {
       movies: {
         description: "Explore popular movies at the moment.",
-        title: "Popular Movies",
+        title: "Popular movies",
       },
       people: {
         description: "Explore popular actors and creators at the moment.",
-        title: "Popular People",
+        title: "Popular people",
       },
       tvShows: {
         description: "Explore popular TV shows at the moment.",
-        title: "Popular TV Shows",
+        title: "Popular TV shows",
       },
     },
     topRated: {
       movies: {
         description: "Explore the highest-rated movies to date.",
-        title: "Top Rated Movies",
+        title: "Top rated movies",
       },
       tvShows: {
         description: "Explore the highest-rated TV shows to date.",
-        title: "Top Rated TV Shows",
+        title: "Top rated TV shows",
       },
     },
     trending: {
       movies: {
         description: "Explore trending movies at the moment.",
-        title: "Trending Movies",
+        title: "Trending movies",
       },
       people: {
         description: "Explore trending actors and creators at the moment.",
-        title: "Trending People",
+        title: "Trending people",
       },
       tvShows: {
         description: "Explore trending TV shows at the moment.",
-        title: "Trending TV Shows",
+        title: "Trending TV shows",
       },
     },
     upcoming: {
       movies: {
         description: "Explore movies coming to theaters soon.",
-        title: "Upcoming Movies",
-      },
-    },
-    watchlist: {
-      movies: {
-        description: "Your personal watchlist for movies you want to see.",
-        title: "Watchlist Movies",
-      },
-      tvShows: {
-        description: "Your personal watchlist for TV shows you want to watch.",
-        title: "Watchlist TV Shows",
+        title: "Upcoming movies",
       },
     },
   },

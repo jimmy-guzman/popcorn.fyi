@@ -28,7 +28,7 @@ export const TvSeasonBreadcrumb = ({
     <BreadcrumbList>
       <BreadcrumbItem>
         <BreadcrumbLink render={<Link params={{ id }} to="/tv-shows/$id" />}>
-          {showName ?? "TV Show"}
+          {showName ?? "TV show"}
         </BreadcrumbLink>
       </BreadcrumbItem>
       <BreadcrumbSeparator />

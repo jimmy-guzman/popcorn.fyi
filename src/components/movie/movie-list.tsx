@@ -3,7 +3,6 @@ import { Prose } from "../shared/prose";
 import { MovieCard } from "./movie-card";
 
 interface MovieListProps {
-  description: string;
   movies: {
     id: number;
     poster_path?: string;
@@ -14,11 +13,10 @@ interface MovieListProps {
   title: string;
 }
 
-export const MovieList = ({ description, movies, title }: MovieListProps) => (
+export const MovieList = ({ movies, title }: MovieListProps) => (
   <div className="grid grid-cols-1 gap-8">
     <Prose>
       <h1>{title}</h1>
-      <p>{description}</p>
     </Prose>
     <ListContent>
       {movies.map((movie) => (

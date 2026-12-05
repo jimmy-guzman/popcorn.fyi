@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
 import { isTruthy } from "remeda";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 
 import { MediaBackdropStrip } from "../media/media-backdrop-strip";
@@ -29,11 +29,7 @@ export const TvShowHero = ({
   logo,
   tvShow,
 }: TVShowHeroProps) => (
-  <MediaBackdropStrip
-    aria-label={tvShow.name}
-    backdropPath={tvShow.backdrop_path}
-    role={isTruthy(tvShow.backdrop_path) ? "img" : undefined}
-  >
+  <MediaBackdropStrip backdropPath={tvShow.backdrop_path}>
     <div className="flex w-full justify-end gap-2">
       {isTrending === true && <TrendingBadge />}
       <MediaType mediaType={tvShow.media_type} />
@@ -53,19 +49,18 @@ export const TvShowHero = ({
         {tvShow.name}
       </h1>
     )}
-    <p>{tvShow.overview}</p>
+    <p className="line-clamp-3 max-w-2xl">{tvShow.overview}</p>
     {genres && genres.length > 0 ? (
       <div className="flex flex-wrap justify-center gap-2">
         <MediaGenres genres={genres} media="tv-shows" />
       </div>
     ) : null}
-    <Button
-      nativeButton={false}
-      render={
-        <Link params={{ id: tvShow.id }} to="/tv-shows/$id">
-          Details <ArrowRightIcon data-icon="inline-end" />
-        </Link>
-      }
-    />
+    <Link
+      className={buttonVariants()}
+      params={{ id: tvShow.id }}
+      to="/tv-shows/$id"
+    >
+      Details <ArrowRightIcon data-icon="inline-end" />
+    </Link>
   </MediaBackdropStrip>
 );

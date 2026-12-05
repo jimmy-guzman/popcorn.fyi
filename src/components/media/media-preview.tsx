@@ -13,7 +13,7 @@ interface MediaPreviewProps {
    */
   action?: ReactNode;
   backdropPath?: string;
-  /** "Released" for movies, "First aired" for TV. */
+  /** "Released" or "Releases" for movies, "First aired" or "First airs" for TV. */
   dateLabel: string;
   originalLanguage?: string;
   originalTitle?: string;

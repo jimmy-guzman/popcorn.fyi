@@ -13,7 +13,6 @@ const RouteComponent = () => {
 
   return (
     <PeopleList
-      description={site.pages.trending.people.description}
       people={orEmpty(people.results).filter(hasId)}
       title={site.pages.trending.people.title}
     />
@@ -30,6 +29,7 @@ export const Route = createFileRoute("/_layout/trending/people")({
   },
   head: () => ({
     meta: seo({
+      description: site.pages.trending.people.description,
       title: `${site.pages.trending.people.title} | ${site.title}`,
     }),
   }),

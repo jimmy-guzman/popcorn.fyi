@@ -24,11 +24,7 @@ const tvShow = {
 describe(TVShowList, () => {
   it("should render with title", async () => {
     await render(
-      <TVShowList
-        description={site.pages.popular.tvShows.description}
-        title={site.pages.popular.tvShows.title}
-        tvShows={[]}
-      />,
+      <TVShowList title={site.pages.popular.tvShows.title} tvShows={[]} />,
     );
 
     const title = screen.getByRole("heading", {
@@ -39,26 +35,9 @@ describe(TVShowList, () => {
     expect(title).toBeInTheDocument();
   });
 
-  it("should render with description", async () => {
-    await render(
-      <TVShowList
-        description={site.pages.popular.tvShows.description}
-        title={site.pages.popular.tvShows.title}
-        tvShows={[]}
-      />,
-    );
-
-    const description = screen.getByText(
-      site.pages.popular.tvShows.description,
-    );
-
-    expect(description).toBeInTheDocument();
-  });
-
   it("should render with tv show card", async () => {
     await render(
       <TVShowList
-        description={site.pages.popular.tvShows.description}
         title={site.pages.popular.tvShows.title}
         tvShows={[tvShow]}
       />,

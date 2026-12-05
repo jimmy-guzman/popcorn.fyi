@@ -8,6 +8,7 @@ import { Prose } from "@/components/shared/prose";
 import { tvDetailsOptions } from "@/data/tv/details";
 import { orEmpty } from "@/lib/array";
 import { date } from "@/lib/date";
+import { language } from "@/lib/language";
 import { hasId } from "@/lib/predicates";
 
 const RouteComponent = () => {
@@ -22,7 +23,7 @@ const RouteComponent = () => {
 
   const overview = [
     {
-      title: "Created By",
+      title: "Created by",
       value:
         createdBy.length > 0
           ? createdBy.map((creator, index, array) => (
@@ -40,17 +41,17 @@ const RouteComponent = () => {
           : "N/A",
     },
     {
-      title: "Original Name",
+      title: "Original name",
       value: tvShow.original_name,
     },
     {
-      title: "First Air Date",
+      title: "First air date",
       value: isTruthy(tvShow.first_air_date)
         ? date(tvShow.first_air_date)
         : "N/A",
     },
     {
-      title: "Last Air Date",
+      title: "Last air date",
       value: isTruthy(tvShow.last_air_date)
         ? date(tvShow.last_air_date)
         : "N/A",
@@ -65,10 +66,10 @@ const RouteComponent = () => {
     },
     {
       title: "Language",
-      value: tvShow.languages?.join(", "),
+      value: tvShow.languages?.map((code) => language(code)).join(", "),
     },
     {
-      title: "Production Companies",
+      title: "Production companies",
       value:
         productionCompanies.length > 0
           ? productionCompanies.map((productionCompany, index, array) => (
@@ -86,7 +87,7 @@ const RouteComponent = () => {
           : "N/A",
     },
     {
-      title: "Production Countries",
+      title: "Production countries",
       value: tvShow.production_countries
         ?.map((country) => country.name)
         .join(", "),

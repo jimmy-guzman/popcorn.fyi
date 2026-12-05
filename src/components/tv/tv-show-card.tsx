@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
+import { isFuture, parseISO } from "date-fns";
 import { isTruthy } from "remeda";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -64,13 +65,15 @@ export const TVShowCard = ({ tvShow }: TVShowCardProps) => (
           <CardDescription>
             {isTruthy(tvShow.first_air_date)
               ? year(tvShow.first_air_date)
-              : "N/A"}
+              : "N/A"}{" "}
+            ·{" "}
+            <MediaRating
+              average={tvShow.vote_average}
+              count={tvShow.vote_count}
+            />
           </CardDescription>
           <CardAction>
-            <div className="flex gap-2">
-              <MediaRating average={tvShow.vote_average} />
-              <MediaType mediaType={tvShow.media_type} />
-            </div>
+            <MediaType mediaType={tvShow.media_type} />
           </CardAction>
         </CardHeader>
       </Card>
@@ -78,19 +81,21 @@ export const TVShowCard = ({ tvShow }: TVShowCardProps) => (
     <HoverCardContent align="start" className="w-96" side="right">
       <MediaPreview
         action={
-          <Button
-            nativeButton={false}
-            render={
-              <Link params={{ id: tvShow.id }} to="/tv-shows/$id">
-                View details
-              </Link>
-            }
-            size="sm"
-            variant="outline"
-          />
+          <Link
+            className={buttonVariants({ size: "sm", variant: "outline" })}
+            params={{ id: tvShow.id }}
+            to="/tv-shows/$id"
+          >
+            View details
+          </Link>
         }
         backdropPath={tvShow.backdrop_path}
-        dateLabel="First aired"
+        dateLabel={
+          isTruthy(tvShow.first_air_date) &&
+          isFuture(parseISO(tvShow.first_air_date))
+            ? "First airs"
+            : "First aired"
+        }
         originalLanguage={tvShow.original_language}
         originalTitle={tvShow.original_name}
         overview={tvShow.overview}

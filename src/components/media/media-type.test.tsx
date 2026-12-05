@@ -12,7 +12,7 @@ describe(MediaType, () => {
   it("should render TV Show when tv media type", async () => {
     await render(<MediaType mediaType="tv" />);
 
-    expect(screen.getByText("TV Show")).toBeInTheDocument();
+    expect(screen.getByText("TV show")).toBeInTheDocument();
   });
 
   it("should render media type", async () => {

@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
+import { isFuture, parseISO } from "date-fns";
 import { isTruthy } from "remeda";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -64,13 +65,15 @@ export const MovieCard = ({ movie }: MovieCardProps) => {
           <CardHeader>
             <CardTitle>{title}</CardTitle>
             <CardDescription>
-              {isTruthy(movie.release_date) ? year(movie.release_date) : "N/A"}
+              {isTruthy(movie.release_date) ? year(movie.release_date) : "N/A"}{" "}
+              ·{" "}
+              <MediaRating
+                average={movie.vote_average}
+                count={movie.vote_count}
+              />
             </CardDescription>
             <CardAction>
-              <div className="flex gap-2">
-                <MediaRating average={movie.vote_average} />
-                <MediaType mediaType={movie.media_type} />
-              </div>
+              <MediaType mediaType={movie.media_type} />
             </CardAction>
           </CardHeader>
         </Card>
@@ -78,19 +81,21 @@ export const MovieCard = ({ movie }: MovieCardProps) => {
       <HoverCardContent align="start" className="w-96" side="right">
         <MediaPreview
           action={
-            <Button
-              nativeButton={false}
-              render={
-                <Link params={{ id: movie.id }} to="/movies/$id">
-                  View details
-                </Link>
-              }
-              size="sm"
-              variant="outline"
-            />
+            <Link
+              className={buttonVariants({ size: "sm", variant: "outline" })}
+              params={{ id: movie.id }}
+              to="/movies/$id"
+            >
+              View details
+            </Link>
           }
           backdropPath={movie.backdrop_path}
-          dateLabel="Released"
+          dateLabel={
+            isTruthy(movie.release_date) &&
+            isFuture(parseISO(movie.release_date))
+              ? "Releases"
+              : "Released"
+          }
           originalLanguage={movie.original_language}
           originalTitle={movie.original_title}
           overview={movie.overview}

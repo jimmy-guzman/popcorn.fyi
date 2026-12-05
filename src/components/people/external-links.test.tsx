@@ -1,10 +1,10 @@
 import { render, screen } from "@/testing/utils";
 
-import { WikipediaButton } from "./wikipedia-button";
+import { PersonExternalLinks } from "./external-links";
 
-describe(WikipediaButton, () => {
+describe(PersonExternalLinks, () => {
   it("should render Wikipedia button when URL is available", async () => {
-    await render(<WikipediaButton id={64} />, {
+    await render(<PersonExternalLinks id={64} />, {
       queryData: [
         [
           ["person", "details", 64, "external"],
@@ -22,12 +22,27 @@ describe(WikipediaButton, () => {
   });
 
   it("should not render button when Wikipedia URL is missing", async () => {
-    await render(<WikipediaButton id={64} />, {
+    await render(<PersonExternalLinks id={64} />, {
       queryData: [[["person", "details", 64, "external"], {}]],
     });
 
     expect(
       screen.queryByRole("link", { name: /wikipedia/iu }),
     ).not.toBeInTheDocument();
+  });
+
+  it("should render IMDb button when URL is available", async () => {
+    await render(<PersonExternalLinks id={64} />, {
+      queryData: [
+        [
+          ["person", "details", 64, "external"],
+          { imdb_url: "https://www.imdb.com/name/nm0000001" },
+        ],
+      ],
+    });
+
+    const link = await screen.findByRole("link", { name: /imdb/iu });
+
+    expect(link).toHaveAttribute("href", "https://www.imdb.com/name/nm0000001");
   });
 });

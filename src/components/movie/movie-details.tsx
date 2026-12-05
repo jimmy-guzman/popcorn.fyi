@@ -4,7 +4,8 @@ import { LayersIcon, TvMinimalPlayIcon } from "lucide-react";
 import { Suspense } from "react";
 import { isTruthy } from "remeda";
 
-import { Button } from "@/components/ui/button";
+import { ExternalLinksSkeleton } from "@/components/shared/external-links";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -28,7 +29,7 @@ import { MediaRating } from "../media/media-rating";
 import { MediaStatus } from "../media/media-status";
 import { Prose } from "../shared/prose";
 import { ShareButton } from "../shared/share-button";
-import { ExternalLinks, ExternalLinksSkeleton } from "./external-links";
+import { MovieExternalLinks } from "./external-links";
 import { MovieDetailsTabs } from "./movie-details-tabs";
 
 interface MovieDetailsProps {
@@ -44,6 +45,7 @@ interface MovieDetailsProps {
     tagline?: string;
     title?: string;
     vote_average?: number;
+    vote_count?: number;
   };
 }
 
@@ -58,10 +60,17 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
       )}
     >
       <CardHeader>
-        <div className="flex flex-wrap gap-2 xl:flex-nowrap xl:justify-end">
-          <MediaRating average={movie.vote_average} />
-          <MediaStatus status={movie.status} />
-          <MediaGenres genres={genres} media="movies" />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm">
+            <MediaRating
+              average={movie.vote_average}
+              count={movie.vote_count}
+            />
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <MediaStatus status={movie.status} />
+            <MediaGenres genres={genres} media="movies" />
+          </div>
         </div>
       </CardHeader>
       <CardContent>
@@ -72,38 +81,29 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
         </Prose>
       </CardContent>
       <CardFooter>
-        <div className="flex w-full flex-wrap justify-center gap-2 md:justify-start">
+        <div className="flex w-full flex-wrap gap-2">
           {isTruthy(movie.id) ? (
-            <Button
-              nativeButton={false}
-              render={
-                <Link params={{ id: movie.id }} to="/movies/$id/trailer">
-                  <span className="sr-only md:not-sr-only">Trailer</span>
-                  <TvMinimalPlayIcon data-icon="inline-end" />
-                </Link>
-              }
-              variant="outline"
-            />
+            <Link
+              className={buttonVariants({ variant: "outline" })}
+              params={{ id: movie.id }}
+              to="/movies/$id/trailer"
+            >
+              Trailer <TvMinimalPlayIcon data-icon="inline-end" />
+            </Link>
           ) : null}
           {isTruthy(movie.id) ? (
             <Suspense fallback={<ExternalLinksSkeleton />}>
-              <ExternalLinks id={movie.id} />
+              <MovieExternalLinks id={movie.id} />
             </Suspense>
           ) : null}
           {isTruthy(movie.belongs_to_collection?.id) ? (
-            <Button
-              nativeButton={false}
-              render={
-                <Link
-                  params={{ id: movie.belongs_to_collection.id }}
-                  to="/collections/$id"
-                >
-                  <span className="sr-only md:not-sr-only">Collection</span>
-                  <LayersIcon data-icon="inline-end" />
-                </Link>
-              }
-              variant="outline"
-            />
+            <Link
+              className={buttonVariants({ variant: "outline" })}
+              params={{ id: movie.belongs_to_collection.id }}
+              to="/collections/$id"
+            >
+              Collection <LayersIcon data-icon="inline-end" />
+            </Link>
           ) : null}
           {isTruthy(movie.title) && isTruthy(movie.id) ? (
             <ShareButton title={movie.title} url={`/movies/${movie.id}`} />
@@ -115,12 +115,7 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
 
   return (
     <div className="flex min-h-screen flex-col gap-0">
-      <MediaDetailViewBackdrop
-        aria-label={movie.title}
-        backdropPath={movie.backdrop_path}
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- CSS background-image backdrop
-        role="img"
-      />
+      <MediaDetailViewBackdrop backdropPath={movie.backdrop_path} />
       <MediaDetailViewRoot>
         <MediaDetailViewHero
           className={

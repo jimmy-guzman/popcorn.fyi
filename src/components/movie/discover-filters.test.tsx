@@ -125,11 +125,11 @@ describe(MovieDiscoverFilters, () => {
 
     await user.click(sortSelect);
     await user.click(
-      await screen.findByRole("option", { name: "Popularity (Low to High)" }),
+      await screen.findByRole("option", { name: "Popularity (low to high)" }),
     );
 
     await waitFor(() => {
-      expect(sortSelect).toHaveValue("Popularity (Low to High)");
+      expect(sortSelect).toHaveValue("Popularity (low to high)");
     });
   });
 
@@ -148,7 +148,7 @@ describe(MovieDiscoverFilters, () => {
         screen.findByRole("combobox", { name: /genre/iu }),
       ).resolves.toHaveValue("Action");
       expect(screen.getByRole("combobox", { name: /sort by/iu })).toHaveValue(
-        "Popularity (Low to High)",
+        "Popularity (low to high)",
       );
       expect(screen.getByRole("combobox", { name: /region/iu })).toHaveValue(
         "United States",

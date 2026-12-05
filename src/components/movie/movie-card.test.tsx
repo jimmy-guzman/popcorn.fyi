@@ -21,6 +21,11 @@ const movie = {
 };
 
 describe(MovieCard, () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
   it("should render image when it exists", async () => {
     await render(<MovieCard movie={movie} />);
 
@@ -50,7 +55,7 @@ describe(MovieCard, () => {
   it("should render year vote when it exists", async () => {
     await render(<MovieCard movie={movie} />);
 
-    const year = screen.getByText("1972");
+    const year = screen.getByText(/^1972 ·/u);
 
     expect(year).toBeInTheDocument();
   });
@@ -63,5 +68,27 @@ describe(MovieCard, () => {
     const year = screen.queryByText("1972");
 
     expect(year).not.toBeInTheDocument();
+  });
+
+  it("should say releases on the evening before release day", async () => {
+    vi.stubEnv("TZ", "America/Los_Angeles");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-05T02:00:00Z"));
+
+    const { user } = await render(
+      <MovieCard movie={{ ...movie, release_date: "2026-12-05" }} />,
+    );
+
+    await user.hover(screen.getByRole("link", { name: movie.title }));
+
+    await expect(screen.findByText("Releases")).resolves.toBeInTheDocument();
+  });
+
+  it("should say released once the release date has passed", async () => {
+    const { user } = await render(<MovieCard movie={movie} />);
+
+    await user.hover(screen.getByRole("link", { name: movie.title }));
+
+    await expect(screen.findByText("Released")).resolves.toBeInTheDocument();
   });
 });

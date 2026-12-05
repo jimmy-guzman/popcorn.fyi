@@ -13,7 +13,6 @@ const RouteComponent = () => {
 
   return (
     <TVShowList
-      description={site.pages.trending.tvShows.description}
       title={site.pages.trending.tvShows.title}
       tvShows={orEmpty(tvShows.results).filter(hasId)}
     />
@@ -30,6 +29,7 @@ export const Route = createFileRoute("/_layout/trending/tv-shows")({
   },
   head: () => ({
     meta: seo({
+      description: site.pages.trending.tvShows.description,
       title: `${site.pages.trending.tvShows.title} | ${site.title}`,
     }),
   }),
