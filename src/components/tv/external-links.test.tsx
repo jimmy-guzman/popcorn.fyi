@@ -1,11 +1,11 @@
 import { urls } from "@/config/urls";
 import { render, screen } from "@/testing/utils";
 
-import { ExternalLinks } from "./external-links";
+import { TVShowExternalLinks } from "./external-links";
 
-describe(ExternalLinks, () => {
+describe(TVShowExternalLinks, () => {
   it("should render Wikipedia button when URL is available", async () => {
-    await render(<ExternalLinks id={64} />, {
+    await render(<TVShowExternalLinks id={64} />, {
       queryData: [
         [
           ["tv", "details", 64, "external"],
@@ -23,7 +23,7 @@ describe(ExternalLinks, () => {
   });
 
   it("should not render buttons when urls are missing", async () => {
-    await render(<ExternalLinks id={64} />, {
+    await render(<TVShowExternalLinks id={64} />, {
       queryData: [[["tv", "details", 64, "external"], {}]],
     });
 
@@ -37,7 +37,7 @@ describe(ExternalLinks, () => {
   });
 
   it("should render imdb button when URL is available", async () => {
-    await render(<ExternalLinks id={64} />, {
+    await render(<TVShowExternalLinks id={64} />, {
       queryData: [
         [
           ["tv", "details", 64, "external"],

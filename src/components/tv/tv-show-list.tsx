@@ -3,7 +3,6 @@ import { Prose } from "../shared/prose";
 import { TVShowCard } from "./tv-show-card";
 
 interface TVShowListProps {
-  description: string;
   title: string;
   tvShows: {
     first_air_date?: string;
@@ -14,15 +13,10 @@ interface TVShowListProps {
   }[];
 }
 
-export const TVShowList = ({
-  description,
-  title,
-  tvShows,
-}: TVShowListProps) => (
+export const TVShowList = ({ title, tvShows }: TVShowListProps) => (
   <div className="grid grid-cols-1 gap-8">
     <Prose>
       <h1>{title}</h1>
-      <p>{description}</p>
     </Prose>
     <ListContent>
       {tvShows.map((tvShow) => (

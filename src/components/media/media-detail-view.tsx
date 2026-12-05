@@ -12,17 +12,13 @@ export const MediaDetailViewRoot = ({
 );
 
 interface MediaDetailViewBackdropProps {
-  "aria-label"?: string;
-  "backdropPath"?: null | string;
-  "className"?: string;
-  "role"?: string;
+  backdropPath?: null | string;
+  className?: string;
 }
 
 export const MediaDetailViewBackdrop = ({
-  "aria-label": ariaLabel,
   backdropPath,
   className,
-  role,
 }: MediaDetailViewBackdropProps) => {
   if (!isTruthy(backdropPath)) {
     return null;
@@ -30,11 +26,9 @@ export const MediaDetailViewBackdrop = ({
 
   return (
     <MediaBackdropStrip
-      aria-label={ariaLabel}
       backdropPath={backdropPath}
       bleed
       bleedClassName={cn("hidden md:block", className)}
-      role={role}
     />
   );
 };
@@ -45,7 +39,7 @@ export const MediaDetailViewHero = ({
   ...props
 }: ComponentProps<"div">) => (
   <div className={cn("container md:px-16 xl:px-32", className)} {...props}>
-    <div className="grid gap-4 md:grid-cols-[auto,1fr] md:gap-10 xl:gap-16">
+    <div className="grid gap-4 md:grid-cols-[auto_1fr] md:gap-10 xl:gap-16">
       {children}
     </div>
   </div>

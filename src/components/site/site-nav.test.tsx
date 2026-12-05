@@ -8,7 +8,7 @@ describe(SiteNav, () => {
   it("should render the site logo", async () => {
     await render(<SiteNav />);
 
-    const logo = screen.getByRole("button", { name: site.title });
+    const logo = screen.getByRole("link", { name: site.title });
 
     expect(logo).toBeInTheDocument();
   });
@@ -16,7 +16,7 @@ describe(SiteNav, () => {
   it("should link the logo to home", async () => {
     await render(<SiteNav />);
 
-    const homeLink = screen.getByRole("button", { name: site.title });
+    const homeLink = screen.getByRole("link", { name: site.title });
 
     expect(homeLink).toHaveAttribute("href", "/");
   });
@@ -45,7 +45,7 @@ describe(SiteNav, () => {
     await render(<SiteNav />);
 
     const menuButton = screen.getByRole("button", {
-      name: "Open Navigation Menu",
+      name: "Open menu",
     });
 
     expect(menuButton).toBeInTheDocument();

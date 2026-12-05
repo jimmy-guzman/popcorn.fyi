@@ -18,18 +18,18 @@ type TvDiscoverPatch = Partial<v.InferInput<typeof DiscoverSchema>>;
 type TvSortBy = v.InferOutput<typeof DiscoverSchema>["sort_by"];
 
 const sortOptions: { label: string; value: TvSortBy }[] = [
-  { label: "Original Name (A-Z)", value: "original_name.asc" },
-  { label: "Original Name (Z-A)", value: "original_name.desc" },
-  { label: "Popularity (Low to High)", value: "popularity.asc" },
-  { label: "Popularity (High to Low)", value: "popularity.desc" },
-  { label: "First Air Date (Oldest First)", value: "first_air_date.asc" },
-  { label: "First Air Date (Newest First)", value: "first_air_date.desc" },
+  { label: "Original name (A-Z)", value: "original_name.asc" },
+  { label: "Original name (Z-A)", value: "original_name.desc" },
+  { label: "Popularity (low to high)", value: "popularity.asc" },
+  { label: "Popularity (high to low)", value: "popularity.desc" },
+  { label: "First air date (oldest first)", value: "first_air_date.asc" },
+  { label: "First air date (newest first)", value: "first_air_date.desc" },
   { label: "Name (A-Z)", value: "name.asc" },
   { label: "Name (Z-A)", value: "name.desc" },
-  { label: "Rating (Low to High)", value: "vote_average.asc" },
-  { label: "Rating (High to Low)", value: "vote_average.desc" },
-  { label: "Vote Count (Low to High)", value: "vote_count.asc" },
-  { label: "Vote Count (High to Low)", value: "vote_count.desc" },
+  { label: "Rating (low to high)", value: "vote_average.asc" },
+  { label: "Rating (high to low)", value: "vote_average.desc" },
+  { label: "Vote count (low to high)", value: "vote_count.asc" },
+  { label: "Vote count (high to low)", value: "vote_count.desc" },
 ];
 
 const labelFor = (
@@ -200,7 +200,7 @@ export const TvDiscoverFilters = ({
               setFilters({ with_genres: next ?? undefined });
             }}
             options={genreOptions}
-            placeholder="Pick a Genre"
+            placeholder="Pick a genre"
             value={search.with_genres ?? null}
           />
         </Field>
@@ -212,7 +212,7 @@ export const TvDiscoverFilters = ({
               setFilters({ with_original_language: next ?? undefined });
             }}
             options={languageOptions}
-            placeholder="Pick a Language"
+            placeholder="Pick a language"
             value={search.with_original_language ?? null}
           />
         </Field>
@@ -224,7 +224,7 @@ export const TvDiscoverFilters = ({
               setFilters({ with_watch_providers: next ?? undefined });
             }}
             options={providerOptions}
-            placeholder="Pick a Provider"
+            placeholder="Pick a provider"
             value={search.with_watch_providers ?? null}
           />
         </Field>
@@ -273,7 +273,7 @@ export const TvDiscoverFilters = ({
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="discover-sort">Sort By</FieldLabel>
+          <FieldLabel htmlFor="discover-sort">Sort by</FieldLabel>
           <DiscoverFilterCombobox
             id="discover-sort"
             onChange={(next) => {

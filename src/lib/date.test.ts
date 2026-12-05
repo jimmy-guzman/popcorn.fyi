@@ -23,6 +23,10 @@ describe(date, () => {
 });
 
 describe(year, () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("should return NaN when year is an empty string", () => {
     expect(year("")).toBeNaN();
   });
@@ -33,5 +37,11 @@ describe(year, () => {
 
   it("should return full year from date", () => {
     expect(year("02/27/2015")).toBe(2015);
+  });
+
+  it("should read the year in UTC", () => {
+    vi.stubEnv("TZ", "America/Los_Angeles");
+
+    expect(year("2024-01-01")).toBe(2024);
   });
 });

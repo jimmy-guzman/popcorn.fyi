@@ -13,11 +13,19 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 import HolyLoader from "holy-loader";
 import type { ReactNode } from "react";
 
+import { NotFound } from "@/components/shared/not-found";
+import { SiteLayout } from "@/components/site/site-layout";
 import { Toaster } from "@/components/ui/toast";
 import { site } from "@/config/site";
 import { seo } from "@/lib/seo";
 
 import rootCSS from "@/styles/global.css?url";
+
+const RootNotFound = () => (
+  <SiteLayout>
+    <NotFound />
+  </SiteLayout>
+);
 
 const RootComponent = () => (
   <RootDocument>
@@ -57,6 +65,7 @@ export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
 }>()({
   component: RootComponent,
+  notFoundComponent: RootNotFound,
   head: () => ({
     links: [{ href: rootCSS, rel: "stylesheet" }],
     meta: [

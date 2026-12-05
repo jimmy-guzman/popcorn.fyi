@@ -50,7 +50,7 @@ export const topNav = [
       },
       {
         icon: TvIcon,
-        title: "TV Shows",
+        title: "TV shows",
         to: "/tv-shows/discover",
       },
     ],
@@ -67,7 +67,7 @@ export const topNav = [
       },
       {
         icon: TvIcon,
-        title: "TV Shows",
+        title: "TV shows",
         to: "/trending/tv-shows",
       },
       {
@@ -99,12 +99,12 @@ export const topNav = [
       },
       {
         icon: AwardIcon,
-        title: "Top Rated",
+        title: "Top rated",
         to: "/movies/top-rated",
       },
       {
         icon: TicketIcon,
-        title: "Now Playing",
+        title: "Now playing",
         to: "/movies/now-playing",
       },
       {
@@ -136,21 +136,21 @@ export const topNav = [
       },
       {
         icon: AwardIcon,
-        title: "Top Rated",
+        title: "Top rated",
         to: "/tv-shows/top-rated",
       },
       {
         icon: CalendarDaysIcon,
-        title: "Airing Today",
+        title: "Airing today",
         to: "/tv-shows/airing-today",
       },
       {
         icon: RadioTowerIcon,
-        title: "On The Air",
+        title: "On the air",
         to: "/tv-shows/on-the-air",
       },
     ],
-    title: "TV Shows",
+    title: "TV shows",
     to: "/tv-shows",
   },
   {

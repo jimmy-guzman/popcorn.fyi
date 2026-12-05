@@ -1,6 +1,7 @@
-import { useMatch, useNavigate, useSearch } from "@tanstack/react-router";
+import { useMatch, useNavigate, useRouter } from "@tanstack/react-router";
 import { SearchIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { isNonNullish } from "remeda";
 import { useDebounce } from "use-debounce";
 
 import {
@@ -14,23 +15,37 @@ const DEBOUNCE_MS = 500;
 
 export const SiteNavSearchInput = () => {
   const match = useMatch({ from: "/_layout/search", shouldThrow: false });
-  const search = useSearch({ strict: false });
-  const [query, setQuery] = useState(search.q ?? "");
+  const [query, setQuery] = useState(match?.search.q ?? "");
   const [value] = useDebounce(query, DEBOUNCE_MS);
   const navigate = useNavigate();
+  const router = useRouter();
+  const isOnSearch = isNonNullish(match);
+  const [wasOnSearch, setWasOnSearch] = useState(isOnSearch);
 
-  useEffect(() => {
-    if (value !== "") {
-      void navigate({ search: { q: value }, to: "/search" });
-    }
-  }, [value, navigate]);
+  if (wasOnSearch !== isOnSearch) {
+    setWasOnSearch(isOnSearch);
 
-  useEffect(() => {
-    if (!match) {
-      // oxlint-disable-next-line react/set-state-in-effect -- TODO
+    if (!isOnSearch) {
       setQuery("");
+    } else if (query === "") {
+      setQuery(match.search.q);
     }
-  }, [match]);
+  }
+
+  useEffect(() => {
+    const { pathname, search: current } = router.state.location;
+    const isOnSearchPath = pathname === "/search";
+
+    if (value === "" || (isOnSearchPath && current.q === value)) {
+      return;
+    }
+
+    void navigate({
+      replace: isOnSearchPath,
+      search: { q: value },
+      to: "/search",
+    });
+  }, [value, navigate, router]);
 
   return (
     <search
@@ -48,10 +63,14 @@ export const SiteNavSearchInput = () => {
           }}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
-              void navigate({ search: { q: query }, to: "/search" });
+              void navigate({
+                replace: router.state.location.pathname === "/search",
+                search: { q: query },
+                to: "/search",
+              });
             }
           }}
-          placeholder="Search..."
+          placeholder="Search…"
           type="search"
           value={query}
         />

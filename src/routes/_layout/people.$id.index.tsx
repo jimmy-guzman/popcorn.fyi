@@ -19,7 +19,7 @@ const RouteComponent = () => {
   return (
     <div className="grid grid-cols-1 gap-8">
       <Prose>
-        <h2>Known For</h2>
+        <h2>Known for</h2>
       </Prose>
 
       <ListContent>

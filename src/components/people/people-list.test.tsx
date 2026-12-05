@@ -73,11 +73,7 @@ const person = {
 describe(PeopleList, () => {
   it("should render with title", async () => {
     await render(
-      <PeopleList
-        description={site.pages.popular.people.description}
-        people={[]}
-        title={site.pages.popular.people.title}
-      />,
+      <PeopleList people={[]} title={site.pages.popular.people.title} />,
     );
 
     const title = screen.getByRole("heading", {
@@ -88,27 +84,9 @@ describe(PeopleList, () => {
     expect(title).toBeInTheDocument();
   });
 
-  it("should render with description", async () => {
-    await render(
-      <PeopleList
-        description={site.pages.popular.people.description}
-        people={[]}
-        title={site.pages.popular.people.title}
-      />,
-    );
-
-    const description = screen.getByText(site.pages.popular.people.description);
-
-    expect(description).toBeInTheDocument();
-  });
-
   it("should render with movie card", async () => {
     await render(
-      <PeopleList
-        description={site.pages.popular.people.description}
-        people={[person]}
-        title={site.pages.popular.people.title}
-      />,
+      <PeopleList people={[person]} title={site.pages.popular.people.title} />,
     );
 
     const personCardLink = screen.getByRole("link", {

@@ -3,7 +3,7 @@ import { render, screen } from "@/testing/utils";
 import { TvShowHero } from "./tv-show-hero";
 
 describe("TVShowHero", () => {
-  it("should render image when it exists", async () => {
+  it("should render the backdrop as decoration when it exists", async () => {
     const tvShow = {
       backdrop_path: "/3V4kLQg0kSqPLctI5ziYWabAZYF.jpg",
       id: 1,
@@ -14,9 +14,10 @@ describe("TVShowHero", () => {
 
     await render(<TvShowHero tvShow={tvShow} />);
 
-    const image = screen.getByRole("img", { name: tvShow.name });
-
-    expect(image).toBeInTheDocument();
+    expect(screen.getByRole("presentation")).toHaveAttribute(
+      "src",
+      expect.stringContaining("/w1280/"),
+    );
   });
 
   it("should NOT render image when it doesn't exists", async () => {
@@ -118,7 +119,7 @@ describe("TVShowHero", () => {
     });
 
     expect(title).toBeInTheDocument();
-    expect(screen.getAllByRole("img", { name: tvShow.name })).toHaveLength(1);
+    expect(screen.getAllByText(tvShow.name)).toHaveLength(1);
   });
 
   it("should render genres", async () => {

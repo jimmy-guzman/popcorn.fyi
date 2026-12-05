@@ -1,36 +1,61 @@
+import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { useRouter } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 import * as v from "valibot";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
-const NotFoundSchema = v.object({ status: v.literal(404) });
+import { NotFound } from "./not-found";
+import { Prose } from "./prose";
+
+const TMDB_RESOURCE_NOT_FOUND = 34;
+
+const NotFoundSchema = v.union([
+  v.object({ status: v.literal(404) }),
+  v.object({ status_code: v.literal(TMDB_RESOURCE_NOT_FOUND) }),
+]);
 
 export const Error = ({ error }: ErrorComponentProps) => {
   const router = useRouter();
+  const queryErrorResetBoundary = useQueryErrorResetBoundary();
 
   useEffect(() => {
     globalThis.reportError?.(error);
   }, [error]);
 
+  useEffect(() => {
+    queryErrorResetBoundary.reset();
+  }, [queryErrorResetBoundary]);
+
+  if (v.is(NotFoundSchema, error)) {
+    return <NotFound />;
+  }
+
   return (
-    <main className="grid min-h-screen place-content-center bg-background">
-      <div className="flex w-full flex-col items-center gap-5 px-6 text-center text-foreground">
-        <h1 className="text-5xl font-bold text-pretty lg:text-7xl">Error</h1>
-        <p className="text-destructive">
-          {v.is(NotFoundSchema, error) ? "Not found" : "Something went wrong"}
-        </p>
-        <Button
-          onClick={() => {
-            router.history.back();
-          }}
-          type="button"
-          variant="outline"
-        >
-          Go back
-        </Button>
+    <section className="grid min-h-[60svh] place-content-center">
+      <div className="flex flex-col gap-6">
+        <Prose>
+          <h1>This page didn&apos;t load</h1>
+          <p>
+            The data for this page didn&apos;t come through. Try again, or go
+            back to the home page.
+          </p>
+        </Prose>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            onClick={() => {
+              void router.invalidate();
+            }}
+            type="button"
+          >
+            Try again
+          </Button>
+          <Link className={buttonVariants({ variant: "outline" })} to="/">
+            Go to home page
+          </Link>
+        </div>
       </div>
-    </main>
+    </section>
   );
 };

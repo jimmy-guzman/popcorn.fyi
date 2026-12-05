@@ -19,7 +19,7 @@ export const SiteNavMobileMenu = ({ items }: { items: NavItem[] }) => (
     <DrawerTrigger
       render={<Button className="xl:hidden" size="icon-sm" variant="ghost" />}
     >
-      <span className="sr-only">Open Navigation Menu</span>
+      <span className="sr-only">Open menu</span>
       <MenuIcon aria-hidden />
     </DrawerTrigger>
     <DrawerContent className="items-stretch">

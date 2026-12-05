@@ -1,5 +1,3 @@
-import { within } from "@testing-library/react";
-
 import { render, screen } from "@/testing/utils";
 
 import { PersonHero } from "./person-hero";
@@ -13,14 +11,6 @@ const person = {
 };
 
 describe("<PersonHero />", () => {
-  it("should render the person's name as an accessible label", async () => {
-    await render(<PersonHero person={person} />);
-
-    const hero = screen.getByLabelText("Leonardo DiCaprio");
-
-    expect(hero).toBeInTheDocument();
-  });
-
   it("should render the person's name as a title", async () => {
     await render(<PersonHero person={person} />);
 
@@ -43,20 +33,17 @@ describe("<PersonHero />", () => {
   it("should render the details button with correct link", async () => {
     await render(<PersonHero person={person} />);
 
-    const button = screen.getByRole("button", { name: /details/iu });
+    const link = screen.getByRole("link", { name: /details/iu });
 
-    expect(button).toBeInTheDocument();
-    expect(button).toHaveAttribute("href", "/people/300");
+    expect(link).toHaveAttribute("href", "/people/300");
   });
 
   it("should render with a backdrop image if provided", async () => {
     await render(<PersonHero person={person} />);
 
-    const hero = screen.getByLabelText("Leonardo DiCaprio");
-
-    expect(within(hero).getByRole("presentation")).toHaveAttribute(
+    expect(screen.getByRole("presentation")).toHaveAttribute(
       "src",
-      "https://image.tmdb.org/t/p/original//backdrop.jpg",
+      "https://image.tmdb.org/t/p/w1280//backdrop.jpg",
     );
   });
 
@@ -65,8 +52,6 @@ describe("<PersonHero />", () => {
 
     await render(<PersonHero person={rest} />);
 
-    const hero = screen.getByLabelText("Leonardo DiCaprio");
-
-    expect(within(hero).queryByRole("presentation")).not.toBeInTheDocument();
+    expect(screen.queryByRole("presentation")).not.toBeInTheDocument();
   });
 });

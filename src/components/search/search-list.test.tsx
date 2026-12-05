@@ -82,4 +82,10 @@ describe(SearchList, () => {
 
     expect(personCardLink).toBeInTheDocument();
   });
+
+  it("should show an empty state when there are no results", async () => {
+    await render(<SearchList query="zzz" results={[]} />);
+
+    expect(screen.getByText("No matches")).toBeInTheDocument();
+  });
 });

@@ -3,7 +3,7 @@ import { render, screen } from "@/testing/utils";
 import { MovieHero } from "./movie-hero";
 
 describe(MovieHero, () => {
-  it("should render image when it exists", async () => {
+  it("should render the backdrop as decoration when it exists", async () => {
     const movie = {
       backdrop_path: "/3V4kLQg0kSqPLctI5ziYWabAZYF.jpg",
       id: 1,
@@ -14,9 +14,10 @@ describe(MovieHero, () => {
 
     await render(<MovieHero movie={movie} />);
 
-    const image = screen.getByRole("img", { name: movie.title });
-
-    expect(image).toBeInTheDocument();
+    expect(screen.getByRole("presentation")).toHaveAttribute(
+      "src",
+      expect.stringContaining("/w1280/"),
+    );
   });
 
   it("should NOT render image when it doesn't exists", async () => {
@@ -116,7 +117,7 @@ describe(MovieHero, () => {
     });
 
     expect(title).toBeInTheDocument();
-    expect(screen.getAllByRole("img", { name: movie.title })).toHaveLength(1);
+    expect(screen.getAllByText(movie.title)).toHaveLength(1);
   });
 
   it("should render genres", async () => {

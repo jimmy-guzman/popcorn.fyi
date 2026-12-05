@@ -94,7 +94,7 @@ const RouteComponent = () => {
           variant="outline"
         >
           <ChevronLeftIcon data-icon="inline-start" />
-          Previous Episode
+          Previous episode
         </Button>
         <Button
           disabled={next === undefined}
@@ -109,7 +109,7 @@ const RouteComponent = () => {
           }
           variant="outline"
         >
-          Next Episode
+          Next episode
           <ChevronRightIcon data-icon="inline-end" />
         </Button>
       </nav>

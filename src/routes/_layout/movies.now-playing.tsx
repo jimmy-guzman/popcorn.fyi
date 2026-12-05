@@ -18,7 +18,6 @@ const RouteComponent = () => {
   return (
     <div className="flex flex-col gap-4">
       <MovieList
-        description={site.pages.nowPlaying.movies.description}
         movies={orEmpty(movies.results).filter(hasId)}
         title={site.pages.nowPlaying.movies.title}
       />

@@ -33,12 +33,12 @@ export const ListPagination = ({ page, totalPages }: ListPaginationProps) => {
   const pageNumbers = composePageNumbers(page, cappedTotalPages);
 
   return (
-    <Pagination aria-label="Pagination Navigation">
+    <Pagination aria-label="Pagination">
       <PaginationContent>
         {page === 1 ? null : (
           <PaginationItem>
             <PaginationRouterPrevious
-              aria-label="Previous Page"
+              aria-label="Previous page"
               search={(prev: PageSearch) => {
                 const next = page - 1;
 
@@ -73,7 +73,7 @@ export const ListPagination = ({ page, totalPages }: ListPaginationProps) => {
         {page >= cappedTotalPages ? null : (
           <PaginationItem>
             <PaginationRouterNext
-              aria-label="Next Page"
+              aria-label="Next page"
               search={(prev: PageSearch) => {
                 const next = page + 1;
 

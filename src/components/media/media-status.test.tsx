@@ -9,9 +9,15 @@ describe(MediaStatus, () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("should render media status", async () => {
-    await render(<MediaStatus status="released" />);
+  it("should render empty DOM element when released", async () => {
+    const { container } = await render(<MediaStatus status="Released" />);
 
-    expect(screen.getByText("released")).toBeInTheDocument();
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("should render media status", async () => {
+    await render(<MediaStatus status="Post Production" />);
+
+    expect(screen.getByText("Post Production")).toBeInTheDocument();
   });
 });

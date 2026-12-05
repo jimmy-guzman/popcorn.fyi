@@ -2,8 +2,11 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { isTruthy } from "remeda";
 
+import { MediaListItem } from "@/components/media/media-list-item";
 import { MovieHero } from "@/components/movie/movie-hero";
 import { PersonHero } from "@/components/people/person-hero";
+import { ListContent } from "@/components/shared/list-content";
+import { Prose } from "@/components/shared/prose";
 import { TvShowHero } from "@/components/tv/tv-show-hero";
 import { movieLogoOptions } from "@/data/movie/details.logo";
 import { movieGenresOptions } from "@/data/movie/genres.list";
@@ -66,9 +69,21 @@ const TrendingTvShowHero = ({ tvShow }: { tvShow: Hero }) => {
   );
 };
 
+const TrendingHero = ({ hero }: { hero: Hero }) => {
+  if (hero.media_type === "tv") {
+    return <TrendingTvShowHero tvShow={hero} />;
+  }
+
+  if (hero.media_type === "movie") {
+    return <TrendingMovieHero movie={hero} />;
+  }
+
+  return <PersonHero person={hero} />;
+};
+
 const Home = () => {
   const { data: trending } = useSuspenseQuery(trendingAllOptions());
-  const hero = trending.find(hasId);
+  const [hero, ...alsoTrending] = trending.filter(hasId);
 
   if (!hero) {
     return (
@@ -80,26 +95,30 @@ const Home = () => {
     );
   }
 
-  if (hero.media_type === "tv") {
-    return (
-      <section className="-mx-4 w-[calc(100%+2rem)] max-w-none">
-        <TrendingTvShowHero tvShow={hero} />
-      </section>
-    );
-  }
-
-  if (hero.media_type === "movie") {
-    return (
-      <section className="-mx-4 w-[calc(100%+2rem)] max-w-none">
-        <TrendingMovieHero movie={hero} />
-      </section>
-    );
-  }
-
   return (
-    <section className="-mx-4 w-[calc(100%+2rem)] max-w-none">
-      <PersonHero person={hero} />
-    </section>
+    <div className="flex flex-col gap-8">
+      <section className="-mx-4 w-[calc(100%+2rem)] max-w-none">
+        <TrendingHero hero={hero} />
+      </section>
+      {alsoTrending.length > 0 ? (
+        <section
+          aria-labelledby="also-trending"
+          className="flex flex-col gap-8"
+        >
+          <Prose>
+            <h2 id="also-trending">Also trending today</h2>
+          </Prose>
+          <ListContent>
+            {alsoTrending.map((item) => (
+              <MediaListItem
+                item={item}
+                key={`${item.media_type}-${item.id}`}
+              />
+            ))}
+          </ListContent>
+        </section>
+      ) : null}
+    </div>
   );
 };
 

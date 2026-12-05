@@ -7,4 +7,6 @@ interface MediaStatusProps {
 }
 
 export const MediaStatus = ({ status }: MediaStatusProps) =>
-  isTruthy(status) ? <Badge variant="secondary">{status}</Badge> : null;
+  isTruthy(status) && status !== "Released" ? (
+    <Badge variant="secondary">{status}</Badge>
+  ) : null;

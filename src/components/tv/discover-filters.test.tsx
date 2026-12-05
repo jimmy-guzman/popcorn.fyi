@@ -108,7 +108,7 @@ describe(TvDiscoverFilters, () => {
         screen.findByRole("combobox", { name: /genre/iu }),
       ).resolves.toHaveValue("Drama");
       expect(screen.getByRole("combobox", { name: /sort by/iu })).toHaveValue(
-        "Popularity (Low to High)",
+        "Popularity (low to high)",
       );
       expect(screen.getByRole("combobox", { name: /region/iu })).toHaveValue(
         "United States",

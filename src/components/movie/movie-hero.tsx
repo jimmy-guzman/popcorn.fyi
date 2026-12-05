@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
 import { isTruthy } from "remeda";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 
 import { MediaBackdropStrip } from "../media/media-backdrop-strip";
@@ -29,11 +29,7 @@ export const MovieHero = ({
   logo,
   movie,
 }: MovieHeroProps) => (
-  <MediaBackdropStrip
-    aria-label={movie.title}
-    backdropPath={movie.backdrop_path}
-    role={isTruthy(movie.backdrop_path) ? "img" : undefined}
-  >
+  <MediaBackdropStrip backdropPath={movie.backdrop_path}>
     <div className="flex w-full justify-end gap-2">
       {isTrending === true && <TrendingBadge />}
       <MediaType mediaType={movie.media_type} />
@@ -53,19 +49,18 @@ export const MovieHero = ({
         {movie.title}
       </h1>
     )}
-    <p>{movie.overview}</p>
+    <p className="line-clamp-3 max-w-2xl">{movie.overview}</p>
     {genres && genres.length > 0 ? (
       <div className="flex flex-wrap justify-center gap-2">
         <MediaGenres genres={genres} media="movies" />
       </div>
     ) : null}
-    <Button
-      nativeButton={false}
-      render={
-        <Link params={{ id: movie.id }} to="/movies/$id">
-          Details <ArrowRightIcon data-icon="inline-end" />
-        </Link>
-      }
-    />
+    <Link
+      className={buttonVariants()}
+      params={{ id: movie.id }}
+      to="/movies/$id"
+    >
+      Details <ArrowRightIcon data-icon="inline-end" />
+    </Link>
   </MediaBackdropStrip>
 );

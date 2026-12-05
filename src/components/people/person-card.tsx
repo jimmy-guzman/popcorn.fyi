@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { isTruthy } from "remeda";
+import { isNonNullish, isTruthy } from "remeda";
 
 import {
   Card,
@@ -11,7 +11,6 @@ import {
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 
 import { CardImageFallback } from "../media/card-image-fallback";
-import { MediaRating } from "../media/media-rating";
 import { MediaType } from "../media/media-type";
 
 interface PersonCardProps {
@@ -41,12 +40,12 @@ export const PersonCard = ({ person }: PersonCardProps) => (
         <CardTitle>{person.name}</CardTitle>
         <CardDescription>
           Known for {person.known_for_department ?? "N/A"}
+          {isNonNullish(person.popularity)
+            ? ` · Popularity ${person.popularity.toFixed(1)}`
+            : null}
         </CardDescription>
         <CardAction>
-          <div className="flex gap-2">
-            <MediaRating average={person.popularity} />
-            <MediaType mediaType={person.media_type} />
-          </div>
+          <MediaType mediaType={person.media_type} />
         </CardAction>
       </CardHeader>
     </Card>

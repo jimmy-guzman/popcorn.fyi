@@ -31,7 +31,7 @@ describe(MovieDiscoverList, () => {
       />,
     );
 
-    expect(screen.getByLabelText("Next Page")).toBeInTheDocument();
+    expect(screen.getByLabelText("Next page")).toBeInTheDocument();
   });
 
   it("should not render pagination if totalPages is 1", async () => {
@@ -43,7 +43,7 @@ describe(MovieDiscoverList, () => {
       />,
     );
 
-    expect(screen.queryByLabelText("Next Page")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Next page")).not.toBeInTheDocument();
   });
 
   it("should show an empty state when there are no movies", async () => {

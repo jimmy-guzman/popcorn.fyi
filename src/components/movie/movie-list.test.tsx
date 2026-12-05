@@ -24,11 +24,7 @@ const movie = {
 describe(MovieList, () => {
   it("should render with title", async () => {
     await render(
-      <MovieList
-        description={site.pages.popular.movies.description}
-        movies={[]}
-        title={site.pages.popular.movies.title}
-      />,
+      <MovieList movies={[]} title={site.pages.popular.movies.title} />,
     );
 
     const title = screen.getByRole("heading", {
@@ -39,27 +35,9 @@ describe(MovieList, () => {
     expect(title).toBeInTheDocument();
   });
 
-  it("should render with description", async () => {
-    await render(
-      <MovieList
-        description={site.pages.popular.movies.description}
-        movies={[]}
-        title={site.pages.popular.movies.title}
-      />,
-    );
-
-    const description = screen.getByText(site.pages.popular.movies.description);
-
-    expect(description).toBeInTheDocument();
-  });
-
   it("should render with movie card", async () => {
     await render(
-      <MovieList
-        description={site.pages.popular.movies.description}
-        movies={[movie]}
-        title={site.pages.popular.movies.title}
-      />,
+      <MovieList movies={[movie]} title={site.pages.popular.movies.title} />,
     );
 
     const movieCardLink = screen.getByRole("link", {

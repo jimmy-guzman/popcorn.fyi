@@ -18,20 +18,20 @@ type MovieDiscoverPatch = Partial<v.InferInput<typeof DiscoverSchema>>;
 type MovieSortBy = v.InferOutput<typeof DiscoverSchema>["sort_by"];
 
 const sortOptions: { label: string; value: MovieSortBy }[] = [
-  { label: "Original Title (A-Z)", value: "original_title.asc" },
-  { label: "Original Title (Z-A)", value: "original_title.desc" },
-  { label: "Popularity (Low to High)", value: "popularity.asc" },
-  { label: "Popularity (High to Low)", value: "popularity.desc" },
-  { label: "Revenue (Low to High)", value: "revenue.asc" },
-  { label: "Revenue (High to Low)", value: "revenue.desc" },
-  { label: "Release Date (Oldest First)", value: "primary_release_date.asc" },
-  { label: "Release Date (Newest First)", value: "primary_release_date.desc" },
+  { label: "Original title (A-Z)", value: "original_title.asc" },
+  { label: "Original title (Z-A)", value: "original_title.desc" },
+  { label: "Popularity (low to high)", value: "popularity.asc" },
+  { label: "Popularity (high to low)", value: "popularity.desc" },
+  { label: "Revenue (low to high)", value: "revenue.asc" },
+  { label: "Revenue (high to low)", value: "revenue.desc" },
+  { label: "Release date (oldest first)", value: "primary_release_date.asc" },
+  { label: "Release date (newest first)", value: "primary_release_date.desc" },
   { label: "Title (A-Z)", value: "title.asc" },
   { label: "Title (Z-A)", value: "title.desc" },
-  { label: "Rating (Low to High)", value: "vote_average.asc" },
-  { label: "Rating (High to Low)", value: "vote_average.desc" },
-  { label: "Vote Count (Low to High)", value: "vote_count.asc" },
-  { label: "Vote Count (High to Low)", value: "vote_count.desc" },
+  { label: "Rating (low to high)", value: "vote_average.asc" },
+  { label: "Rating (high to low)", value: "vote_average.desc" },
+  { label: "Vote count (low to high)", value: "vote_count.asc" },
+  { label: "Vote count (high to low)", value: "vote_count.desc" },
 ];
 
 const labelFor = (
@@ -202,7 +202,7 @@ export const MovieDiscoverFilters = ({
               setFilters({ with_genres: next ?? undefined });
             }}
             options={genreOptions}
-            placeholder="Pick a Genre"
+            placeholder="Pick a genre"
             value={search.with_genres ?? null}
           />
         </Field>
@@ -214,7 +214,7 @@ export const MovieDiscoverFilters = ({
               setFilters({ with_original_language: next ?? undefined });
             }}
             options={languageOptions}
-            placeholder="Pick a Language"
+            placeholder="Pick a language"
             value={search.with_original_language ?? null}
           />
         </Field>
@@ -226,7 +226,7 @@ export const MovieDiscoverFilters = ({
               setFilters({ with_watch_providers: next ?? undefined });
             }}
             options={providerOptions}
-            placeholder="Pick a Provider"
+            placeholder="Pick a provider"
             value={search.with_watch_providers ?? null}
           />
         </Field>
@@ -275,7 +275,7 @@ export const MovieDiscoverFilters = ({
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="discover-sort">Sort By</FieldLabel>
+          <FieldLabel htmlFor="discover-sort">Sort by</FieldLabel>
           <DiscoverFilterCombobox
             id="discover-sort"
             onChange={(next) => {
