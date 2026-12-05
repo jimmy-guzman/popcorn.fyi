@@ -2,10 +2,9 @@ import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
 
-import type { Id } from "@/schemas/id";
-
 import tmdbClient from "@/integrations/tmdb/client";
 import { collectionDetails } from "@/integrations/tmdb/gen/sdk.gen";
+import type { Id } from "@/schemas/id";
 import { IdSchema } from "@/schemas/id";
 import { NullableNumber, NullableString } from "@/schemas/utils";
 
@@ -46,11 +45,8 @@ const collectionFn = createServerFn({ method: "GET" })
     return v.parse(CollectionSchema, data);
   });
 
-export const collectionOptions = (id: Id) => {
-  return queryOptions({
-    queryFn: () => {
-      return collectionFn({ data: id });
-    },
+export const collectionOptions = (id: Id) =>
+  queryOptions({
+    queryFn: () => collectionFn({ data: id }),
     queryKey: ["collection", id],
   });
-};

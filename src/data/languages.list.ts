@@ -11,16 +11,13 @@ const languagesFn = createServerFn({ method: "GET" }).handler(async () => {
     throwOnError: true,
   });
 
-  return orEmpty(data).toSorted((a, b) => {
-    return (a.english_name ?? "").localeCompare(b.english_name ?? "");
-  });
+  return orEmpty(data).toSorted((a, b) =>
+    (a.english_name ?? "").localeCompare(b.english_name ?? ""),
+  );
 });
 
-export const languagesOptions = () => {
-  return queryOptions({
-    queryFn: () => {
-      return languagesFn();
-    },
+export const languagesOptions = () =>
+  queryOptions({
+    queryFn: () => languagesFn(),
     queryKey: ["languages", "list"],
   });
-};

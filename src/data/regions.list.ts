@@ -15,11 +15,8 @@ const regionsFn = createServerFn({ method: "GET" }).handler(async (context) => {
   return orEmpty(data.results);
 });
 
-export const regionsOptions = () => {
-  return queryOptions({
-    queryFn: () => {
-      return regionsFn();
-    },
+export const regionsOptions = () =>
+  queryOptions({
+    queryFn: () => regionsFn(),
     queryKey: ["regions", "list"],
   });
-};

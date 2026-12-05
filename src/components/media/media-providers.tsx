@@ -18,41 +18,39 @@ interface MediaProvidersProps {
   title: "ads" | "buy" | "rent" | "stream";
 }
 
-export const MediaProviders = ({ providers, title }: MediaProvidersProps) => {
-  return (
-    <div className="flex flex-wrap gap-2">
-      <UITable>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="text-base uppercase">{title}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {providers.filter(hasKey("provider_id")).map((provider) => {
-            const trimmed = provider.provider_name?.trim() ?? "";
-            const label = trimmed === "" ? "Unknown Provider" : trimmed;
+export const MediaProviders = ({ providers, title }: MediaProvidersProps) => (
+  <div className="flex flex-wrap gap-2">
+    <UITable>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="text-base uppercase">{title}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {providers.filter(hasKey("provider_id")).map((provider) => {
+          const trimmed = provider.provider_name?.trim() ?? "";
+          const label = trimmed === "" ? "Unknown Provider" : trimmed;
 
-            return provider.logo_path ? (
-              <TableRow key={provider.provider_id}>
-                <TableCell className="text-base">
-                  <div className="flex items-center gap-3">
-                    <div className="size-14 shrink-0 overflow-hidden rounded-xl border border-border">
-                      <img
-                        alt={label}
-                        className="size-full object-cover"
-                        src={tmdbImageUrl(provider.logo_path)}
-                      />
-                    </div>
-                    <div>
-                      <div className="font-bold">{label}</div>
-                    </div>
+          return provider.logo_path ? (
+            <TableRow key={provider.provider_id}>
+              <TableCell className="text-base">
+                <div className="flex items-center gap-3">
+                  <div className="size-14 shrink-0 overflow-hidden rounded-xl border border-border">
+                    <img
+                      alt={label}
+                      className="size-full object-cover"
+                      src={tmdbImageUrl(provider.logo_path)}
+                    />
                   </div>
-                </TableCell>
-              </TableRow>
-            ) : null;
-          })}
-        </TableBody>
-      </UITable>
-    </div>
-  );
-};
+                  <div>
+                    <div className="font-bold">{label}</div>
+                  </div>
+                </div>
+              </TableCell>
+            </TableRow>
+          ) : null;
+        })}
+      </TableBody>
+    </UITable>
+  </div>
+);

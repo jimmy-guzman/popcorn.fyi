@@ -1,11 +1,17 @@
 import type { Header, RowData } from "@tanstack/react-table";
-
 import { flexRender } from "@tanstack/react-table";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
 import type { features } from "./table-features";
+
+const sortIcons = { asc: ArrowUpIcon, desc: ArrowDownIcon } as const;
+
+const sortDirectionLabels = {
+  asc: "sorted ascending",
+  desc: "sorted descending",
+} as const;
 
 export const TableHeaderContent = <T extends RowData>({
   header,
@@ -23,19 +29,11 @@ export const TableHeaderContent = <T extends RowData>({
 
   const sorted = header.column.getIsSorted();
 
-  const SortIcon =
-    sorted === "asc"
-      ? ArrowUpIcon
-      : sorted === "desc"
-        ? ArrowDownIcon
-        : ArrowUpDownIcon;
+  const SortIcon = sorted ? sortIcons[sorted] : ArrowUpDownIcon;
 
-  const sortDirectionLabel =
-    sorted === "asc"
-      ? "sorted ascending"
-      : sorted === "desc"
-        ? "sorted descending"
-        : "not sorted";
+  const sortDirectionLabel = sorted
+    ? sortDirectionLabels[sorted]
+    : "not sorted";
 
   return header.column.getCanSort() ? (
     <Button

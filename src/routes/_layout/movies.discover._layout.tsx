@@ -12,34 +12,7 @@ import { regionsOptions } from "@/data/regions.list";
 import { hasId } from "@/lib/predicates";
 import { seo } from "@/lib/seo";
 
-export const Route = createFileRoute("/_layout/movies/discover/_layout")({
-  component: RouteComponent,
-  validateSearch: DiscoverSchema,
-  loader: async ({ context }) => {
-    await Promise.all([
-      context.queryClient.query({
-        ...movieGenresOptions(),
-        staleTime: "static",
-      }),
-      context.queryClient.query({
-        ...movieProvidersOptions(),
-        staleTime: "static",
-      }),
-      context.queryClient.query({ ...regionsOptions(), staleTime: "static" }),
-      context.queryClient.query({ ...languagesOptions(), staleTime: "static" }),
-    ]);
-  },
-  head: () => {
-    return {
-      meta: seo({
-        description: site.pages.discover.movies.description,
-        title: `${site.pages.discover.movies.title} | ${site.title}`,
-      }),
-    };
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { data: genres } = useSuspenseQuery(movieGenresOptions());
   const { data: providers } = useSuspenseQuery(movieProvidersOptions());
   const { data: regions } = useSuspenseQuery(regionsOptions());
@@ -60,4 +33,29 @@ function RouteComponent() {
       <Outlet />
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/movies/discover/_layout")({
+  component: RouteComponent,
+  validateSearch: DiscoverSchema,
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.query({
+        ...movieGenresOptions(),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...movieProvidersOptions(),
+        staleTime: "static",
+      }),
+      context.queryClient.query({ ...regionsOptions(), staleTime: "static" }),
+      context.queryClient.query({ ...languagesOptions(), staleTime: "static" }),
+    ]);
+  },
+  head: () => ({
+    meta: seo({
+      description: site.pages.discover.movies.description,
+      title: `${site.pages.discover.movies.title} | ${site.title}`,
+    }),
+  }),
+});

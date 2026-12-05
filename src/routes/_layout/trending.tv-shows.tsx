@@ -8,24 +8,7 @@ import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 import { seo } from "@/lib/seo";
 
-export const Route = createFileRoute("/_layout/trending/tv-shows")({
-  component: RouteComponent,
-  loader: async ({ context }) => {
-    await context.queryClient.query({
-      ...trendingTVOptions(),
-      staleTime: "static",
-    });
-  },
-  head: () => {
-    return {
-      meta: seo({
-        title: `${site.pages.trending.tvShows.title} | ${site.title}`,
-      }),
-    };
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { data: tvShows } = useSuspenseQuery(trendingTVOptions());
 
   return (
@@ -35,4 +18,19 @@ function RouteComponent() {
       tvShows={orEmpty(tvShows.results).filter(hasId)}
     />
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/trending/tv-shows")({
+  component: RouteComponent,
+  loader: async ({ context }) => {
+    await context.queryClient.query({
+      ...trendingTVOptions(),
+      staleTime: "static",
+    });
+  },
+  head: () => ({
+    meta: seo({
+      title: `${site.pages.trending.tvShows.title} | ${site.title}`,
+    }),
+  }),
+});

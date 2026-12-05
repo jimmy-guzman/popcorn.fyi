@@ -1,10 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import type { Id } from "@/schemas/id";
-
 import tmdbClient from "@/integrations/tmdb/client";
 import { tvSeriesCredits } from "@/integrations/tmdb/gen/sdk.gen";
+import type { Id } from "@/schemas/id";
 import { IdSchema } from "@/schemas/id";
 
 const tvCreditsFn = createServerFn({ method: "GET" })
@@ -19,11 +18,8 @@ const tvCreditsFn = createServerFn({ method: "GET" })
     return data;
   });
 
-export const tvCreditsOptions = (id: Id) => {
-  return queryOptions({
-    queryFn: () => {
-      return tvCreditsFn({ data: id });
-    },
+export const tvCreditsOptions = (id: Id) =>
+  queryOptions({
+    queryFn: () => tvCreditsFn({ data: id }),
     queryKey: ["tv", "details", id, "credits"],
   });
-};

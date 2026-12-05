@@ -4,6 +4,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MediaWatch } from "@/components/media/media-watch";
 import { movieProvidersOptions } from "@/data/movie/details.providers";
 
+const RouteComponent = () => {
+  const { id } = Route.useParams();
+  const { data: watchProviders } = useSuspenseQuery(movieProvidersOptions(id));
+
+  return <MediaWatch watchProviders={watchProviders.results} />;
+};
+
 export const Route = createFileRoute("/_layout/movies/$id/watch")({
   component: RouteComponent,
 
@@ -14,10 +21,3 @@ export const Route = createFileRoute("/_layout/movies/$id/watch")({
     });
   },
 });
-
-function RouteComponent() {
-  const { id } = Route.useParams();
-  const { data: watchProviders } = useSuspenseQuery(movieProvidersOptions(id));
-
-  return <MediaWatch watchProviders={watchProviders.results} />;
-}

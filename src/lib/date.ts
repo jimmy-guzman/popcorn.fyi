@@ -14,10 +14,7 @@ const dateFormatter = new Intl.DateTimeFormat("en", {
   timeZone: "UTC",
 });
 
-export const date = (date: string): string => {
-  return dateFormatter.format(new Date(date));
-};
+export const date = (value: string): string =>
+  dateFormatter.format(new Date(value));
 
-export const year = (date: string) => {
-  return new Date(date).getFullYear();
-};
+export const year = (value: string) => new Date(value).getFullYear();

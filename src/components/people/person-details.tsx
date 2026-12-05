@@ -44,19 +44,25 @@ interface PersonDetailsProps {
 export const PersonDetails = ({ person }: PersonDetailsProps) => {
   const tabValue = useRouterState({
     select: (s) => {
-      if (!person.id) return undefined;
+      if (!person.id) {
+        return;
+      }
 
       const pathname =
-        s.location.pathname.replace(/\/$/, "") || s.location.pathname;
+        s.location.pathname.replace(/\/$/u, "") || s.location.pathname;
       const base = `/people/${person.id}`;
 
-      if (pathname === `${base}/credits`) return "credits";
+      if (pathname === `${base}/credits`) {
+        return "credits";
+      }
 
-      if (pathname === `${base}/images`) return "images";
+      if (pathname === `${base}/images`) {
+        return "images";
+      }
 
-      if (pathname === base) return "known-for";
-
-      return undefined;
+      if (pathname === base) {
+        return "known-for";
+      }
     },
   });
 
@@ -90,7 +96,7 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
           {person.biography ? (
             <div
               // Biography HTML is sanitized in `tmdbContent` (DOMPurify).
-              // eslint-disable-next-line react-dom/no-dangerously-set-innerhtml -- sanitized HTML only
+              // oxlint-disable-next-line react/no-danger -- sanitized HTML only
               dangerouslySetInnerHTML={{
                 __html: tmdbContent(person.biography),
               }}
@@ -118,6 +124,7 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
       <MediaDetailViewBackdrop
         aria-label={person.name}
         backdropPath={person.backdrop_path}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- CSS background-image backdrop
         role="img"
       />
       <MediaDetailViewRoot>

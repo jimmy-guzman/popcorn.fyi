@@ -10,12 +10,17 @@ import { seo } from "@/lib/seo";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 import { PathParamsSchema } from "@/schemas/path-params";
 
+const RouteComponent = () => {
+  const { id } = Route.useParams();
+  const { data: person } = useSuspenseQuery(personDetailsOptions(id));
+
+  return <PersonDetails person={person} />;
+};
+
 export const Route = createFileRoute("/_layout/people/$id")({
   component: RouteComponent,
   params: {
-    parse: (params) => {
-      return v.parse(PathParamsSchema, params);
-    },
+    parse: (params) => v.parse(PathParamsSchema, params),
   },
   loader: async ({ context, params: { id } }) => {
     const data = await context.queryClient.query({
@@ -34,16 +39,7 @@ export const Route = createFileRoute("/_layout/people/$id")({
       },
     };
   },
-  head: ({ loaderData }) => {
-    return {
-      meta: loaderData ? seo(loaderData.seo) : undefined,
-    };
-  },
+  head: ({ loaderData }) => ({
+    meta: loaderData ? seo(loaderData.seo) : undefined,
+  }),
 });
-
-function RouteComponent() {
-  const { id } = Route.useParams();
-  const { data: person } = useSuspenseQuery(personDetailsOptions(id));
-
-  return <PersonDetails person={person} />;
-}

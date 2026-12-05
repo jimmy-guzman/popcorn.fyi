@@ -67,8 +67,8 @@ popcorn.fyi/
 | `pnpm coverage`   | Generate test coverage report     |
 | `pnpm format`     | Check code formatting             |
 | `pnpm format:fix` | Fix code formatting               |
-| `pnpm lint`       | Run ESLint                        |
-| `pnpm lint:fix`   | Fix ESLint issues                 |
+| `pnpm lint`       | Run Oxlint                        |
+| `pnpm lint:fix`   | Fix Oxlint issues                 |
 | `pnpm typecheck`  | Check TypeScript types            |
 | `pnpm check`      | Run all quality checks            |
 | `pnpm deps:up`    | Update dependencies interactively |

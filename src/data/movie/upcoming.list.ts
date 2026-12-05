@@ -1,10 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import type { Pagination } from "@/schemas/pagination";
-
 import tmdbClient from "@/integrations/tmdb/client";
 import { movieUpcomingList } from "@/integrations/tmdb/gen/sdk.gen";
+import type { Pagination } from "@/schemas/pagination";
 import { PaginationSchema } from "@/schemas/pagination";
 
 const upcomingMoviesFn = createServerFn({ method: "GET" })
@@ -19,11 +18,8 @@ const upcomingMoviesFn = createServerFn({ method: "GET" })
     return data;
   });
 
-export const moviesUpcomingOptions = (query: Pagination) => {
-  return queryOptions({
-    queryFn: () => {
-      return upcomingMoviesFn({ data: query });
-    },
+export const moviesUpcomingOptions = (query: Pagination) =>
+  queryOptions({
+    queryFn: () => upcomingMoviesFn({ data: query }),
     queryKey: ["movie", "list", "upcoming", query],
   });
-};

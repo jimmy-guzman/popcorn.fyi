@@ -1,6 +1,5 @@
 {
   "recommendations": [
-    "dbaeumer.vscode-eslint",
     "bradlc.vscode-tailwindcss",
     "oxc.oxc-vscode",
     "vercel.turbo-vsc",

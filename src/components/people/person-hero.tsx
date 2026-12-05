@@ -16,28 +16,26 @@ interface PersonHeroProps {
   };
 }
 
-export const PersonHero = ({ person }: PersonHeroProps) => {
-  return (
-    <MediaBackdropStrip
-      aria-label={person.name}
-      backdropPath={person.backdrop_path}
-      role={person.backdrop_path ? "img" : undefined}
-    >
-      <div className="flex w-full justify-end gap-2">
-        <MediaType mediaType={person.media_type} />
-      </div>
-      <h1 className="text-5xl font-bold text-pretty lg:text-7xl">
-        {person.name}
-      </h1>
-      <p>Known for {person.known_for_department}</p>
-      <Button
-        nativeButton={false}
-        render={
-          <Link params={{ id: person.id }} to="/people/$id">
-            Details <ArrowRightIcon data-icon="inline-end" />
-          </Link>
-        }
-      />
-    </MediaBackdropStrip>
-  );
-};
+export const PersonHero = ({ person }: PersonHeroProps) => (
+  <MediaBackdropStrip
+    aria-label={person.name}
+    backdropPath={person.backdrop_path}
+    role={person.backdrop_path ? "img" : undefined}
+  >
+    <div className="flex w-full justify-end gap-2">
+      <MediaType mediaType={person.media_type} />
+    </div>
+    <h1 className="text-5xl font-bold text-pretty lg:text-7xl">
+      {person.name}
+    </h1>
+    <p>Known for {person.known_for_department}</p>
+    <Button
+      nativeButton={false}
+      render={
+        <Link params={{ id: person.id }} to="/people/$id">
+          Details <ArrowRightIcon data-icon="inline-end" />
+        </Link>
+      }
+    />
+  </MediaBackdropStrip>
+);

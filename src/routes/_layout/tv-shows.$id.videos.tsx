@@ -15,22 +15,12 @@ import {
 import { tvVideosOptions } from "@/data/tv/details.videos";
 import { orEmpty } from "@/lib/array";
 
-export const Route = createFileRoute("/_layout/tv-shows/$id/videos")({
-  component: RouteComponent,
-  loader: async ({ context, params: { id } }) => {
-    await context.queryClient.query({
-      ...tvVideosOptions(id),
-      staleTime: "static",
-    });
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { id } = Route.useParams();
   const { data: videos } = useSuspenseQuery(tvVideosOptions(id));
-  const results = orEmpty(videos.results).filter((video) => {
-    return video.site === "YouTube" && Boolean(video.key);
-  });
+  const results = orEmpty(videos.results).filter(
+    (video) => video.site === "YouTube" && Boolean(video.key),
+  );
 
   return (
     <section className="flex w-full flex-col gap-8">
@@ -39,9 +29,11 @@ function RouteComponent() {
       </Prose>
       {results.length > 0 ? (
         <ListContent>
-          {results.map((video) => {
-            return <MediaVideoCard key={video.id} video={video} />;
-          })}
+          {results.map((video) => (
+            <li key={video.id}>
+              <MediaVideoCard video={video} />
+            </li>
+          ))}
         </ListContent>
       ) : (
         <Empty>
@@ -58,4 +50,14 @@ function RouteComponent() {
       )}
     </section>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/tv-shows/$id/videos")({
+  component: RouteComponent,
+  loader: async ({ context, params: { id } }) => {
+    await context.queryClient.query({
+      ...tvVideosOptions(id),
+      staleTime: "static",
+    });
+  },
+});

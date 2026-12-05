@@ -1,8 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
-import type { SingleNavItem } from "@/config/nav";
-
 import { Button } from "@/components/ui/button";
+import type { SingleNavItem } from "@/config/nav";
 
 export const SiteNavMenuItemLink = ({ item }: { item: SingleNavItem }) => {
   const Icon = item.icon;

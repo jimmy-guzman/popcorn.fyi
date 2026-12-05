@@ -1,7 +1,6 @@
-import type * as v from "valibot";
-
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
+import type * as v from "valibot";
 
 import tmdbClient from "@/integrations/tmdb/client";
 import { tvSeasonDetails } from "@/integrations/tmdb/gen/sdk.gen";
@@ -24,11 +23,8 @@ const tvSeasonFn = createServerFn({ method: "GET" })
 
 export const tvSeasonOptions = (
   params: v.InferInput<typeof SeasonPathParamsSchema>,
-) => {
-  return queryOptions({
-    queryFn: () => {
-      return tvSeasonFn({ data: params });
-    },
+) =>
+  queryOptions({
+    queryFn: () => tvSeasonFn({ data: params }),
     queryKey: ["tv", "details", params.id, "season", params.season],
   });
-};

@@ -14,17 +14,7 @@ import {
 import { personImagesOptions } from "@/data/people/details.images";
 import { orEmpty } from "@/lib/array";
 
-export const Route = createFileRoute("/_layout/people/$id/images")({
-  component: RouteComponent,
-  loader: async ({ context, params: { id } }) => {
-    await context.queryClient.query({
-      ...personImagesOptions(id),
-      staleTime: "static",
-    });
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { id } = Route.useParams();
   const { data: images } = useSuspenseQuery(personImagesOptions(id));
   const profiles = orEmpty(images.profiles);
@@ -53,4 +43,14 @@ function RouteComponent() {
       <MediaImageGrid alt="Profile" aspect="poster" images={profiles} />
     </section>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/people/$id/images")({
+  component: RouteComponent,
+  loader: async ({ context, params: { id } }) => {
+    await context.queryClient.query({
+      ...personImagesOptions(id),
+      staleTime: "static",
+    });
+  },
+});

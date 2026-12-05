@@ -27,20 +27,17 @@ interface Hero {
 const namedGenres = (
   genreIds: number[] | undefined,
   genres: { id?: number; name?: string }[],
-) => {
-  return limit(
+) =>
+  limit(
     orEmpty(genreIds).flatMap((genreId) => {
-      const genre = genres.find((candidate) => {
-        return candidate.id === genreId;
-      });
+      const genre = genres.find((candidate) => candidate.id === genreId);
 
       return genre?.id ? [{ id: genre.id, name: genre.name }] : [];
     }),
     HERO_GENRE_LIMIT,
   );
-};
 
-function TrendingMovieHero({ movie }: { movie: Hero }) {
+const TrendingMovieHero = ({ movie }: { movie: Hero }) => {
   const { data: images } = useSuspenseQuery(movieLogoOptions(movie.id));
   const { data: genres } = useSuspenseQuery(movieGenresOptions());
 
@@ -52,9 +49,9 @@ function TrendingMovieHero({ movie }: { movie: Hero }) {
       movie={movie}
     />
   );
-}
+};
 
-function TrendingTvShowHero({ tvShow }: { tvShow: Hero }) {
+const TrendingTvShowHero = ({ tvShow }: { tvShow: Hero }) => {
   const { data: images } = useSuspenseQuery(tvLogoOptions(tvShow.id));
   const { data: genres } = useSuspenseQuery(tvGenresOptions());
 
@@ -66,9 +63,9 @@ function TrendingTvShowHero({ tvShow }: { tvShow: Hero }) {
       tvShow={tvShow}
     />
   );
-}
+};
 
-function Home() {
+const Home = () => {
   const { data: trending } = useSuspenseQuery(trendingAllOptions());
   const hero = trending.find(hasId);
 
@@ -103,7 +100,7 @@ function Home() {
       <PersonHero person={hero} />
     </section>
   );
-}
+};
 
 export const Route = createFileRoute("/_layout/")({
   component: Home,

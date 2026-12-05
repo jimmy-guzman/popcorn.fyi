@@ -45,7 +45,7 @@
 - **Build System:** [Turborepo](https://turbo.build/repo) (single-package workspace)
 - **Package Manager:** [pnpm](https://pnpm.io)
 - **Type Checking:** [TypeScript](https://www.typescriptlang.org)
-- **Lint & Format:** [ESLint](https://eslint.org) ([config](https://github.com/jimmy-guzman/eslint-config)), [OXC](https://oxc.rs)
+- **Lint & Format:** [Oxlint and oxfmt](https://oxc.rs) with [Ultracite](https://www.ultracite.ai)
 - **Deployment:** [Vercel](https://vercel.com)
 - **Coverage:** [Codecov](https://about.codecov.io)
 

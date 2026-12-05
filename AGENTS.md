@@ -22,25 +22,25 @@ Edit `.env` and set `TMDB_API_TOKEN` (required for API calls; also used by Turbo
 
 ## Commands
 
-| Task                                                                | Command                                                                                                             |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Dev server                                                          | `pnpm dev`                                                                                                          |
-| Full check (matches CI: format, knip, lint, types, coverage, build) | `pnpm check`                                                                                                        |
-| Unit tests (watch)                                                  | `pnpm test`                                                                                                         |
-| Unit tests + coverage                                               | `pnpm coverage`                                                                                                     |
-| E2E (install Chromium first if needed)                              | `pnpm exec playwright install --no-shell chromium` then `pnpm e2e` (CI uses `pnpm turbo e2e -- --project=chromium`) |
-| Production build                                                    | `pnpm build`                                                                                                        |
-| Preview production build locally                                    | `pnpm preview` (after `pnpm build`)                                                                                 |
-| Format (check / fix)                                                | `pnpm fmt` / `pnpm fmt:fix`                                                                                         |
-| Unused code / dependencies (Knip)                                   | `pnpm knip`                                                                                                         |
-| Lint (check / fix)                                                  | `pnpm lint` / `pnpm lint:fix`                                                                                       |
-| Regenerate OpenAPI client                                           | `pnpm openapi-ts` (see `openapi-ts.config.ts`)                                                                      |
+| Task | Command |
+| --- | --- |
+| Dev server | `pnpm dev` |
+| Full check (matches CI: format, knip, lint, types, coverage, build) | `pnpm check` |
+| Unit tests (watch) | `pnpm test` |
+| Unit tests + coverage | `pnpm coverage` |
+| E2E (install Chromium first if needed) | `pnpm exec playwright install --no-shell chromium` then `pnpm e2e` (CI uses `pnpm turbo e2e -- --project=chromium`) |
+| Production build | `pnpm build` |
+| Preview production build locally | `pnpm preview` (after `pnpm build`) |
+| Format (check / fix) | `pnpm fmt` / `pnpm fmt:fix` |
+| Unused code / dependencies (Knip) | `pnpm knip` |
+| Lint (check / fix) | `pnpm lint` / `pnpm lint:fix` |
+| Regenerate OpenAPI client | `pnpm openapi-ts` (see `openapi-ts.config.ts`) |
 
 ## Conventions
 
 - **TypeScript:** `strict` mode with `noUncheckedIndexedAccess` and `noImplicitOverride` ([`tsconfig.json`](tsconfig.json)).
-- **Lint:** ESLint with [`@jimmy.codes/eslint-config`](https://github.com/jimmy-guzman/eslint-config).
-- **Format:** [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) (`.oxfmtrc.json`).
+- **Lint:** [Oxlint](https://oxc.rs/docs/guide/usage/linter.html) with [Ultracite](https://www.ultracite.ai) presets (`oxlint.config.ts`).
+- **Format:** [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) with the Ultracite preset (`oxfmt.config.ts`).
 - **UI:** Tailwind CSS v4 and shadcn/ui (`package.json` dependencies).
 
 When changing API client types or OpenAPI inputs, run `pnpm openapi-ts` and ensure `pnpm check` still passes.
@@ -55,102 +55,206 @@ When changing API client types or OpenAPI inputs, run `pnpm openapi-ts` and ensu
 
 ## Code style & structure
 
-- **Files read bottom-up: helpers at the top, main exported symbol at the bottom.**
-  The file's public API is immediately visible when you scroll to the end, and implementation details are grouped in the order you'd naturally compose them.
+- **Files read bottom-up: helpers at the top, main exported symbol at the bottom.** The file's public API is immediately visible when you scroll to the end, and implementation details are grouped in the order you'd naturally compose them.
 
-- **Kebab-case for all filenames and directories. Framework-reserved filenames (e.g. `page.tsx`, `layout.tsx`) are exempt.**
-  One casing rule means no bikeshedding at import time. Framework conventions override because fighting them breaks tooling.
+- **Kebab-case for all filenames and directories. Framework-reserved filenames (e.g. `page.tsx`, `layout.tsx`) are exempt.** One casing rule means no bikeshedding at import time. Framework conventions override because fighting them breaks tooling.
 
-- **Use `satisfies` for type narrowing where possible.**
-  Preserves the literal type instead of widening to the annotation, which keeps downstream inference tight without giving up the shape check.
+- **Use `satisfies` for type narrowing where possible.** Preserves the literal type instead of widening to the annotation, which keeps downstream inference tight without giving up the shape check.
 
-- **Test files use the `.spec.ts` suffix and live next to the code they test.**
-  Colocation makes tests discoverable alongside the thing they cover, and a single suffix keeps test runners' glob configs simple.
+- **Test files use the `.test.ts` suffix and live next to the code they test.** Colocation makes tests discoverable alongside the thing they cover, and a single suffix keeps test runners' glob configs simple.
 
 ## Code design
 
-- **Extraction is a design decision, not a refactor.**
-  When you see duplication, surface it and propose. Do not extract shared helpers, types, or components unprompted, regardless of usage count. Whether two similar blocks are one concept or two is a judgment you don't have the context to make alone.
-- **No speculative generality.**
-  Don't add config options, generic parameters, or extension points for use cases that don't exist yet. The right abstraction for a future need is almost never the one you'd guess before seeing it.
-- **Duplication is cheaper than the wrong abstraction.**
-  Code that looks similar isn't necessarily the same thing. Deduping two unrelated pieces couples their futures; when one needs to change and the other doesn't, the abstraction has to grow conditionals or split back apart, both of which are worse than having kept them separate.
+- **Extraction is a design decision, not a refactor.** When you see duplication, surface it and propose. Do not extract shared helpers, types, or components unprompted, regardless of usage count. Whether two similar blocks are one concept or two is a judgment you don't have the context to make alone.
+- **No speculative generality.** Don't add config options, generic parameters, or extension points for use cases that don't exist yet. The right abstraction for a future need is almost never the one you'd guess before seeing it.
+- **Duplication is cheaper than the wrong abstraction.** Code that looks similar isn't necessarily the same thing. Deduping two unrelated pieces couples their futures; when one needs to change and the other doesn't, the abstraction has to grow conditionals or split back apart, both of which are worse than having kept them separate.
 
 ## Type discipline
 
-- **Do not reach for `as`, `!`, or `any` without first exhausting proper solutions. Understand the type error before casting.**
-  A type error is signal. Casting silences the signal without fixing the underlying mismatch, and the bug usually surfaces later in a worse place.
+- **Do not reach for `as`, `!`, or `any` without first exhausting proper solutions. Understand the type error before casting.** A type error is signal. Casting silences the signal without fixing the underlying mismatch, and the bug usually surfaces later in a worse place.
 
-- **No redundant return types on internal functions (unexported functions, local arrow `const`s, inline callbacks). Exception: interface method signatures and exported functions where the return type is part of the public contract.**
-  Inference handles internal functions correctly and keeps them low-noise. Explicit annotations belong where the type is a contract, not where it duplicates what the compiler already knows.
+- **No redundant return types on internal functions (unexported functions, local arrow `const`s, inline callbacks). Exception: interface method signatures and exported functions where the return type is part of the public contract.** Inference handles internal functions correctly and keeps them low-noise. Explicit annotations belong where the type is a contract, not where it duplicates what the compiler already knows.
 
 ## Comments
 
-- **No comments other than JSDoc or `TODO`/`FIXME`.**
-  Code should explain itself through naming and structure. Comments drift from the code they describe; the ones worth keeping have a specific purpose (API docs, known gaps).
+- **No comments other than JSDoc or `TODO`/`FIXME`.** Code should explain itself through naming and structure. Comments drift from the code they describe; the ones worth keeping have a specific purpose (API docs, known gaps).
 
 ## Testing
 
-- **Test behavior, not implementation.**
-  Assert what a caller or user observes, not how the code achieves it. "Caller" and "user" scale with the unit under test: for a component it's the person clicking, for a function it's the code calling it. Tests that assert internals break on every refactor and prove nothing about whether the code works.
+- **Test behavior, not implementation.** Assert what a caller or user observes, not how the code achieves it. "Caller" and "user" scale with the unit under test: for a component it's the person clicking, for a function it's the code calling it. Tests that assert internals break on every refactor and prove nothing about whether the code works.
 
-- **Mock at the furthest boundary.**
-  When something must be faked, fake it as close to the external edge as possible: HTTP at the network layer (e.g. MSW), time with fake timers, randomness with a seeded source. Avoid mocking your own modules; a test that stubs the function next to the code under test exercises almost nothing and passes while real integration is broken.
+- **Mock at the furthest boundary.** When something must be faked, fake it as close to the external edge as possible: HTTP at the network layer (e.g. MSW), time with fake timers, randomness with a seeded source. Avoid mocking your own modules; a test that stubs the function next to the code under test exercises almost nothing and passes while real integration is broken.
 
-- **Prefer clarity over DRY in tests.**
-  Inline setup, repeat literals, skip shared fixtures when they'd obscure the case under test. A test's job is to be readable in isolation; the pull toward DRY that makes production code better usually makes tests worse.
+- **Prefer clarity over DRY in tests.** Inline setup, repeat literals, skip shared fixtures when they'd obscure the case under test. A test's job is to be readable in isolation; the pull toward DRY that makes production code better usually makes tests worse.
 
-- **Test real behavior, not hypothetical behavior.**
-  Cover the cases the contract actually promises. Do not manufacture edge cases the code doesn't claim to handle just to pad coverage.
+- **Test real behavior, not hypothetical behavior.** Cover the cases the contract actually promises. Do not manufacture edge cases the code doesn't claim to handle just to pad coverage.
 
 ## Static analysis
 
-- **Resolve warnings and errors your changes introduce before finishing. Fix the root cause, not the symptom. Do not silence with rule overrides or type casts.**
-  Warnings and errors are there because something is genuinely off. Silencing them turns a solvable problem into a latent one.
+- **Resolve warnings and errors your changes introduce before finishing. Fix the root cause, not the symptom. Do not silence with rule overrides or type casts.** Warnings and errors are there because something is genuinely off. Silencing them turns a solvable problem into a latent one.
 
 ## Docs
 
-- **After introducing a new pattern, feature, convention, or structural change, ask whether `AGENTS.md` and/or `README.md` should be updated, then apply the changes.**
-  Docs rot the moment the code moves without them. Catching the update at the point of change is the only time it reliably happens.
+- **After introducing a new pattern, feature, convention, or structural change, ask whether `AGENTS.md` and/or `README.md` should be updated, then apply the changes.** Docs rot the moment the code moves without them. Catching the update at the point of change is the only time it reliably happens.
 
 ## Writing
 
-- **No em dashes.** Use a comma, period, or restructure the sentence instead.
-  Em dashes create rhythm that doesn't translate well to technical writing. They can feel informal or ambiguous about the relationship between clauses.
+- **No em dashes.** Use a comma, period, or restructure the sentence instead. Em dashes create rhythm that doesn't translate well to technical writing. They can feel informal or ambiguous about the relationship between clauses.
 
-- **No horizontal rules as section dividers.** Don't use `---` to separate sections when a heading is already doing that job.
-  Headings provide structure and are navigable. A `---` on top of a heading is visual noise with no semantic value. Exception: `---` is fine as a thematic break when there is no heading on either side (e.g. a closing thought separated from the last section).
+- **No horizontal rules as section dividers.** Don't use `---` to separate sections when a heading is already doing that job. Headings provide structure and are navigable. A `---` on top of a heading is visual noise with no semantic value. Exception: `---` is fine as a thematic break when there is no heading on either side (e.g. a closing thought separated from the last section).
 
-- **No curly/smart quotes in prose.** Use straight quotes (`"`) not curly quotes (U+201C `\u201C` / U+201D `\u201D`).
-  Curly quotes are inconsistent across editors and tools, and can cause subtle encoding issues. Straight quotes are unambiguous. Applies to prose only. Code blocks are verbatim and exempt.
+- **No curly/smart quotes in prose.** Use straight quotes (`"`) not curly quotes (U+201C `\u201C` / U+201D `\u201D`). Curly quotes are inconsistent across editors and tools, and can cause subtle encoding issues. Straight quotes are unambiguous. Applies to prose only. Code blocks are verbatim and exempt.
 
-- **Sentence case subheadings.** Write `## Like this` not `## Like This`.
-  Subheadings are not titles. Sentence case reads more naturally in technical prose and avoids the stiffness of title case. Exception: proper nouns and acronyms follow their standard casing (e.g. `## Working with TypeScript`).
+- **Sentence case subheadings.** Write `## Like this` not `## Like This`. Subheadings are not titles. Sentence case reads more naturally in technical prose and avoids the stiffness of title case. Exception: proper nouns and acronyms follow their standard casing (e.g. `## Working with TypeScript`).
 
 ## Pausing
 
-- **Between phases:** After completing a discrete chunk of work, stop. Post a short summary, then ask before starting the next.
-  A summary creates a checkpoint for course correction before the next chunk compounds on the last.
+- **Between phases:** After completing a discrete chunk of work, stop. Post a short summary, then ask before starting the next. A summary creates a checkpoint for course correction before the next chunk compounds on the last.
 
-- **On uncertainty:** If a decision is not covered by existing rules or context, do not invent. Stop and ask.
-  Invented conventions are worse than absent ones. They look authoritative while being arbitrary.
+- **On uncertainty:** If a decision is not covered by existing rules or context, do not invent. Stop and ask. Invented conventions are worse than absent ones. They look authoritative while being arbitrary.
 
-- **On a debug loop:** If the same error persists after 3 consecutive fix attempts, stop. Report the error, what was tried, and the likely cause. Do not attempt a fourth fix without input.
-  Repeated failed attempts usually mean the mental model is wrong, not the fix. More attempts make it worse.
+- **On a debug loop:** If the same error persists after 3 consecutive fix attempts, stop. Report the error, what was tried, and the likely cause. Do not attempt a fourth fix without input. Repeated failed attempts usually mean the mental model is wrong, not the fix. More attempts make it worse.
 
 ## Branching & commits
 
-- **Branch naming: `{type}-{short-description}` in kebab-case. Types: `feat`, `fix`, `refactor`, `chore`, `docs`, `ci`.**
-  Predictable branch names make history scannable and let tooling infer intent from the name alone.
+- **Branch naming: `{type}-{short-description}` in kebab-case. Types: `feat`, `fix`, `refactor`, `chore`, `docs`, `ci`.** Predictable branch names make history scannable and let tooling infer intent from the name alone.
 
-- **Commits: Conventional Commits with emoji after the colon and lowercase description. Format: `<type>: <emoji> <description>`. Subject under 50 chars, body wrapped at 72.**
-  Structured subjects are readable in every git UI, parseable by release tooling, and the length caps keep `git log --oneline` usable.
+- **Commits: Conventional Commits with emoji after the colon and lowercase description. Format: `<type>: <emoji> <description>`. Subject under 50 chars, body wrapped at 72.** Structured subjects are readable in every git UI, parseable by release tooling, and the length caps keep `git log --oneline` usable.
 
-- **Commit emojis:** `feat` → ✨, `fix` → 🐛, `docs` → 📝, `chore` → 🤖, `ci` → 👷, `test` → ✅, `refactor` → 🔄, `style` → 🎨, `perf` → ⚡️, `revert` → ⏪, `release` → 🚀.
-  Visual anchors for scanning log output; the mapping is fixed so commits stay consistent across projects.
+- **Commit emojis:** `feat` → ✨, `fix` → 🐛, `docs` → 📝, `chore` → 🤖, `ci` → 👷, `test` → ✅, `refactor` → 🔄, `style` → 🎨, `perf` → ⚡️, `revert` → ⏪, `release` → 🚀. Visual anchors for scanning log output; the mapping is fixed so commits stay consistent across projects.
 
-- **Do not commit directly to `main`. Branch first.**
-  Branches create a review surface and a revert point. Direct commits skip both.
+- **Do not commit directly to `main`. Branch first.** Branches create a review surface and a revert point. Direct commits skip both.
 
-- **PRs: branch off `main`, title follows Conventional Commits, squash merge.**
-  One logical change per commit in history, and PR titles double as release notes when they follow the same format as commits.
+- **PRs: branch off `main`, title follows Conventional Commits, squash merge.** One logical change per commit in history, and PR titles double as release notes when they follow the same format as commits.
+
+# Ultracite Code Standards
+
+This project uses **Ultracite**, a zero-config preset that enforces strict code quality standards through automated formatting and linting.
+
+## Quick Reference
+
+- **Format code**: `pnpm exec ultracite fix`
+- **Check for issues**: `pnpm exec ultracite check`
+- **Diagnose setup**: `pnpm exec ultracite doctor`
+
+Oxlint + Oxfmt (the underlying engine) provides robust linting and formatting. Most issues are automatically fixable.
+
+---
+
+## Core Principles
+
+Write code that is **accessible, performant, type-safe, and maintainable**. Focus on clarity and explicit intent over brevity.
+
+### Type Safety & Explicitness
+
+- Use explicit types for function parameters and return values when they enhance clarity
+- Prefer `unknown` over `any` when the type is genuinely unknown
+- Use const assertions (`as const`) for immutable values and literal types
+- Leverage TypeScript's type narrowing instead of type assertions
+- Use meaningful variable names instead of magic numbers - extract constants with descriptive names
+
+### Modern JavaScript/TypeScript
+
+- Write functions as arrow functions assigned to `const`, and define them above where they're used
+- Prefer `for...of` loops over `.forEach()` and indexed `for` loops
+- Use optional chaining (`?.`) and nullish coalescing (`??`) for safer property access
+- Prefer template literals over string concatenation
+- Use destructuring for object and array assignments
+- Use `const` by default, `let` only when reassignment is needed, never `var`
+
+### Async & Promises
+
+- Always `await` promises in async functions - don't forget to use the return value
+- Use `async/await` syntax instead of promise chains for better readability
+- Handle errors appropriately in async code with try-catch blocks
+- Don't use async functions as Promise executors
+
+### React & JSX
+
+- Use function components over class components
+- Call hooks at the top level only, never conditionally
+- When a hook dependency rule fires, first check whether the effect is needed, and whether adding the dependency changes when it runs
+- Use the `key` prop for elements in iterables (prefer unique IDs over array indices)
+- Nest children between opening and closing tags instead of passing as props
+- Don't define components inside other components
+- In JSX, work out a multi-way condition in a variable or helper above the `return`, not in a chain of ternaries
+
+### Accessibility
+
+- Use semantic HTML first; add ARIA only when no native element fits
+- Provide meaningful alt text for images
+- Use proper heading hierarchy
+- Add labels for form inputs
+- Make anything clickable a `<button>` or a link, so it works from the keyboard; don't add key handlers to a `<div>`
+- Use semantic elements (`<button>`, `<nav>`, etc.) instead of divs with roles
+
+### Error Handling & Debugging
+
+- Remove `console.log`, `debugger`, and `alert` statements from production code
+- Throw `Error` objects with descriptive messages, not strings or other values
+- Use `try-catch` blocks meaningfully - don't catch errors just to rethrow them
+- Prefer early returns over nested conditionals for error cases
+
+### Code Organization
+
+- Keep functions focused and under reasonable cognitive complexity limits
+- Extract complex conditions into well-named boolean variables
+- Use early returns to reduce nesting, and put braces around every `if` body, including a one-line guard
+- Use a single ternary for a choice between two values. For three or more outcomes, use early returns or a lookup; never nest ternaries
+- Group related code together and separate concerns
+- Avoid import cycles; move shared code into a module both sides import
+- TODO and FIXME comments are allowed for known gaps. For an existing one, do the task, delete it if it's done, or leave it
+
+### Security
+
+- Add `rel="noopener noreferrer"` when using `target="_blank"` on links
+- Avoid `dangerouslySetInnerHTML` unless absolutely necessary
+- Don't use `eval()` or assign directly to `document.cookie`
+- Validate and sanitize user input
+
+### Performance
+
+- Avoid spread syntax in accumulators within loops
+- Use top-level regex literals instead of creating them in loops, unless the regex has the `g` or `y` flag (a shared one keeps its position between calls)
+- Avoid barrel files (index files that only re-export other modules) inside an app; a package's entry point is fine
+- Use proper image components (e.g., Next.js `<Image>`) over `<img>` tags
+
+### Framework-Specific Guidance
+
+**Next.js:**
+
+- Use Next.js `<Image>` component for images
+- Use `next/head` or App Router metadata API for head elements
+- Use Server Components for async data fetching instead of async Client Components
+
+**React 19+:**
+
+- Use ref as a prop instead of `React.forwardRef`
+
+**Solid/Svelte/Vue/Qwik:**
+
+- Use `class` and `for` attributes (not `className` or `htmlFor`)
+
+---
+
+## Testing
+
+- Write assertions inside `it()` or `test()` blocks
+- Avoid done callbacks in async tests - use async/await instead
+- Don't use `.only` or `.skip` in committed code
+- Keep test suites reasonably flat - avoid excessive `describe` nesting
+
+## When Oxlint + Oxfmt Can't Help
+
+Oxlint + Oxfmt will catch most mechanical issues automatically. Focus your attention on:
+
+1. **Business logic correctness** - Oxlint + Oxfmt can't validate your algorithms
+2. **Meaningful naming** - Use descriptive names for functions, variables, and types
+3. **Architecture decisions** - Component structure, data flow, and API design
+4. **Edge cases** - Handle boundary conditions and error states
+5. **User experience** - Accessibility, performance, and usability considerations
+6. **Documentation** - Add comments for complex logic, but prefer self-documenting code
+
+---
+
+Most formatting and common issues are automatically fixed by Oxlint + Oxfmt. Run `pnpm exec ultracite fix` before committing to ensure compliance.

@@ -10,28 +10,7 @@ import { hasId } from "@/lib/predicates";
 import { seo } from "@/lib/seo";
 import { PaginationSchema } from "@/schemas/pagination";
 
-export const Route = createFileRoute("/_layout/tv-shows/top-rated")({
-  component: RouteComponent,
-  validateSearch: PaginationSchema,
-  loaderDeps: ({ search: { page } }) => {
-    return { page };
-  },
-  loader: async ({ context, deps }) => {
-    await context.queryClient.query({
-      ...tvTopRatedOptions(deps),
-      staleTime: "static",
-    });
-  },
-  head: () => {
-    return {
-      meta: seo({
-        title: `${site.pages.topRated.tvShows.title} | ${site.title}`,
-      }),
-    };
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const search = Route.useSearch();
   const { data: tvShows } = useSuspenseQuery(tvTopRatedOptions(search));
 
@@ -47,4 +26,21 @@ function RouteComponent() {
       ) : null}
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/tv-shows/top-rated")({
+  component: RouteComponent,
+  validateSearch: PaginationSchema,
+  loaderDeps: ({ search: { page } }) => ({ page }),
+  loader: async ({ context, deps }) => {
+    await context.queryClient.query({
+      ...tvTopRatedOptions(deps),
+      staleTime: "static",
+    });
+  },
+  head: () => ({
+    meta: seo({
+      title: `${site.pages.topRated.tvShows.title} | ${site.title}`,
+    }),
+  }),
+});

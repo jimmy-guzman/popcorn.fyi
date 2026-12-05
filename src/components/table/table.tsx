@@ -1,5 +1,4 @@
 import type { ColumnDef, RowData, SortingState } from "@tanstack/react-table";
-
 import { flexRender, useTable } from "@tanstack/react-table";
 import { useState } from "react";
 
@@ -22,7 +21,7 @@ export const Table = <TData extends RowData>({
   data,
 }: {
   className?: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- TODO: refactor
+  // oxlint-disable-next-line typescript/no-explicit-any -- TODO: refactor
   columns: ColumnDef<typeof features, TData, any>[];
   data: TData[];
 }) => {
@@ -53,36 +52,28 @@ export const Table = <TData extends RowData>({
       <div className="overflow-hidden rounded-md border">
         <UITable className={className}>
           <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => {
-              return (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => {
-                    return (
-                      <TableColumnHeader header={header} key={header.id} />
-                    );
-                  })}
-                </TableRow>
-              );
-            })}
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <TableColumnHeader header={header} key={header.id} />
+                ))}
+              </TableRow>
+            ))}
           </TableHeader>
           <TableBody>
             {rows.length > 0 ? (
-              rows.map((row) => {
-                return (
-                  <TableRow key={row.id}>
-                    {row.getAllCells().map((cell) => {
-                      return (
-                        <TableCell className="tabular-nums" key={cell.id}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          )}
-                        </TableCell>
-                      );
-                    })}
-                  </TableRow>
-                );
-              })
+              rows.map((row) => (
+                <TableRow key={row.id}>
+                  {row.getAllCells().map((cell) => (
+                    <TableCell className="tabular-nums" key={cell.id}>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
             ) : (
               <TableRow>
                 <TableCell

@@ -1,11 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import type { Id } from "@/schemas/id";
-
 import { urls } from "@/config/urls";
 import tmdbClient from "@/integrations/tmdb/client";
 import { movieExternalIds } from "@/integrations/tmdb/gen/sdk.gen";
+import type { Id } from "@/schemas/id";
 import { IdSchema } from "@/schemas/id";
 
 import { wikipediaFn } from "../wikipedia";
@@ -40,11 +39,8 @@ const movieExternalFn = createServerFn({ method: "GET" })
     }
   });
 
-export const movieExternalOptions = (id: Id) => {
-  return queryOptions({
-    queryFn: () => {
-      return movieExternalFn({ data: id });
-    },
+export const movieExternalOptions = (id: Id) =>
+  queryOptions({
+    queryFn: () => movieExternalFn({ data: id }),
     queryKey: ["movie", "details", id, "external"],
   });
-};

@@ -5,18 +5,11 @@
  *
  * @returns   A new array containing the elements of the input array in random order.
  */
-export const shuffle = <T>(arr: T[]): T[] => {
-  return arr
-    .map((item) => {
-      return { item, sort: Math.random() };
-    })
-    .toSorted((a, b) => {
-      return a.sort - b.sort;
-    })
-    .map(({ item }) => {
-      return item;
-    });
-};
+export const shuffle = <T>(arr: T[]): T[] =>
+  arr
+    .map((item) => ({ item, sort: Math.random() }))
+    .toSorted((a, b) => a.sort - b.sort)
+    .map(({ item }) => item);
 
 /**
  * Limits the length of an array to a specified maximum length.
@@ -46,9 +39,13 @@ export const limit = <T>(array: T[], maxLength: number) => {
  * @returns A new array containing only unique objects based on the specified key.
  */
 export const unique = <T>(array: T[], key: keyof T): T[] => {
-  if (array.length === 0) return [];
+  if (array.length === 0) {
+    return [];
+  }
 
-  if (array.length === 1) return [...array];
+  if (array.length === 1) {
+    return [...array];
+  }
 
   const seen = new Set<T[keyof T]>();
   const result: T[] = [];
@@ -65,6 +62,4 @@ export const unique = <T>(array: T[], key: keyof T): T[] => {
   return result;
 };
 
-export const orEmpty = <T>(items: null | T[] | undefined): T[] => {
-  return items ?? [];
-};
+export const orEmpty = <T>(items: null | T[] | undefined): T[] => items ?? [];

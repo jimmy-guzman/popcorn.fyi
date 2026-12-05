@@ -27,16 +27,15 @@ export const SiteNavSearchInput = () => {
 
   useEffect(() => {
     if (!match) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- TODO
+      // oxlint-disable-next-line react/set-state-in-effect -- TODO
       setQuery("");
     }
   }, [match]);
 
   return (
-    <div
+    <search
       aria-label="Site search"
       className="w-[min(100%,18rem)] shrink md:w-56 lg:w-64"
-      role="search"
     >
       <Label className="sr-only" htmlFor="site-search">
         Search movies and TV shows
@@ -60,6 +59,6 @@ export const SiteNavSearchInput = () => {
           <SearchIcon aria-hidden />
         </InputGroupAddon>
       </InputGroup>
-    </div>
+    </search>
   );
 };

@@ -10,29 +10,7 @@ import { hasId } from "@/lib/predicates";
 import { seo } from "@/lib/seo";
 import { PaginationSchema } from "@/schemas/pagination";
 
-export const Route = createFileRoute("/_layout/tv-shows/on-the-air")({
-  component: RouteComponent,
-  validateSearch: PaginationSchema,
-  loaderDeps: ({ search: { page } }) => {
-    return { page };
-  },
-  loader: async ({ context, deps }) => {
-    await context.queryClient.query({
-      ...tvOnTheAirOptions(deps),
-      staleTime: "static",
-    });
-  },
-  head: () => {
-    return {
-      meta: seo({
-        description: site.pages.onTheAir.tvShows.description,
-        title: `${site.pages.onTheAir.tvShows.title} | ${site.title}`,
-      }),
-    };
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const search = Route.useSearch();
   const { data: tvShows } = useSuspenseQuery(tvOnTheAirOptions(search));
 
@@ -48,4 +26,22 @@ function RouteComponent() {
       ) : null}
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/tv-shows/on-the-air")({
+  component: RouteComponent,
+  validateSearch: PaginationSchema,
+  loaderDeps: ({ search: { page } }) => ({ page }),
+  loader: async ({ context, deps }) => {
+    await context.queryClient.query({
+      ...tvOnTheAirOptions(deps),
+      staleTime: "static",
+    });
+  },
+  head: () => ({
+    meta: seo({
+      description: site.pages.onTheAir.tvShows.description,
+      title: `${site.pages.onTheAir.tvShows.title} | ${site.title}`,
+    }),
+  }),
+});

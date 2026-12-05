@@ -26,13 +26,11 @@ const DiscoverCompanyComboboxItems = ({
 
   return (
     <>
-      {filtered.map((value) => {
-        return (
-          <ComboboxItem key={value} value={value}>
-            {labels.get(value) ?? value}
-          </ComboboxItem>
-        );
-      })}
+      {filtered.map((value) => (
+        <ComboboxItem key={value} value={value}>
+          {labels.get(value) ?? value}
+        </ComboboxItem>
+      ))}
     </>
   );
 };
@@ -73,9 +71,10 @@ export const DiscoverCompanyCombobox = ({
 
   const labels = useMemo(() => {
     const entries = new Map<string, string>(
-      orEmpty(results).map((company) => {
-        return [String(company.id), company.name ?? String(company.id)];
-      }),
+      orEmpty(results).map((company) => [
+        String(company.id),
+        company.name ?? String(company.id),
+      ]),
     );
 
     if (value !== null && !entries.has(value)) {
@@ -85,17 +84,13 @@ export const DiscoverCompanyCombobox = ({
     return entries;
   }, [results, selectedName, value]);
 
-  const items = useMemo(() => {
-    return [...labels.keys()];
-  }, [labels]);
+  const items = useMemo(() => [...labels.keys()], [labels]);
 
   return (
     <Combobox
       filter={null}
       items={items}
-      itemToStringLabel={(item) => {
-        return labels.get(item) ?? item;
-      }}
+      itemToStringLabel={(item) => labels.get(item) ?? item}
       onInputValueChange={setQuery}
       onValueChange={onChange}
       value={value}

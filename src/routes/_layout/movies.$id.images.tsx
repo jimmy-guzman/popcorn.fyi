@@ -14,17 +14,7 @@ import {
 import { movieImagesOptions } from "@/data/movie/details.images";
 import { orEmpty } from "@/lib/array";
 
-export const Route = createFileRoute("/_layout/movies/$id/images")({
-  component: RouteComponent,
-  loader: async ({ context, params: { id } }) => {
-    await context.queryClient.query({
-      ...movieImagesOptions(id),
-      staleTime: "static",
-    });
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { id } = Route.useParams();
   const { data: images } = useSuspenseQuery(movieImagesOptions(id));
   const backdrops = orEmpty(images.backdrops);
@@ -66,4 +56,14 @@ function RouteComponent() {
       ) : null}
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/movies/$id/images")({
+  component: RouteComponent,
+  loader: async ({ context, params: { id } }) => {
+    await context.queryClient.query({
+      ...movieImagesOptions(id),
+      staleTime: "static",
+    });
+  },
+});

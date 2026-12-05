@@ -18,18 +18,18 @@ export const TVShowList = ({
   description,
   title,
   tvShows,
-}: TVShowListProps) => {
-  return (
-    <div className="grid grid-cols-1 gap-8">
-      <Prose>
-        <h1>{title}</h1>
-        <p>{description}</p>
-      </Prose>
-      <ListContent>
-        {tvShows.map((tvShow) => {
-          return <TVShowCard key={tvShow.id} tvShow={tvShow} />;
-        })}
-      </ListContent>
-    </div>
-  );
-};
+}: TVShowListProps) => (
+  <div className="grid grid-cols-1 gap-8">
+    <Prose>
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </Prose>
+    <ListContent>
+      {tvShows.map((tvShow) => (
+        <li key={tvShow.id}>
+          <TVShowCard tvShow={tvShow} />
+        </li>
+      ))}
+    </ListContent>
+  </div>
+);

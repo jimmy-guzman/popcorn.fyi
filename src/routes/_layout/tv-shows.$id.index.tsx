@@ -9,11 +9,7 @@ import { orEmpty } from "@/lib/array";
 import { date } from "@/lib/date";
 import { hasId } from "@/lib/predicates";
 
-export const Route = createFileRoute("/_layout/tv-shows/$id/")({
-  component: RouteComponent,
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { id } = Route.useParams();
   const { data: tvShow } = useSuspenseQuery(tvDetailsOptions(id));
 
@@ -27,20 +23,18 @@ function RouteComponent() {
       title: "Created By",
       value:
         createdBy.length > 0
-          ? createdBy.map((creator, index, array) => {
-              return (
-                <Fragment key={creator.id}>
-                  <Link
-                    className="text-primary underline-offset-4 hover:underline"
-                    params={{ id: creator.id }}
-                    to="/people/$id"
-                  >
-                    {creator.name}
-                  </Link>
-                  {array.length - 1 === index ? " " : ", "}
-                </Fragment>
-              );
-            })
+          ? createdBy.map((creator, index, array) => (
+              <Fragment key={creator.id}>
+                <Link
+                  className="text-primary underline-offset-4 hover:underline"
+                  params={{ id: creator.id }}
+                  to="/people/$id"
+                >
+                  {creator.name}
+                </Link>
+                {array.length - 1 === index ? " " : ", "}
+              </Fragment>
+            ))
           : "N/A",
     },
     {
@@ -71,37 +65,29 @@ function RouteComponent() {
       title: "Production Companies",
       value:
         productionCompanies.length > 0
-          ? productionCompanies.map((productionCompany, index, array) => {
-              return (
-                <Fragment key={productionCompany.id}>
-                  <Link
-                    className="text-primary underline-offset-4 hover:underline"
-                    search={{ with_companies: String(productionCompany.id) }}
-                    to="/tv-shows/discover"
-                  >
-                    {productionCompany.name}
-                  </Link>
-                  {array.length - 1 === index ? " " : ", "}
-                </Fragment>
-              );
-            })
+          ? productionCompanies.map((productionCompany, index, array) => (
+              <Fragment key={productionCompany.id}>
+                <Link
+                  className="text-primary underline-offset-4 hover:underline"
+                  search={{ with_companies: String(productionCompany.id) }}
+                  to="/tv-shows/discover"
+                >
+                  {productionCompany.name}
+                </Link>
+                {array.length - 1 === index ? " " : ", "}
+              </Fragment>
+            ))
           : "N/A",
     },
     {
       title: "Production Countries",
       value: tvShow.production_countries
-        ?.map((country) => {
-          return country.name;
-        })
+        ?.map((country) => country.name)
         .join(", "),
     },
     {
       title: "Networks",
-      value: tvShow.networks
-        ?.map((network) => {
-          return network.name;
-        })
-        .join(", "),
+      value: tvShow.networks?.map((network) => network.name).join(", "),
     },
   ];
 
@@ -113,4 +99,8 @@ function RouteComponent() {
       <MediaOverviewList items={overview} />
     </section>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/tv-shows/$id/")({
+  component: RouteComponent,
+});

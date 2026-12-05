@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
-
 import { SlidersHorizontalIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,24 +18,22 @@ interface DiscoverFiltersPanelProps {
 export const DiscoverFiltersPanel = ({
   activeCount,
   children,
-}: DiscoverFiltersPanelProps) => {
-  return (
-    <Popover>
-      <PopoverTrigger render={<Button variant="outline" />}>
-        <SlidersHorizontalIcon data-icon="inline-start" />
-        Filters
-        {activeCount > 0 ? (
-          <Badge className="tabular-nums" variant="default">
-            {activeCount}
-          </Badge>
-        ) : null}
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        className="max-h-[70svh] w-[min(calc(100vw-2rem),24rem)] overflow-y-auto"
-      >
-        <FieldGroup>{children}</FieldGroup>
-      </PopoverContent>
-    </Popover>
-  );
-};
+}: DiscoverFiltersPanelProps) => (
+  <Popover>
+    <PopoverTrigger render={<Button variant="outline" />}>
+      <SlidersHorizontalIcon data-icon="inline-start" />
+      Filters
+      {activeCount > 0 ? (
+        <Badge className="tabular-nums" variant="default">
+          {activeCount}
+        </Badge>
+      ) : null}
+    </PopoverTrigger>
+    <PopoverContent
+      align="start"
+      className="max-h-[70svh] w-[min(calc(100vw-2rem),24rem)] overflow-y-auto"
+    >
+      <FieldGroup>{children}</FieldGroup>
+    </PopoverContent>
+  </Popover>
+);

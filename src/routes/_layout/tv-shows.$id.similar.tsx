@@ -8,17 +8,7 @@ import { tvSimilarOptions } from "@/data/tv/details.similar";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 
-export const Route = createFileRoute("/_layout/tv-shows/$id/similar")({
-  component: RouteComponent,
-  loader: async ({ context, params: { id } }) => {
-    await context.queryClient.query({
-      ...tvSimilarOptions(id),
-      staleTime: "static",
-    });
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { id } = Route.useParams();
   const { data: similar } = useSuspenseQuery(tvSimilarOptions(id));
 
@@ -30,10 +20,22 @@ function RouteComponent() {
       <ListContent>
         {orEmpty(similar.results)
           .filter(hasId)
-          .map((tvShow) => {
-            return <TVShowCard key={tvShow.id} tvShow={tvShow} />;
-          })}
+          .map((tvShow) => (
+            <li key={tvShow.id}>
+              <TVShowCard tvShow={tvShow} />
+            </li>
+          ))}
       </ListContent>
     </section>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/tv-shows/$id/similar")({
+  component: RouteComponent,
+  loader: async ({ context, params: { id } }) => {
+    await context.queryClient.query({
+      ...tvSimilarOptions(id),
+      staleTime: "static",
+    });
+  },
+});

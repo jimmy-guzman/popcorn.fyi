@@ -4,6 +4,5 @@ interface MediaStatusProps {
   status?: string;
 }
 
-export const MediaStatus = ({ status }: MediaStatusProps) => {
-  return status ? <Badge variant="secondary">{status}</Badge> : null;
-};
+export const MediaStatus = ({ status }: MediaStatusProps) =>
+  status ? <Badge variant="secondary">{status}</Badge> : null;

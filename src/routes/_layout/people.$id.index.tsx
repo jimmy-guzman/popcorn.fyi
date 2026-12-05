@@ -10,6 +10,39 @@ import { personCreditsOptions } from "@/data/people/details.credits";
 import { hasId } from "@/lib/predicates";
 import { getKnownForHighlights } from "@/lib/tmdb-person";
 
+const RouteComponent = () => {
+  const { id } = Route.useParams();
+  const { department } = Route.useLoaderData();
+  const { data: credits } = useSuspenseQuery(personCreditsOptions(id));
+  const knownForHighlights = getKnownForHighlights(credits, department);
+
+  return (
+    <div className="grid grid-cols-1 gap-8">
+      <Prose>
+        <h2>Known For</h2>
+      </Prose>
+
+      <ListContent>
+        {knownForHighlights.filter(hasId).map((result) => {
+          if (result.media_type === "movie") {
+            return (
+              <li key={result.id}>
+                <MovieCard movie={result} />
+              </li>
+            );
+          }
+
+          return (
+            <li key={result.id}>
+              <TVShowCard tvShow={result} />
+            </li>
+          );
+        })}
+      </ListContent>
+    </div>
+  );
+};
+
 export const Route = createFileRoute("/_layout/people/$id/")({
   component: RouteComponent,
   loader: async ({ context, params: { id } }) => {
@@ -27,28 +60,3 @@ export const Route = createFileRoute("/_layout/people/$id/")({
     return { department: person.known_for_department };
   },
 });
-
-function RouteComponent() {
-  const { id } = Route.useParams();
-  const { department } = Route.useLoaderData();
-  const { data: credits } = useSuspenseQuery(personCreditsOptions(id));
-  const knownForHighlights = getKnownForHighlights(credits, department);
-
-  return (
-    <div className="grid grid-cols-1 gap-8">
-      <Prose>
-        <h2>Known For</h2>
-      </Prose>
-
-      <ListContent>
-        {knownForHighlights.filter(hasId).map((result) => {
-          if (result.media_type === "movie") {
-            return <MovieCard key={result.id} movie={result} />;
-          }
-
-          return <TVShowCard key={result.id} tvShow={result} />;
-        })}
-      </ListContent>
-    </div>
-  );
-}

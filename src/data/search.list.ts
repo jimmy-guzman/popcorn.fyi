@@ -1,10 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import type { Search } from "@/schemas/search";
-
 import tmdbClient from "@/integrations/tmdb/client";
 import { searchMulti } from "@/integrations/tmdb/gen/sdk.gen";
+import type { Search } from "@/schemas/search";
 import { SearchSchema } from "@/schemas/search";
 
 const searchFn = createServerFn({ method: "GET" })
@@ -22,11 +21,8 @@ const searchFn = createServerFn({ method: "GET" })
     return data;
   });
 
-export const searchOptions = (search: Search) => {
-  return queryOptions({
-    queryFn: () => {
-      return searchFn({ data: search });
-    },
+export const searchOptions = (search: Search) =>
+  queryOptions({
+    queryFn: () => searchFn({ data: search }),
     queryKey: ["search", "list", search],
   });
-};

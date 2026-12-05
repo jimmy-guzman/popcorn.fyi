@@ -16,34 +16,7 @@ import { hasKey } from "@/lib/predicates";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 import { EpisodePathParamsSchema } from "@/schemas/path-params";
 
-export const Route = createFileRoute(
-  "/_layout/tv-shows/$id/seasons/$season/episodes/$episode",
-)({
-  component: RouteComponent,
-  params: {
-    parse: (params) => {
-      return v.parse(EpisodePathParamsSchema, params);
-    },
-  },
-  loader: async ({ context, params }) => {
-    await Promise.all([
-      context.queryClient.query({
-        ...tvEpisodeOptions(params),
-        staleTime: "static",
-      }),
-      context.queryClient.query({
-        ...tvSeasonOptions({ id: params.id, season: params.season }),
-        staleTime: "static",
-      }),
-      context.queryClient.query({
-        ...tvDetailsOptions(params.id),
-        staleTime: "static",
-      }),
-    ]);
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { episode, id, season } = Route.useParams();
   const { data: details } = useSuspenseQuery(
     tvEpisodeOptions({ episode, id, season }),
@@ -55,12 +28,10 @@ function RouteComponent() {
 
   const numbers = orEmpty(seasonDetails.episodes)
     .filter(hasKey("episode_number"))
-    .map((item) => {
-      return item.episode_number;
-    });
+    .map((item) => item.episode_number);
 
   const index = numbers.indexOf(episode);
-  const previous = index > 0 ? numbers[index - 1] : undefined;
+  const previous = numbers[index - 1];
   const next = index === -1 ? undefined : numbers[index + 1];
 
   return (
@@ -142,4 +113,29 @@ function RouteComponent() {
       </nav>
     </section>
   );
-}
+};
+
+export const Route = createFileRoute(
+  "/_layout/tv-shows/$id/seasons/$season/episodes/$episode",
+)({
+  component: RouteComponent,
+  params: {
+    parse: (params) => v.parse(EpisodePathParamsSchema, params),
+  },
+  loader: async ({ context, params }) => {
+    await Promise.all([
+      context.queryClient.query({
+        ...tvEpisodeOptions(params),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...tvSeasonOptions({ id: params.id, season: params.season }),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...tvDetailsOptions(params.id),
+        staleTime: "static",
+      }),
+    ]);
+  },
+});

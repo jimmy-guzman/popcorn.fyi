@@ -4,6 +4,4 @@ const currencyFormatter = new Intl.NumberFormat("en", {
   style: "currency",
 });
 
-export const currency = (value: number) => {
-  return currencyFormatter.format(value);
-};
+export const currency = (value: number) => currencyFormatter.format(value);

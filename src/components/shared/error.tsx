@@ -1,25 +1,29 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
-
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 
-function isErrorWithStatus(e: unknown): e is { status?: unknown } {
-  return e !== null && typeof e === "object" && "status" in e;
-}
+const isErrorWithStatus = (e: unknown): e is { status?: unknown } =>
+  e !== null && typeof e === "object" && "status" in e;
 
-function safeErrorMessage(error: unknown) {
-  if (!isErrorWithStatus(error)) return "Something went wrong";
+const safeErrorMessage = (error: unknown) => {
+  if (!isErrorWithStatus(error)) {
+    return "Something went wrong";
+  }
 
   if (typeof error.status === "number") {
-    if (error.status === 404) return "Not found";
+    if (error.status === 404) {
+      return "Not found";
+    }
 
-    if (error.status >= 500) return "Something went wrong";
+    if (error.status >= 500) {
+      return "Something went wrong";
+    }
   }
 
   return "Something went wrong";
-}
+};
 
 export const Error = ({ error }: ErrorComponentProps) => {
   const router = useRouter();

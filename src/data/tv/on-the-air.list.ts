@@ -1,10 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import type { Pagination } from "@/schemas/pagination";
-
 import tmdbClient from "@/integrations/tmdb/client";
 import { tvSeriesOnTheAirList } from "@/integrations/tmdb/gen/sdk.gen";
+import type { Pagination } from "@/schemas/pagination";
 import { PaginationSchema } from "@/schemas/pagination";
 
 const tvOnTheAirFn = createServerFn({ method: "GET" })
@@ -19,11 +18,8 @@ const tvOnTheAirFn = createServerFn({ method: "GET" })
     return data;
   });
 
-export const tvOnTheAirOptions = (query: Pagination) => {
-  return queryOptions({
-    queryFn: () => {
-      return tvOnTheAirFn({ data: query });
-    },
+export const tvOnTheAirOptions = (query: Pagination) =>
+  queryOptions({
+    queryFn: () => tvOnTheAirFn({ data: query }),
     queryKey: ["tv", "list", "on-the-air", query],
   });
-};

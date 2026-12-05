@@ -1,7 +1,6 @@
 # TASTE.md
 
-Rules for building interfaces. Stack-agnostic and brand-agnostic.
-Optimize for one outcome: the result should feel inevitable, as if it was always meant to look this way.
+Rules for building interfaces. Stack-agnostic and brand-agnostic. Optimize for one outcome: the result should feel inevitable, as if it was always meant to look this way.
 
 ## 0. Operating principles
 

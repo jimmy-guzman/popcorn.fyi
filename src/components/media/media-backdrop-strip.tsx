@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
-
 import { cn } from "cn";
+import type { ReactNode } from "react";
 
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 
@@ -17,7 +16,7 @@ interface MediaBackdropStripProps {
   "role"?: string;
 }
 
-function MediaBackdropStrip({
+const MediaBackdropStrip = ({
   "aria-label": ariaLabel,
   backdropPath,
   bleed = false,
@@ -26,7 +25,7 @@ function MediaBackdropStrip({
   className,
   innerClassName,
   role,
-}: MediaBackdropStripProps) {
+}: MediaBackdropStripProps) => {
   const hasBackdrop = Boolean(backdropPath);
   const showShell = hasBackdrop || Boolean(children);
 
@@ -69,7 +68,7 @@ function MediaBackdropStrip({
       {children ? (
         <div
           className={cn(
-            "relative z-10 flex w-full max-w-4xl flex-col items-center gap-5 mx-auto",
+            "relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center gap-5",
             hasBackdrop
               ? "text-zinc-50 [&_h1]:drop-shadow-md [&_p]:drop-shadow-md"
               : "text-foreground",
@@ -92,6 +91,6 @@ function MediaBackdropStrip({
   }
 
   return inner;
-}
+};
 
 export { MediaBackdropStrip };

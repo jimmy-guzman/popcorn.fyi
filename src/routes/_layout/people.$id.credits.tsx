@@ -8,17 +8,7 @@ import { personCreditsOptions } from "@/data/people/details.credits";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 
-export const Route = createFileRoute("/_layout/people/$id/credits")({
-  component: RouteComponent,
-  loader: async ({ context, params: { id } }) => {
-    await context.queryClient.query({
-      ...personCreditsOptions(id),
-      staleTime: "static",
-    });
-  },
-});
-
-function RouteComponent() {
+const RouteComponent = () => {
   const { id } = Route.useParams();
 
   const { data: credits } = useSuspenseQuery(personCreditsOptions(id));
@@ -53,4 +43,14 @@ function RouteComponent() {
       )}
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/_layout/people/$id/credits")({
+  component: RouteComponent,
+  loader: async ({ context, params: { id } }) => {
+    await context.queryClient.query({
+      ...personCreditsOptions(id),
+      staleTime: "static",
+    });
+  },
+});

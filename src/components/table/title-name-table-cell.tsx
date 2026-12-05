@@ -1,6 +1,5 @@
-import type { CellContext } from "@tanstack/react-table";
-
 import { Link } from "@tanstack/react-router";
+import type { CellContext } from "@tanstack/react-table";
 import { cn } from "cn";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -8,18 +7,20 @@ import { tmdbImageUrl } from "@/lib/tmdb-images";
 
 import type { features } from "./table-features";
 
-function initials(label: string) {
-  const parts = label.trim().split(/\s+/).filter(Boolean);
+const initials = (label: string) => {
+  const parts = label.trim().split(/\s+/u).filter(Boolean);
 
   if (parts.length >= 2) {
     const first = parts[0]?.[0];
     const last = parts.at(-1)?.[0];
 
-    if (first && last) return `${first}${last}`.toUpperCase();
+    if (first && last) {
+      return `${first}${last}`.toUpperCase();
+    }
   }
 
   return label.slice(0, 2).toUpperCase() || "?";
-}
+};
 
 export const TitleNameTableCell = <
   TData extends {
@@ -38,7 +39,7 @@ export const TitleNameTableCell = <
   return (
     <Link
       className={cn(
-        "text-primary flex items-center gap-3 underline-offset-4 hover:underline",
+        "flex items-center gap-3 text-primary underline-offset-4 hover:underline",
       )}
       params={{ id: credit.id }}
       to={credit.media_type === "movie" ? "/movies/$id" : "/tv-shows/$id"}

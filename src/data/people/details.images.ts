@@ -1,23 +1,20 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import type { Id } from "@/schemas/id";
-
 import tmdbClient from "@/integrations/tmdb/client";
 import { personImages } from "@/integrations/tmdb/gen/sdk.gen";
+import type { Id } from "@/schemas/id";
 import { IdSchema } from "@/schemas/id";
 
 const toImage = (image: {
   file_path?: string;
   height?: number;
   width?: number;
-}) => {
-  return {
-    filePath: image.file_path,
-    height: image.height,
-    width: image.width,
-  };
-};
+}) => ({
+  filePath: image.file_path,
+  height: image.height,
+  width: image.width,
+});
 
 const personImagesFn = createServerFn({ method: "GET" })
   .validator(IdSchema)
@@ -33,11 +30,8 @@ const personImagesFn = createServerFn({ method: "GET" })
     };
   });
 
-export const personImagesOptions = (id: Id) => {
-  return queryOptions({
-    queryFn: () => {
-      return personImagesFn({ data: id });
-    },
+export const personImagesOptions = (id: Id) =>
+  queryOptions({
+    queryFn: () => personImagesFn({ data: id }),
     queryKey: ["people", "details", id, "images"],
   });
-};

@@ -62,11 +62,8 @@ const discoverMoviesFn = createServerFn({ method: "GET" })
 
 export const discoverMoviesOptions = (
   query: v.InferInput<typeof DiscoverSchema>,
-) => {
-  return queryOptions({
-    queryFn: () => {
-      return discoverMoviesFn({ data: query });
-    },
+) =>
+  queryOptions({
+    queryFn: () => discoverMoviesFn({ data: query }),
     queryKey: ["movie", "list", "discover", query],
   });
-};

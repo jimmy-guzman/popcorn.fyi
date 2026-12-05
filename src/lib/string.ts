@@ -10,6 +10,5 @@
  * quote('"hello"'); // => '"hello"'
  * quote("'hello'"); // => "'hello'"
  */
-export const quote = (value: string) => {
-  return /^(['"]).*\1$/.test(value) ? value : `"${value}"`;
-};
+export const quote = (value: string) =>
+  /^(?<quote>['"]).*\k<quote>$/u.test(value) ? value : `"${value}"`;

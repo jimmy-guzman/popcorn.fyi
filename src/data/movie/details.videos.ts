@@ -1,10 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import type { Id } from "@/schemas/id";
-
 import tmdbClient from "@/integrations/tmdb/client";
 import { movieVideos } from "@/integrations/tmdb/gen/sdk.gen";
+import type { Id } from "@/schemas/id";
 import { IdSchema } from "@/schemas/id";
 
 const movieVideosFn = createServerFn({ method: "GET" })
@@ -19,11 +18,8 @@ const movieVideosFn = createServerFn({ method: "GET" })
     return data;
   });
 
-export const movieVideosOptions = (id: Id) => {
-  return queryOptions({
-    queryFn: () => {
-      return movieVideosFn({ data: id });
-    },
+export const movieVideosOptions = (id: Id) =>
+  queryOptions({
+    queryFn: () => movieVideosFn({ data: id }),
     queryKey: ["movie", "details", id, "videos"],
   });
-};

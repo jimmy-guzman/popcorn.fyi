@@ -25,17 +25,15 @@ interface TvDiscoverListProps {
   }[];
 }
 
-export const TvDiscoverList = ({
-  page,
-  totalPages,
-  tv,
-}: TvDiscoverListProps) => {
-  return tv.length > 0 ? (
+export const TvDiscoverList = ({ page, totalPages, tv }: TvDiscoverListProps) =>
+  tv.length > 0 ? (
     <div className="flex flex-col gap-4">
       <ListContent>
-        {tv.map((tvSeries) => {
-          return <TVShowCard key={tvSeries.id} tvShow={tvSeries} />;
-        })}
+        {tv.map((tvSeries) => (
+          <li key={tvSeries.id}>
+            <TVShowCard tvShow={tvSeries} />
+          </li>
+        ))}
       </ListContent>
       {page && totalPages && totalPages > 1 ? (
         <ListPagination page={page} totalPages={totalPages} />
@@ -54,4 +52,3 @@ export const TvDiscoverList = ({
       </EmptyHeader>
     </Empty>
   );
-};

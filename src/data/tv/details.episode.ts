@@ -1,7 +1,6 @@
-import type * as v from "valibot";
-
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
+import type * as v from "valibot";
 
 import tmdbClient from "@/integrations/tmdb/client";
 import { tvEpisodeDetails } from "@/integrations/tmdb/gen/sdk.gen";
@@ -25,11 +24,9 @@ const tvEpisodeFn = createServerFn({ method: "GET" })
 
 export const tvEpisodeOptions = (
   params: v.InferInput<typeof EpisodePathParamsSchema>,
-) => {
-  return queryOptions({
-    queryFn: () => {
-      return tvEpisodeFn({ data: params });
-    },
+) =>
+  queryOptions({
+    queryFn: () => tvEpisodeFn({ data: params }),
     queryKey: [
       "tv",
       "details",
@@ -40,4 +37,3 @@ export const tvEpisodeOptions = (
       params.episode,
     ],
   });
-};
