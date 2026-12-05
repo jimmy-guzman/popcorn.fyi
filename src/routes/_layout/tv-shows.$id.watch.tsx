@@ -6,6 +6,7 @@ import { tvSeriesProvidersOptions } from "@/data/tv/details.providers";
 
 const RouteComponent = () => {
   const { id } = Route.useParams();
+
   const { data: watchProviders } = useSuspenseQuery(
     tvSeriesProvidersOptions(id),
   );

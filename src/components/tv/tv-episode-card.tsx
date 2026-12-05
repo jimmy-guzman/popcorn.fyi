@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { isTruthy } from "remeda";
 
 import { CardImageFallback } from "@/components/media/card-image-fallback";
 import { Badge } from "@/components/ui/badge";
@@ -22,8 +23,8 @@ interface TvEpisodeCardProps {
 
 export const TvEpisodeCard = ({ episode, id, season }: TvEpisodeCardProps) => {
   const meta = [
-    episode.air_date ? date(episode.air_date) : undefined,
-    episode.runtime ? `${episode.runtime} min` : undefined,
+    isTruthy(episode.air_date) ? date(episode.air_date) : undefined,
+    isTruthy(episode.runtime) ? `${episode.runtime} min` : undefined,
   ].filter(Boolean);
 
   return (
@@ -32,12 +33,9 @@ export const TvEpisodeCard = ({ episode, id, season }: TvEpisodeCardProps) => {
       params={{ episode: episode.episode_number, id, season }}
       to="/tv-shows/$id/seasons/$season/episodes/$episode"
     >
-      <Card
-        className="h-full overflow-hidden shadow-lg data-[size=sm]:py-0 md:flex-row"
-        size="sm"
-      >
-        <div className="shrink-0 md:w-64">
-          {episode.still_path ? (
+      <Card className="h-full md:flex-row" size="sm">
+        <div className="-mt-3 shrink-0 md:-my-3 md:w-64">
+          {isTruthy(episode.still_path) ? (
             <img
               alt={episode.name ?? "Episode still"}
               className="aspect-video w-full object-cover"
@@ -49,28 +47,30 @@ export const TvEpisodeCard = ({ episode, id, season }: TvEpisodeCardProps) => {
             <CardImageFallback className="aspect-video" />
           )}
         </div>
-        <CardContent className="flex flex-1 flex-col gap-2 py-3">
-          <h3 className="font-heading text-base font-medium">
-            <span className="tabular-nums">{episode.episode_number}.</span>{" "}
-            {episode.name}
-          </h3>
-          <div className="flex flex-wrap items-center gap-2">
-            {typeof episode.vote_average === "number" ? (
-              <Badge className="tabular-nums" variant="default">
-                {episode.vote_average.toFixed(1)}
-              </Badge>
-            ) : null}
-            {meta.length > 0 ? (
-              <span className="text-muted-foreground tabular-nums">
-                {meta.join(" · ")}
-              </span>
+        <CardContent className="flex-1">
+          <div className="flex flex-col gap-2">
+            <h3 className="font-heading text-base font-medium">
+              <span className="tabular-nums">{episode.episode_number}.</span>{" "}
+              {episode.name}
+            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              {episode.vote_average === undefined ? null : (
+                <Badge variant="default">
+                  {episode.vote_average.toFixed(1)}
+                </Badge>
+              )}
+              {meta.length > 0 ? (
+                <span className="text-muted-foreground tabular-nums">
+                  {meta.join(" · ")}
+                </span>
+              ) : null}
+            </div>
+            {isTruthy(episode.overview) ? (
+              <p className="line-clamp-3 text-muted-foreground">
+                {episode.overview}
+              </p>
             ) : null}
           </div>
-          {episode.overview ? (
-            <p className="line-clamp-3 text-muted-foreground">
-              {episode.overview}
-            </p>
-          ) : null}
         </CardContent>
       </Card>
     </Link>

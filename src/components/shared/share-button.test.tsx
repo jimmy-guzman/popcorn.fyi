@@ -10,39 +10,28 @@ describe(ShareButton, () => {
   const url = "/movies/123";
 
   afterEach(() => {
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
+    Object.defineProperties(navigator, {
+      canShare: { configurable: true, value: undefined },
+      share: { configurable: true, value: undefined },
+    });
   });
 
-  it("should call navigator.share when available", async () => {
-    const shareMock = vi.fn<Navigator["share"]>();
+  it("should call navigator.share when sharing is supported", async () => {
+    const share = vi.fn<Navigator["share"]>();
 
-    Object.defineProperty(navigator, "share", {
-      value: shareMock,
-      writable: true,
+    Object.defineProperties(navigator, {
+      canShare: { configurable: true, value: () => true },
+      share: { configurable: true, value: share },
     });
 
     render(<ShareButton title={title} url={url} />);
 
     await userEvent.click(screen.getByRole("button", { name: /share/iu }));
 
-    expect(shareMock).toHaveBeenCalledExactlyOnceWith({
-      title,
-      url,
-    });
+    expect(share).toHaveBeenCalledExactlyOnceWith({ title, url });
   });
 
-  it("should fall back to clipboard when navigator.share is unavailable", async () => {
-    vi.spyOn(navigator, "share").mockImplementation(undefined as never);
-
-    const writeTextMock = vi
-      .fn<Clipboard["writeText"]>()
-      .mockResolvedValue(undefined);
-
-    vi.stubGlobal("navigator", {
-      clipboard: { writeText: writeTextMock },
-    });
-
+  it("should copy the link when sharing is unsupported", async () => {
     render(
       <>
         <ShareButton title={title} url={url} />
@@ -52,7 +41,7 @@ describe(ShareButton, () => {
 
     await userEvent.click(screen.getByRole("button", { name: /share/iu }));
 
-    expect(writeTextMock).toHaveBeenCalledExactlyOnceWith(url);
+    await expect(navigator.clipboard.readText()).resolves.toBe(url);
     await expect(
       screen.findByText("Link copied to clipboard!"),
     ).resolves.toBeInTheDocument();

@@ -20,6 +20,6 @@ const tvPopularFn = createServerFn({ method: "GET" })
 
 export const tvPopularOptions = (query: Pagination) =>
   queryOptions({
-    queryFn: () => tvPopularFn({ data: query }),
+    queryFn: async () => await tvPopularFn({ data: query }),
     queryKey: ["tv", "list", "popular", query],
   });

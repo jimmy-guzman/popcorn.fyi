@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { isTruthy } from "remeda";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -50,8 +51,8 @@ export const MovieCard = ({ movie }: MovieCardProps) => {
           <Link aria-label={title} params={{ id: movie.id }} to="/movies/$id" />
         }
       >
-        <Card className="h-full pt-0 shadow-lg" size="sm">
-          {movie.poster_path ? (
+        <Card className="h-full" size="sm">
+          {isTruthy(movie.poster_path) ? (
             <img
               alt={title}
               className="aspect-2/3 w-full shrink-0 object-cover"
@@ -60,19 +61,21 @@ export const MovieCard = ({ movie }: MovieCardProps) => {
           ) : (
             <CardImageFallback />
           )}
-          <CardHeader className="gap-2">
-            <CardTitle className="text-base font-medium">{title}</CardTitle>
-            <CardDescription className="tabular-nums">
-              {movie.release_date ? year(movie.release_date) : "N/A"}
+          <CardHeader>
+            <CardTitle>{title}</CardTitle>
+            <CardDescription>
+              {isTruthy(movie.release_date) ? year(movie.release_date) : "N/A"}
             </CardDescription>
-            <CardAction className="flex gap-2">
-              <MediaRating average={movie.vote_average} />
-              <MediaType mediaType={movie.media_type} />
+            <CardAction>
+              <div className="flex gap-2">
+                <MediaRating average={movie.vote_average} />
+                <MediaType mediaType={movie.media_type} />
+              </div>
             </CardAction>
           </CardHeader>
         </Card>
       </HoverCardTrigger>
-      <HoverCardContent align="start" className="w-96 p-0" side="right">
+      <HoverCardContent align="start" className="w-96" side="right">
         <MediaPreview
           action={
             <Button

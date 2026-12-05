@@ -18,6 +18,7 @@ import { orEmpty } from "@/lib/array";
 const RouteComponent = () => {
   const { id } = Route.useParams();
   const { data: videos } = useSuspenseQuery(tvVideosOptions(id));
+
   const results = orEmpty(videos.results).filter(
     (video) => video.site === "YouTube" && Boolean(video.key),
   );

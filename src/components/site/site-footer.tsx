@@ -2,8 +2,6 @@ import { PopcornIcon } from "lucide-react";
 
 import { urls } from "@/config/urls";
 
-import { TMDBLogo } from "../icons/tmdb-logo";
-import { WikidataLogo } from "../icons/wikipedia-logo";
 import { SiteFooterNav } from "./site-footer-nav";
 
 const currentYear = new Date().getFullYear();
@@ -68,7 +66,10 @@ export const SiteFooter = () => (
             rel="noreferrer"
             target="_blank"
           >
-            <TMDBLogo className="mr-1 inline h-4 w-auto" />
+            <span
+              aria-hidden
+              className="mr-1 iconify inline-block size-5 align-middle simple-icons--themoviedatabase"
+            />
           </a>
           and{" "}
           <a
@@ -78,7 +79,10 @@ export const SiteFooter = () => (
             rel="noreferrer"
             target="_blank"
           >
-            <WikidataLogo className="inline h-5 w-auto" />
+            <span
+              aria-hidden
+              className="iconify inline-block size-5 align-middle simple-icons--wikidata"
+            />
           </a>
           .
         </p>

@@ -7,7 +7,7 @@ describe(shuffle, () => {
 
     // Same elements (ignoring order)
     expect(result).toHaveLength(input.length);
-    expect(result.toSorted()).toStrictEqual(input.toSorted());
+    expect(result.toSorted((a, b) => a - b)).toStrictEqual(input);
   });
 
   it("should not mutate the original array", () => {
@@ -107,6 +107,7 @@ describe(unique, () => {
       { id: 2, name: "Bob" },
       { id: 1, name: "Alice again" },
     ];
+
     const result = unique(input, "id");
 
     expect(result).toStrictEqual([
@@ -122,6 +123,7 @@ describe(unique, () => {
       // should be ignored
       { id: "x", value: 3 },
     ];
+
     const result = unique(input, "id");
 
     expect(result).toStrictEqual([

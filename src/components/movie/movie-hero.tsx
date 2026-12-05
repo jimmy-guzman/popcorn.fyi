@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
+import { isTruthy } from "remeda";
 
 import { Button } from "@/components/ui/button";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
@@ -31,13 +32,13 @@ export const MovieHero = ({
   <MediaBackdropStrip
     aria-label={movie.title}
     backdropPath={movie.backdrop_path}
-    role={movie.backdrop_path ? "img" : undefined}
+    role={isTruthy(movie.backdrop_path) ? "img" : undefined}
   >
     <div className="flex w-full justify-end gap-2">
-      {isTrending && <TrendingBadge />}
+      {isTrending === true && <TrendingBadge />}
       <MediaType mediaType={movie.media_type} />
     </div>
-    {logo?.filePath ? (
+    {isTruthy(logo?.filePath) ? (
       <h1 className="flex h-24 items-center lg:h-32">
         <img
           alt=""

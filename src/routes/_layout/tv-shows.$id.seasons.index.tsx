@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TvIcon } from "lucide-react";
+import { isTruthy } from "remeda";
 
 import { CardImageFallback } from "@/components/media/card-image-fallback";
 import { Prose } from "@/components/shared/prose";
@@ -57,8 +58,8 @@ const RouteComponent = () => {
               params={{ id, season: season.season_number }}
               to="/tv-shows/$id/seasons/$season"
             >
-              <Card className="h-full pt-0 shadow-lg" size="sm">
-                {season.poster_path ? (
+              <Card className="h-full" size="sm">
+                {isTruthy(season.poster_path) ? (
                   <img
                     alt={season.name ?? "Season"}
                     className="aspect-2/3 w-full shrink-0 object-cover"
@@ -69,14 +70,14 @@ const RouteComponent = () => {
                 ) : (
                   <CardImageFallback />
                 )}
-                <CardHeader className="gap-2">
-                  <CardTitle className="text-base font-medium">
-                    {season.name}
-                  </CardTitle>
-                  <CardDescription className="tabular-nums">
+                <CardHeader>
+                  <CardTitle>{season.name}</CardTitle>
+                  <CardDescription>
                     {[
-                      season.air_date ? year(season.air_date) : undefined,
-                      season.episode_count
+                      isTruthy(season.air_date)
+                        ? year(season.air_date)
+                        : undefined,
+                      isTruthy(season.episode_count)
                         ? `${season.episode_count} episodes`
                         : undefined,
                     ]

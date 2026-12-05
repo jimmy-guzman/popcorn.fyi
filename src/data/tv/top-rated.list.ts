@@ -20,6 +20,6 @@ const tvTopRatedFn = createServerFn({ method: "GET" })
 
 export const tvTopRatedOptions = (query: Pagination) =>
   queryOptions({
-    queryFn: () => tvTopRatedFn({ data: query }),
+    queryFn: async () => await tvTopRatedFn({ data: query }),
     queryKey: ["tv", "list", "top-rated", query],
   });

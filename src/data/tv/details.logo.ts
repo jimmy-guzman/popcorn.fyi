@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
+import { isTruthy } from "remeda";
 
 import tmdbClient from "@/integrations/tmdb/client";
 import { tvSeriesImages } from "@/integrations/tmdb/gen/sdk.gen";
@@ -37,7 +38,7 @@ const tvLogoFn = createServerFn({ method: "GET" })
     const logo = highestRated(preferEnglish(orEmpty(data.logos)));
 
     return {
-      logo: logo?.file_path
+      logo: isTruthy(logo?.file_path)
         ? {
             filePath: logo.file_path,
             height: logo.height,
@@ -49,6 +50,6 @@ const tvLogoFn = createServerFn({ method: "GET" })
 
 export const tvLogoOptions = (id: Id) =>
   queryOptions({
-    queryFn: () => tvLogoFn({ data: id }),
+    queryFn: async () => await tvLogoFn({ data: id }),
     queryKey: ["tv", "details", id, "logo"],
   });

@@ -15,6 +15,7 @@ export const TvShowDetailsTabs = ({ id }: TvShowDetailsTabsProps) => {
     select: (s) => {
       const pathname =
         s.location.pathname.replace(/\/$/u, "") || s.location.pathname;
+
       const base = `/tv-shows/${id}`;
 
       if (pathname === `${base}/credits`) {
@@ -48,6 +49,8 @@ export const TvShowDetailsTabs = ({ id }: TvShowDetailsTabsProps) => {
       if (pathname === base) {
         return "overview";
       }
+
+      return null;
     },
   });
 
@@ -55,8 +58,8 @@ export const TvShowDetailsTabs = ({ id }: TvShowDetailsTabsProps) => {
     value === tabValue ? scrollIntoViewNearest : undefined;
 
   return (
-    <Tabs value={tabValue ?? null}>
-      <TabsList className="w-full [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden rounded border md:w-auto md:justify-center [&::-webkit-scrollbar]:hidden">
+    <Tabs value={tabValue}>
+      <TabsList className="w-full [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden md:w-auto md:justify-center [&::-webkit-scrollbar]:hidden">
         <TabsTrigger
           nativeButton={false}
           ref={scrollRefFor("overview")}

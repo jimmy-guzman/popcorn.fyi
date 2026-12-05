@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { isTruthy } from "remeda";
 import * as v from "valibot";
 
 import { Prose } from "@/components/shared/prose";
@@ -18,12 +19,15 @@ import { EpisodePathParamsSchema } from "@/schemas/path-params";
 
 const RouteComponent = () => {
   const { episode, id, season } = Route.useParams();
+
   const { data: details } = useSuspenseQuery(
     tvEpisodeOptions({ episode, id, season }),
   );
+
   const { data: seasonDetails } = useSuspenseQuery(
     tvSeasonOptions({ id, season }),
   );
+
   const { data: tvShow } = useSuspenseQuery(tvDetailsOptions(id));
 
   const numbers = orEmpty(seasonDetails.episodes)
@@ -49,7 +53,7 @@ const RouteComponent = () => {
           {details.name}
         </h2>
       </Prose>
-      {details.still_path ? (
+      {isTruthy(details.still_path) ? (
         <img
           alt={details.name ?? "Episode still"}
           className="aspect-video w-full object-cover"
@@ -58,21 +62,19 @@ const RouteComponent = () => {
         />
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        {typeof details.vote_average === "number" ? (
-          <Badge className="tabular-nums" variant="default">
-            {details.vote_average.toFixed(1)}
-          </Badge>
-        ) : null}
+        {details.vote_average === undefined ? null : (
+          <Badge variant="default">{details.vote_average.toFixed(1)}</Badge>
+        )}
         <span className="text-muted-foreground tabular-nums">
           {[
-            details.air_date ? date(details.air_date) : undefined,
-            details.runtime ? `${details.runtime} min` : undefined,
+            isTruthy(details.air_date) ? date(details.air_date) : undefined,
+            isTruthy(details.runtime) ? `${details.runtime} min` : undefined,
           ]
             .filter(Boolean)
             .join(" · ")}
         </span>
       </div>
-      {details.overview ? (
+      {isTruthy(details.overview) ? (
         <Prose>
           <p>{details.overview}</p>
         </Prose>

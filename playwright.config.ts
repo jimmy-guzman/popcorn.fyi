@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
+import { isTruthy } from "remeda";
 
-const IS_CI = process.env.CI;
+const IS_CI = isTruthy(process.env.CI);
 const GLOBAL_TIMEOUT = 1_800_000;
 const CI_RETRIES = 3;
 

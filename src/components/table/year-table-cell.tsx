@@ -1,4 +1,5 @@
 import type { CellContext, RowData } from "@tanstack/react-table";
+import { isTruthy } from "remeda";
 
 import { year } from "@/lib/date";
 
@@ -9,5 +10,5 @@ export const YearTableCell = <TData extends RowData>(
 ) => {
   const value = props.getValue();
 
-  return value ? year(value) : "N/A";
+  return isTruthy(value) ? year(value) : "N/A";
 };

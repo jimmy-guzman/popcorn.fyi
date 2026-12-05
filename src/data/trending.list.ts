@@ -24,6 +24,6 @@ const trendingAllFn = createServerFn({ method: "GET" }).handler(async () => {
 
 export const trendingAllOptions = () =>
   queryOptions({
-    queryFn: () => trendingAllFn(),
+    queryFn: async () => await trendingAllFn(),
     queryKey: ["trending", "list"],
   });

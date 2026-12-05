@@ -1,11 +1,10 @@
-import type { CellContext, RowData } from "@tanstack/react-table";
 import { ClapperboardIcon, TvIcon } from "lucide-react";
 
-import type { features } from "../table/table-features";
+interface MediaTableCellProps {
+  getValue: () => string | undefined;
+}
 
-export const MediaTableCell = <TData extends RowData>({
-  getValue,
-}: CellContext<typeof features, TData, string | undefined>) =>
+export const MediaTableCell = ({ getValue }: MediaTableCellProps) =>
   getValue() === "tv" ? (
     <>
       <TvIcon className="inline size-4 align-text-bottom" /> TV Show

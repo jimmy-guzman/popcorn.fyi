@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { isTruthy } from "remeda";
 
 import { MovieHero } from "@/components/movie/movie-hero";
 import { PersonHero } from "@/components/people/person-hero";
@@ -32,7 +33,7 @@ const namedGenres = (
     orEmpty(genreIds).flatMap((genreId) => {
       const genre = genres.find((candidate) => candidate.id === genreId);
 
-      return genre?.id ? [{ id: genre.id, name: genre.name }] : [];
+      return isTruthy(genre?.id) ? [{ id: genre.id, name: genre.name }] : [];
     }),
     HERO_GENRE_LIMIT,
   );
@@ -109,6 +110,7 @@ export const Route = createFileRoute("/_layout/")({
       ...trendingAllOptions(),
       staleTime: "static",
     });
+
     const hero = trending.find(hasId);
 
     if (hero?.media_type === "movie") {

@@ -17,7 +17,7 @@ export const SiteFooterNav = () => (
         target="_blank"
       >
         <span className="sr-only md:not-sr-only">GitHub</span>
-        <span aria-hidden className="icon-[simple-icons--github] size-4" />
+        <span aria-hidden className="iconify size-4 simple-icons--github" />
       </a>
       <a
         aria-label="Report a bug"

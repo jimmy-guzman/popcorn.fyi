@@ -60,6 +60,7 @@ export const MovieDetailsTabs = ({ id }: MovieDetailsTabsProps) => {
     select: (s) => {
       const pathname =
         s.location.pathname.replace(/\/$/u, "") || s.location.pathname;
+
       const match = movieDetailTabs.find(
         (tab) => pathname === tab.pathname(id),
       );
@@ -70,7 +71,7 @@ export const MovieDetailsTabs = ({ id }: MovieDetailsTabsProps) => {
 
   return (
     <Tabs value={tabValue ?? null}>
-      <TabsList className="w-full [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden rounded border md:w-auto md:justify-center [&::-webkit-scrollbar]:hidden">
+      <TabsList className="w-full [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden md:w-auto md:justify-center [&::-webkit-scrollbar]:hidden">
         {movieDetailTabs.map((tab) => (
           <TabsTrigger
             key={tab.value}

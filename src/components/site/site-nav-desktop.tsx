@@ -8,27 +8,20 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import type { GroupedNavItem, NavItem, SingleNavItem } from "@/config/nav";
 import { isNavSectionActive } from "@/lib/is-nav-section-active";
 
 const NavTopLevelLink = ({ item }: { item: SingleNavItem }) => {
+  const { pathname } = useLocation();
   const Icon = item.icon;
 
   return (
     <NavigationMenuItem>
       <NavigationMenuLink
-        className={navigationMenuTriggerStyle()}
-        render={
-          <Link
-            activeOptions={item.to === "/" ? { exact: true } : undefined}
-            activeProps={{
-              className: "bg-accent text-accent-foreground",
-            }}
-            to={item.to}
-          />
-        }
+        active={isNavSectionActive(pathname, item.to)}
+        render={<Link to={item.to} />}
+        variant="trigger"
       >
         <Icon aria-hidden />
         {item.to === "/" ? (
@@ -48,14 +41,11 @@ const NavGroupedItem = ({ item }: { item: GroupedNavItem }) => {
 
   return (
     <NavigationMenuItem>
-      <NavigationMenuTrigger
-        className={cn(
-          isSectionActive && "bg-accent text-accent-foreground",
-          "items-center gap-2",
-        )}
-      >
-        <Icon aria-hidden className="size-4" />
-        {item.title}
+      <NavigationMenuTrigger data-active={isSectionActive ? "" : undefined}>
+        <span className="flex items-center gap-2">
+          <Icon aria-hidden className="size-4" />
+          {item.title}
+        </span>
       </NavigationMenuTrigger>
       <NavigationMenuContent>
         <ul className="flex min-w-48 flex-col gap-0.5 p-1">
@@ -99,7 +89,7 @@ const NavEntry = ({ item }: { item: NavItem }) => {
 
 export const SiteNavDesktop = ({ items }: { items: NavItem[] }) => (
   <NavigationMenu className="hidden max-w-none min-w-0 flex-1 justify-start xl:flex">
-    <NavigationMenuList className="[scrollbar-width:thin] flex-nowrap justify-start gap-2 overflow-x-auto">
+    <NavigationMenuList className="[scrollbar-width:thin] flex-nowrap justify-start overflow-x-auto">
       {items.map((item) => (
         <NavEntry item={item} key={item.to} />
       ))}

@@ -34,7 +34,7 @@ export const ScrollTop = () => {
 
   return (
     <Button
-      className="fixed right-4 bottom-4 z-40 size-11 animate-in duration-200 fade-in-0 zoom-in-95"
+      className="fixed right-4 bottom-4 z-40 size-11"
       onClick={scrollToTop}
       size="icon"
       variant="outline"

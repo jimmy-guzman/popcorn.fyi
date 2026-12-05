@@ -32,6 +32,6 @@ const personImagesFn = createServerFn({ method: "GET" })
 
 export const personImagesOptions = (id: Id) =>
   queryOptions({
-    queryFn: () => personImagesFn({ data: id }),
+    queryFn: async () => await personImagesFn({ data: id }),
     queryKey: ["people", "details", id, "images"],
   });

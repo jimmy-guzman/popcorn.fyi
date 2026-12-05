@@ -27,7 +27,7 @@ export const DiscoverActiveFilters = ({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {filters.map((filter) => (
-        <Badge className="gap-1 pr-1" key={filter.key} variant="secondary">
+        <Badge key={filter.key} variant="secondary">
           <span className="text-muted-foreground">{filter.label}:</span>
           {filter.value}
           <Button

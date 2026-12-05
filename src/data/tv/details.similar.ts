@@ -20,6 +20,6 @@ const tvSimilarFn = createServerFn({ method: "GET" })
 
 export const tvSimilarOptions = (id: Id) =>
   queryOptions({
-    queryFn: () => tvSimilarFn({ data: id }),
+    queryFn: async () => await tvSimilarFn({ data: id }),
     queryKey: ["tv", "details", id, "similar"],
   });

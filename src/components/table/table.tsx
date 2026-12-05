@@ -65,11 +65,13 @@ export const Table = <TData extends RowData>({
               rows.map((row) => (
                 <TableRow key={row.id}>
                   {row.getAllCells().map((cell) => (
-                    <TableCell className="tabular-nums" key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
+                    <TableCell key={cell.id}>
+                      <span className="tabular-nums">
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </span>
                     </TableCell>
                   ))}
                 </TableRow>

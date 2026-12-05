@@ -1,13 +1,25 @@
 import { defineConfig } from "oxlint";
+import antiSlop from "ultracite/oxlint/anti-slop";
 import core from "ultracite/oxlint/core";
+import landmines from "ultracite/oxlint/landmines";
 import playwright from "ultracite/oxlint/playwright";
 import react from "ultracite/oxlint/react";
+import shadcn from "ultracite/oxlint/shadcn";
 import tanstack from "ultracite/oxlint/tanstack";
 import vitest from "ultracite/oxlint/vitest";
 
 export default defineConfig({
   env: core.env,
-  extends: [core, react, tanstack, vitest, playwright],
+  extends: [
+    core,
+    react,
+    tanstack,
+    vitest,
+    playwright,
+    antiSlop,
+    shadcn,
+    landmines,
+  ],
   ignorePatterns: [
     ...core.ignorePatterns,
     "**/gen/**/index.ts",
@@ -15,7 +27,10 @@ export default defineConfig({
     ".agents/**",
     ".claude/**",
   ],
+  jsPlugins: [...shadcn.jsPlugins, ...landmines.jsPlugins],
+  options: { typeAware: true },
   rules: {
+    "landmines-style/no-comments": "off",
     "no-warning-comments": ["error", { decoration: ["*"], terms: ["xxx"] }],
   },
 });

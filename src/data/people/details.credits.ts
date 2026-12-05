@@ -23,6 +23,6 @@ const personCreditsFn = createServerFn({ method: "GET" })
 
 export const personCreditsOptions = (id: Id) =>
   queryOptions({
-    queryFn: () => personCreditsFn({ data: id }),
+    queryFn: async () => await personCreditsFn({ data: id }),
     queryKey: ["people", "details", id, "credits"],
   });

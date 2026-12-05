@@ -20,6 +20,6 @@ const movieSimilarFn = createServerFn({ method: "GET" })
 
 export const movieSimilarOptions = (id: Id) =>
   queryOptions({
-    queryFn: () => movieSimilarFn({ data: id }),
+    queryFn: async () => await movieSimilarFn({ data: id }),
     queryKey: ["movie", "details", id, "similar"],
   });

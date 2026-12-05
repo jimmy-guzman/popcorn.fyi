@@ -22,7 +22,7 @@ export const SiteNavMobileMenu = ({ items }: { items: NavItem[] }) => (
       <span className="sr-only">Open Navigation Menu</span>
       <MenuIcon aria-hidden />
     </DrawerTrigger>
-    <DrawerContent className="items-stretch px-2 pb-4">
+    <DrawerContent className="items-stretch">
       <DrawerHeader>
         <Prose size="sm">
           <DrawerTitle className="text-center">Menu</DrawerTitle>

@@ -20,16 +20,3 @@ afterEach(() => {
 afterAll(() => {
   server.close();
 });
-
-vi.mock("@tanstack/start", async () => {
-  const actual = await vi.importActual("@tanstack/start");
-
-  return {
-    ...actual,
-    createServerFn: () => ({
-      validator: () => ({
-        handler: () => vi.fn(),
-      }),
-    }),
-  };
-});

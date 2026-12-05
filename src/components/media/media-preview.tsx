@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { isTruthy } from "remeda";
 
 import { count } from "@/lib/count";
 import { date } from "@/lib/date";
@@ -42,8 +43,10 @@ export const MediaPreview = ({
   voteCount,
 }: MediaPreviewProps) => {
   const stats = [
-    releaseDate ? { label: dateLabel, value: date(releaseDate) } : undefined,
-    originalLanguage
+    isTruthy(releaseDate)
+      ? { label: dateLabel, value: date(releaseDate) }
+      : undefined,
+    isTruthy(originalLanguage)
       ? { label: "Language", value: language(originalLanguage) }
       : undefined,
     voteCount === undefined
@@ -53,7 +56,7 @@ export const MediaPreview = ({
 
   return (
     <div className="flex flex-col">
-      {backdropPath ? (
+      {isTruthy(backdropPath) ? (
         <img
           alt=""
           aria-hidden
@@ -67,7 +70,7 @@ export const MediaPreview = ({
       )}
       <div className="flex items-start gap-3 px-3 pb-3">
         <div className="-mt-16 w-24 shrink-0 border">
-          {posterPath ? (
+          {isTruthy(posterPath) ? (
             <img
               alt=""
               aria-hidden
@@ -83,7 +86,7 @@ export const MediaPreview = ({
         <div className="flex min-w-0 flex-col gap-3 pt-2">
           <div className="flex flex-col gap-0.5">
             <p className="text-sm font-medium text-foreground">{title}</p>
-            {originalTitle && originalTitle !== title ? (
+            {isTruthy(originalTitle) && originalTitle !== title ? (
               <p className="text-muted-foreground">{originalTitle}</p>
             ) : null}
           </div>

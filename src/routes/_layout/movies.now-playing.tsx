@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { isTruthy } from "remeda";
 
 import { MovieList } from "@/components/movie/movie-list";
 import { ListPagination } from "@/components/shared/list-pagination";
@@ -21,7 +22,7 @@ const RouteComponent = () => {
         movies={orEmpty(movies.results).filter(hasId)}
         title={site.pages.nowPlaying.movies.title}
       />
-      {movies.page && movies.total_pages ? (
+      {isTruthy(movies.page) && isTruthy(movies.total_pages) ? (
         <ListPagination page={movies.page} totalPages={movies.total_pages} />
       ) : null}
     </div>

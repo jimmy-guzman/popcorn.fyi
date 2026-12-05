@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { isTruthy } from "remeda";
 
 import {
   Card,
@@ -31,8 +32,8 @@ export const CastList = ({ cast }: CastListProps) => (
       return (
         <li key={person.id}>
           <Link aria-label={name} params={{ id: person.id }} to="/people/$id">
-            <Card className="h-full pt-0 shadow-lg" size="sm">
-              {person.profile_path ? (
+            <Card className="h-full" size="sm">
+              {isTruthy(person.profile_path) ? (
                 <img
                   alt={name}
                   className="aspect-2/3 w-full shrink-0 object-cover"
@@ -43,8 +44,8 @@ export const CastList = ({ cast }: CastListProps) => (
               ) : (
                 <CardImageFallback />
               )}
-              <CardHeader className="gap-2">
-                <CardTitle className="text-base font-medium">{name}</CardTitle>
+              <CardHeader>
+                <CardTitle>{name}</CardTitle>
                 <CardDescription>{character}</CardDescription>
               </CardHeader>
             </Card>

@@ -16,6 +16,6 @@ const getTvProviders = createServerFn({ method: "GET" }).handler(async () => {
 
 export const tvProvidersOptions = () =>
   queryOptions({
-    queryFn: () => getTvProviders(),
+    queryFn: async () => await getTvProviders(),
     queryKey: ["tv", "providers", "list"],
   });

@@ -1,3 +1,5 @@
+import { isTruthy } from "remeda";
+
 import {
   Dialog,
   DialogContent,
@@ -22,7 +24,7 @@ const trailerHeading = (trailer: MediaTrailerDialogProps["trailer"]) => {
 
   const name = trailer.name?.trim();
 
-  if (!name) {
+  if (!isTruthy(name)) {
     return "N/A";
   }
 
@@ -51,7 +53,7 @@ export const MediaTrailerDialog = ({
             Press ESC key or click outside to close.
           </DialogDescription>
         </DialogHeader>
-        {trailer?.key ? (
+        {isTruthy(trailer?.key) ? (
           <iframe
             allow="autoplay; encrypted-media"
             allowFullScreen

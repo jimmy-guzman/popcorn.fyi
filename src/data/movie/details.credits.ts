@@ -20,6 +20,6 @@ const movieCreditsFn = createServerFn({ method: "GET" })
 
 export const movieCreditsOptions = (id: Id) =>
   queryOptions({
-    queryFn: () => movieCreditsFn({ data: id }),
+    queryFn: async () => await movieCreditsFn({ data: id }),
     queryKey: ["movie", "details", id, "credits"],
   });

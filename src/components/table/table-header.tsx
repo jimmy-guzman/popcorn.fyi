@@ -13,14 +13,10 @@ export const TableColumnHeader = <T extends RowData>({
   header: Header<typeof features, T>;
 }) => {
   const sorted = header.column.getIsSorted();
-  const ariaSort = sorted ? ariaSortValues[sorted] : undefined;
+  const ariaSort = sorted === false ? undefined : ariaSortValues[sorted];
 
   return (
-    <TableHead
-      aria-sort={ariaSort}
-      className="capitalize"
-      colSpan={header.colSpan}
-    >
+    <TableHead aria-sort={ariaSort} colSpan={header.colSpan}>
       <div className="min-w-0">
         <TableHeaderContent header={header} />
       </div>

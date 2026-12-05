@@ -16,6 +16,6 @@ const trendingMovieFn = createServerFn({ method: "GET" }).handler(async () => {
 
 export const trendingMoviesOptions = () =>
   queryOptions({
-    queryFn: () => trendingMovieFn(),
+    queryFn: async () => await trendingMovieFn(),
     queryKey: ["trending", "movies"],
   });

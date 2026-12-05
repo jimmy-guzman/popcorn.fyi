@@ -20,6 +20,6 @@ const upcomingMoviesFn = createServerFn({ method: "GET" })
 
 export const moviesUpcomingOptions = (query: Pagination) =>
   queryOptions({
-    queryFn: () => upcomingMoviesFn({ data: query }),
+    queryFn: async () => await upcomingMoviesFn({ data: query }),
     queryKey: ["movie", "list", "upcoming", query],
   });

@@ -29,15 +29,14 @@ export const TableHeaderContent = <T extends RowData>({
 
   const sorted = header.column.getIsSorted();
 
-  const SortIcon = sorted ? sortIcons[sorted] : ArrowUpDownIcon;
+  const SortIcon = sorted === false ? ArrowUpDownIcon : sortIcons[sorted];
 
-  const sortDirectionLabel = sorted
-    ? sortDirectionLabels[sorted]
-    : "not sorted";
+  const sortDirectionLabel =
+    sorted === false ? "not sorted" : sortDirectionLabels[sorted];
 
   return header.column.getCanSort() ? (
     <Button
-      className="-ml-3 h-8 px-3 capitalize"
+      className="-ml-3 h-8"
       onClick={header.column.getToggleSortingHandler()}
       size="sm"
       type="button"
@@ -48,6 +47,6 @@ export const TableHeaderContent = <T extends RowData>({
       <span className="sr-only">{sortDirectionLabel}</span>
     </Button>
   ) : (
-    <span className="capitalize">{headerContent}</span>
+    <span>{headerContent}</span>
   );
 };

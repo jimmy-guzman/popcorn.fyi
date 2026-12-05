@@ -26,7 +26,7 @@ export const tvEpisodeOptions = (
   params: v.InferInput<typeof EpisodePathParamsSchema>,
 ) =>
   queryOptions({
-    queryFn: () => tvEpisodeFn({ data: params }),
+    queryFn: async () => await tvEpisodeFn({ data: params }),
     queryKey: [
       "tv",
       "details",

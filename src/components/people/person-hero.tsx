@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
+import { isTruthy } from "remeda";
 
 import { Button } from "@/components/ui/button";
 
@@ -20,7 +21,7 @@ export const PersonHero = ({ person }: PersonHeroProps) => (
   <MediaBackdropStrip
     aria-label={person.name}
     backdropPath={person.backdrop_path}
-    role={person.backdrop_path ? "img" : undefined}
+    role={isTruthy(person.backdrop_path) ? "img" : undefined}
   >
     <div className="flex w-full justify-end gap-2">
       <MediaType mediaType={person.media_type} />

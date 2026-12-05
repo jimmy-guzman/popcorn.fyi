@@ -8,9 +8,11 @@ import { MovieDiscoverFilters } from "./discover-filters";
 
 const mockGenres = [{ id: 1, name: "Action" }];
 const mockLanguages = [{ english_name: "English", iso_639_1: "en" }];
+
 const mockProviders = [
   { display_priority: 1, provider_id: 2, provider_name: "Netflix" },
 ];
+
 const mockRegions = [{ english_name: "United States", iso_3166_1: "US" }];
 
 const discoverRenderOptions = {

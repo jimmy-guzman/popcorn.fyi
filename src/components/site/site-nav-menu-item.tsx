@@ -1,5 +1,4 @@
 import { useLocation } from "@tanstack/react-router";
-import { cn } from "cn";
 import { ChevronDownIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -24,11 +23,8 @@ const SiteNavCollapsibleMenuItem = ({ item }: { item: GroupedNavItem }) => {
         className="group w-full"
         render={
           <Button
-            className={cn(
-              "w-full justify-between gap-2 font-normal",
-              isActive && "bg-accent text-accent-foreground",
-            )}
-            variant="ghost"
+            className="w-full justify-between"
+            variant={isActive ? "secondary" : "ghost"}
           />
         }
       >

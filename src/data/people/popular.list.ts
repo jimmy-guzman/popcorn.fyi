@@ -20,6 +20,6 @@ const popularPeopleFn = createServerFn({ method: "GET" })
 
 export const peoplePopularOptions = (query: Pagination) =>
   queryOptions({
-    queryFn: () => popularPeopleFn({ data: query }),
+    queryFn: async () => await popularPeopleFn({ data: query }),
     queryKey: ["people", "list", "popular", query],
   });

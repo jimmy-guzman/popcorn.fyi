@@ -8,6 +8,7 @@ import { selectYoutubeTrailer } from "@/lib/tmdb-youtube";
 const RouteComponent = () => {
   const { id } = Route.useParams();
   const navigate = Route.useNavigate();
+
   const { data: trailer } = useSuspenseQuery({
     ...tvVideosOptions(id),
     select: selectYoutubeTrailer,

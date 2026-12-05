@@ -9,7 +9,7 @@ export const selectYoutubeTrailer = ({
   }[];
 }) =>
   results
-    ?.toSorted((a) => (a.official ? -1 : 1))
+    ?.toSorted((a) => (a.official === true ? -1 : 1))
     .find((result) => result.type === "Trailer" && result.site === "YouTube");
 
 export const youtubeVideoUrl = (

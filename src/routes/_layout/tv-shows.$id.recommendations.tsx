@@ -10,6 +10,7 @@ import { hasId } from "@/lib/predicates";
 
 const RouteComponent = () => {
   const { id } = Route.useParams();
+
   const { data: recommendations } = useSuspenseQuery(
     tvRecommendationsOptions(id),
   );

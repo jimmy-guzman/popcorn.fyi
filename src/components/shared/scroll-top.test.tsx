@@ -32,9 +32,7 @@ describe("<ScrollTop />", () => {
   });
 
   it("should scroll back to the top when clicked", async () => {
-    const scrollToSpy = vi
-      .spyOn(globalThis, "scrollTo")
-      .mockReturnValue(undefined);
+    const scrollToSpy = vi.spyOn(globalThis, "scrollTo");
 
     const { user } = await render(<ScrollTop />);
 

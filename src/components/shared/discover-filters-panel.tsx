@@ -23,11 +23,7 @@ export const DiscoverFiltersPanel = ({
     <PopoverTrigger render={<Button variant="outline" />}>
       <SlidersHorizontalIcon data-icon="inline-start" />
       Filters
-      {activeCount > 0 ? (
-        <Badge className="tabular-nums" variant="default">
-          {activeCount}
-        </Badge>
-      ) : null}
+      {activeCount > 0 ? <Badge variant="default">{activeCount}</Badge> : null}
     </PopoverTrigger>
     <PopoverContent
       align="start"

@@ -20,6 +20,6 @@ const tvOnTheAirFn = createServerFn({ method: "GET" })
 
 export const tvOnTheAirOptions = (query: Pagination) =>
   queryOptions({
-    queryFn: () => tvOnTheAirFn({ data: query }),
+    queryFn: async () => await tvOnTheAirFn({ data: query }),
     queryKey: ["tv", "list", "on-the-air", query],
   });

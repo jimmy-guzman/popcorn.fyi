@@ -2,6 +2,7 @@ import { Link, Outlet } from "@tanstack/react-router";
 import { cn } from "cn";
 import { LayersIcon, TvMinimalPlayIcon } from "lucide-react";
 import { Suspense } from "react";
+import { isTruthy } from "remeda";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -48,65 +49,66 @@ interface MovieDetailsProps {
 
 export const MovieDetails = ({ movie }: MovieDetailsProps) => {
   const genres = orEmpty(movie.genres).filter(hasId);
+
   const card = (
     <Card
-      className={cn("min-w-0 flex-1", !movie.poster_path && "md:col-span-2")}
+      className={cn(
+        "min-w-0 flex-1",
+        !isTruthy(movie.poster_path) && "md:col-span-2",
+      )}
     >
-      <CardHeader
-        className={cn(
-          "flex flex-row flex-wrap gap-2 border-0 pb-2",
-          "xl:flex-nowrap xl:justify-end",
-        )}
-      >
-        <MediaRating average={movie.vote_average} />
-        <MediaStatus status={movie.status} />
-        <MediaGenres genres={genres} media="movies" />
+      <CardHeader>
+        <div className="flex flex-wrap gap-2 xl:flex-nowrap xl:justify-end">
+          <MediaRating average={movie.vote_average} />
+          <MediaStatus status={movie.status} />
+          <MediaGenres genres={genres} media="movies" />
+        </div>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4 pt-0">
+      <CardContent>
         <Prose size="lg">
           <h1>{movie.title}</h1>
-          {movie.tagline ? <p>{quote(movie.tagline)}</p> : null}
+          {isTruthy(movie.tagline) ? <p>{quote(movie.tagline)}</p> : null}
           <p>{movie.overview}</p>
         </Prose>
       </CardContent>
-      <CardFooter className="flex flex-wrap justify-center gap-2 border-0 pt-0 md:justify-start">
-        {movie.id ? (
-          <Button
-            className="gap-2"
-            nativeButton={false}
-            render={
-              <Link params={{ id: movie.id }} to="/movies/$id/trailer">
-                <span className="sr-only md:not-sr-only">Trailer</span>
-                <TvMinimalPlayIcon data-icon="inline-end" />
-              </Link>
-            }
-            variant="outline"
-          />
-        ) : null}
-        {movie.id ? (
-          <Suspense fallback={<ExternalLinksSkeleton />}>
-            <ExternalLinks id={movie.id} />
-          </Suspense>
-        ) : null}
-        {movie.belongs_to_collection?.id ? (
-          <Button
-            className="gap-2"
-            nativeButton={false}
-            render={
-              <Link
-                params={{ id: movie.belongs_to_collection.id }}
-                to="/collections/$id"
-              >
-                <span className="sr-only md:not-sr-only">Collection</span>
-                <LayersIcon data-icon="inline-end" />
-              </Link>
-            }
-            variant="outline"
-          />
-        ) : null}
-        {movie.title && movie.id ? (
-          <ShareButton title={movie.title} url={`/movies/${movie.id}`} />
-        ) : null}
+      <CardFooter>
+        <div className="flex w-full flex-wrap justify-center gap-2 md:justify-start">
+          {isTruthy(movie.id) ? (
+            <Button
+              nativeButton={false}
+              render={
+                <Link params={{ id: movie.id }} to="/movies/$id/trailer">
+                  <span className="sr-only md:not-sr-only">Trailer</span>
+                  <TvMinimalPlayIcon data-icon="inline-end" />
+                </Link>
+              }
+              variant="outline"
+            />
+          ) : null}
+          {isTruthy(movie.id) ? (
+            <Suspense fallback={<ExternalLinksSkeleton />}>
+              <ExternalLinks id={movie.id} />
+            </Suspense>
+          ) : null}
+          {isTruthy(movie.belongs_to_collection?.id) ? (
+            <Button
+              nativeButton={false}
+              render={
+                <Link
+                  params={{ id: movie.belongs_to_collection.id }}
+                  to="/collections/$id"
+                >
+                  <span className="sr-only md:not-sr-only">Collection</span>
+                  <LayersIcon data-icon="inline-end" />
+                </Link>
+              }
+              variant="outline"
+            />
+          ) : null}
+          {isTruthy(movie.title) && isTruthy(movie.id) ? (
+            <ShareButton title={movie.title} url={`/movies/${movie.id}`} />
+          ) : null}
+        </div>
       </CardFooter>
     </Card>
   );
@@ -122,10 +124,12 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
       <MediaDetailViewRoot>
         <MediaDetailViewHero
           className={
-            movie.backdrop_path ? "md:-mt-32 xl:-mt-40" : "md:mt-8 xl:mt-12"
+            isTruthy(movie.backdrop_path)
+              ? "md:-mt-32 xl:-mt-40"
+              : "md:mt-8 xl:mt-12"
           }
         >
-          {movie.poster_path ? (
+          {isTruthy(movie.poster_path) ? (
             <MediaDetailViewPoster overlap={Boolean(movie.backdrop_path)}>
               <img
                 alt={movie.title ?? movie.original_title ?? "Movie poster"}
@@ -137,7 +141,7 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
           {card}
         </MediaDetailViewHero>
         <MediaDetailViewContent className="flex flex-col gap-8">
-          {movie.id ? <MovieDetailsTabs id={movie.id} /> : null}
+          {isTruthy(movie.id) ? <MovieDetailsTabs id={movie.id} /> : null}
           <Outlet />
         </MediaDetailViewContent>
       </MediaDetailViewRoot>
