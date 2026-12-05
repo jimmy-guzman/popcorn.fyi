@@ -23,7 +23,7 @@ import { seo } from "@/lib/seo";
 
 import rootCSS from "@/styles/global.css?url";
 
-const applyStoredTheme = `document.documentElement.classList.toggle("dark", localStorage.getItem("${THEME_STORAGE_KEY}") !== "light")`;
+const applyStoredTheme = `try { document.documentElement.classList.toggle("dark", localStorage.getItem("${THEME_STORAGE_KEY}") !== "light") } catch {}`;
 
 const RootNotFound = () => (
   <SiteLayout>

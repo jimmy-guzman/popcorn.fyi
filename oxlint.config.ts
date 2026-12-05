@@ -37,6 +37,8 @@ export default defineConfig({
   ],
   rules: {
     "landmines-style/no-comments": "off",
+    // A catch that only stops a best-effort browser API (like a blocked localStorage) from throwing has nothing else to do.
+    "no-empty": ["error", { allowEmptyCatch: true }],
     "no-warning-comments": ["error", { decoration: ["*"], terms: ["xxx"] }],
   },
 });

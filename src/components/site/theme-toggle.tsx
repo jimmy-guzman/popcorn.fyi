@@ -7,7 +7,9 @@ export const THEME_STORAGE_KEY = "theme";
 const toggleTheme = () => {
   const isDark = document.documentElement.classList.toggle("dark");
 
-  localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+  } catch {}
 };
 
 export const ThemeToggle = () => (

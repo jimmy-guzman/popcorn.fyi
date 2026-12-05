@@ -86,7 +86,7 @@ When changing API client types or OpenAPI inputs, run `pnpm openapi-ts` and ensu
 
 ## Comments
 
-- **No comments other than JSDoc or `TODO`/`FIXME`.** Code should explain itself through naming and structure. Comments drift from the code they describe; the ones worth keeping have a specific purpose (API docs, known gaps).
+- **A comment carries a why, never a what.** JSDoc carries the contract. `TODO` and `FIXME` carry a known gap. A line comment earns its place when it holds reasoning the code cannot: a platform quirk, a race, a measured value, or the rejected alternative sitting one line away. Delete the ones that restate what the line below already says, since those are the ones that drift into lies.
 
 ## Testing
 
