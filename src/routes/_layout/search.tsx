@@ -23,7 +23,7 @@ const RouteComponent = () => {
       />
       {isTruthy(data.page) &&
       isTruthy(data.total_pages) &&
-      data.total_pages > 1 ? (
+      (data.page > 1 || data.total_pages > 1) ? (
         <ListPagination page={data.page} totalPages={data.total_pages} />
       ) : null}
     </div>

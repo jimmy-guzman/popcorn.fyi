@@ -110,7 +110,10 @@ const Home = () => {
           </Prose>
           <ListContent>
             {alsoTrending.map((item) => (
-              <MediaListItem item={item} key={item.id} />
+              <MediaListItem
+                item={item}
+                key={`${item.media_type}-${item.id}`}
+              />
             ))}
           </ListContent>
         </section>

@@ -15,13 +15,13 @@ describe(ListPagination, () => {
   it("should hide 'Previous' button on the first page", async () => {
     await render(<ListPagination page={1} totalPages={5} />);
 
-    expect(screen.queryByLabelText("Previous Page")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Previous page")).not.toBeInTheDocument();
   });
 
   it("should hide 'Next' button on the last page", async () => {
     await render(<ListPagination page={5} totalPages={5} />);
 
-    expect(screen.queryByLabelText("Next Page")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Next page")).not.toBeInTheDocument();
   });
 
   it("should render ellipsis when pagination is large", async () => {

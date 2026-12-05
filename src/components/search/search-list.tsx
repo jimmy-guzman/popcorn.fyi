@@ -29,7 +29,10 @@ export const SearchList = ({ query, results }: SearchListProps) => (
     {results.length > 0 ? (
       <ListContent>
         {results.map((result) => (
-          <MediaListItem item={result} key={result.id} />
+          <MediaListItem
+            item={result}
+            key={`${result.media_type}-${result.id}`}
+          />
         ))}
       </ListContent>
     ) : (
