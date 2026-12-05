@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { isTruthy } from "remeda";
+import { isNonNullish, isTruthy } from "remeda";
 
 import { CardImageFallback } from "@/components/media/card-image-fallback";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +25,7 @@ export const TvEpisodeCard = ({ episode, id, season }: TvEpisodeCardProps) => {
   const meta = [
     isTruthy(episode.air_date) ? date(episode.air_date) : undefined,
     isTruthy(episode.runtime) ? `${episode.runtime} min` : undefined,
-  ].filter(Boolean);
+  ].filter(isTruthy);
 
   return (
     <Link
@@ -54,11 +54,11 @@ export const TvEpisodeCard = ({ episode, id, season }: TvEpisodeCardProps) => {
               {episode.name}
             </h3>
             <div className="flex flex-wrap items-center gap-2">
-              {episode.vote_average === undefined ? null : (
+              {isNonNullish(episode.vote_average) ? (
                 <Badge variant="default">
                   {episode.vote_average.toFixed(1)}
                 </Badge>
-              )}
+              ) : null}
               {meta.length > 0 ? (
                 <span className="text-muted-foreground tabular-nums">
                   {meta.join(" · ")}

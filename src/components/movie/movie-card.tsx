@@ -43,7 +43,7 @@ export const MovieCard = ({ movie }: MovieCardProps) => {
   const title =
     [movie.title, movie.original_title]
       .map((value) => value?.trim())
-      .find((value) => value !== undefined && value !== "") ?? "Untitled movie";
+      .find(isTruthy) ?? "Untitled movie";
 
   return (
     <HoverCard>

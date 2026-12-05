@@ -9,7 +9,7 @@ import { tmdbImageUrl } from "@/lib/tmdb-images";
 import type { features } from "./table-features";
 
 const initials = (label: string) => {
-  const parts = label.trim().split(/\s+/u).filter(Boolean);
+  const parts = label.trim().split(/\s+/u).filter(isTruthy);
 
   if (parts.length >= 2) {
     const first = parts[0]?.[0];

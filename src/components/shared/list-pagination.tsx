@@ -1,4 +1,5 @@
 import { createLink } from "@tanstack/react-router";
+import { clamp } from "remeda";
 
 import {
   Pagination,
@@ -16,8 +17,6 @@ const MAX_TOTAL_PAGES = 500;
 const PaginationRouterLink = createLink(PaginationLink);
 const PaginationRouterPrevious = createLink(PaginationPrevious);
 const PaginationRouterNext = createLink(PaginationNext);
-
-const clampPage = (n: number, max: number) => Math.min(Math.max(n, 1), max);
 
 interface PageSearch {
   page?: number;
@@ -39,11 +38,10 @@ export const ListPagination = ({ page, totalPages }: ListPaginationProps) => {
           <PaginationItem>
             <PaginationRouterPrevious
               aria-label="Previous page"
-              search={(prev: PageSearch) => {
-                const next = page - 1;
-
-                return { ...prev, page: clampPage(next, cappedTotalPages) };
-              }}
+              search={(prev: PageSearch) => ({
+                ...prev,
+                page: clamp(page - 1, { max: cappedTotalPages, min: 1 }),
+              })}
               text=""
               to="."
             />
@@ -74,11 +72,10 @@ export const ListPagination = ({ page, totalPages }: ListPaginationProps) => {
           <PaginationItem>
             <PaginationRouterNext
               aria-label="Next page"
-              search={(prev: PageSearch) => {
-                const next = page + 1;
-
-                return { ...prev, page: clampPage(next, cappedTotalPages) };
-              }}
+              search={(prev: PageSearch) => ({
+                ...prev,
+                page: clamp(page + 1, { max: cappedTotalPages, min: 1 }),
+              })}
               text=""
               to="."
             />

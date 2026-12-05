@@ -81,7 +81,7 @@ const RouteComponent = () => {
                         ? `${season.episode_count} episodes`
                         : undefined,
                     ]
-                      .filter(Boolean)
+                      .filter(isTruthy)
                       .join(" · ")}
                   </CardDescription>
                 </CardHeader>
