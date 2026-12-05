@@ -40,12 +40,12 @@ describe(MediaTrailerDialog, () => {
     );
   });
 
-  it("should display 'No trailer found.' when no trailer is provided", async () => {
+  it("should say there is no trailer when none is provided", async () => {
     const handleClose = vi.fn<() => void>();
 
     await render(<MediaTrailerDialog handleClose={handleClose} />);
 
-    expect(screen.getByText("No trailer found.")).toBeInTheDocument();
+    expect(screen.getByText("No trailer yet")).toBeInTheDocument();
   });
 
   it("should call handleClose when ESC key is pressed", async () => {

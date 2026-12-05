@@ -1,4 +1,5 @@
 import { createLink } from "@tanstack/react-router";
+import { cn } from "cn";
 import { clamp } from "remeda";
 
 import {
@@ -30,23 +31,25 @@ interface ListPaginationProps {
 export const ListPagination = ({ page, totalPages }: ListPaginationProps) => {
   const cappedTotalPages = Math.min(totalPages, MAX_TOTAL_PAGES);
   const pageNumbers = composePageNumbers(page, cappedTotalPages);
+  const isFirstPage = page === 1;
+  const isLastPage = page >= cappedTotalPages;
 
   return (
     <Pagination aria-label="Pagination">
       <PaginationContent>
-        {page === 1 ? null : (
-          <PaginationItem>
-            <PaginationRouterPrevious
-              aria-label="Previous page"
-              search={(prev: PageSearch) => ({
-                ...prev,
-                page: clamp(page - 1, { max: cappedTotalPages, min: 1 }),
-              })}
-              text=""
-              to="."
-            />
-          </PaginationItem>
-        )}
+        <PaginationItem>
+          <PaginationRouterPrevious
+            aria-label="Previous page"
+            className={cn(isFirstPage && "invisible")}
+            disabled={isFirstPage}
+            search={(prev: PageSearch) => ({
+              ...prev,
+              page: clamp(page - 1, { max: cappedTotalPages, min: 1 }),
+            })}
+            text=""
+            to="."
+          />
+        </PaginationItem>
         {pageNumbers.map((pageNum) =>
           pageNum === "ellipsis-before" || pageNum === "ellipsis-after" ? (
             <PaginationItem key={pageNum}>
@@ -68,19 +71,19 @@ export const ListPagination = ({ page, totalPages }: ListPaginationProps) => {
             </PaginationItem>
           ),
         )}
-        {page >= cappedTotalPages ? null : (
-          <PaginationItem>
-            <PaginationRouterNext
-              aria-label="Next page"
-              search={(prev: PageSearch) => ({
-                ...prev,
-                page: clamp(page + 1, { max: cappedTotalPages, min: 1 }),
-              })}
-              text=""
-              to="."
-            />
-          </PaginationItem>
-        )}
+        <PaginationItem>
+          <PaginationRouterNext
+            aria-label="Next page"
+            className={cn(isLastPage && "invisible")}
+            disabled={isLastPage}
+            search={(prev: PageSearch) => ({
+              ...prev,
+              page: clamp(page + 1, { max: cappedTotalPages, min: 1 }),
+            })}
+            text=""
+            to="."
+          />
+        </PaginationItem>
       </PaginationContent>
     </Pagination>
   );

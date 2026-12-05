@@ -25,12 +25,19 @@ interface PersonCardProps {
 }
 
 export const PersonCard = ({ person }: PersonCardProps) => (
-  <Link aria-label={person.name} params={{ id: person.id }} to="/people/$id">
+  <Link
+    aria-label={person.name}
+    className="block h-full outline-none hover:ring-2 hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring"
+    params={{ id: person.id }}
+    to="/people/$id"
+  >
     <Card className="h-full" size="sm">
       {isTruthy(person.profile_path) ? (
         <img
           alt={person.name ?? ""}
           className="aspect-2/3 w-full shrink-0 object-cover"
+          decoding="async"
+          loading="lazy"
           src={tmdbImageUrl(person.profile_path, "w500")}
         />
       ) : (

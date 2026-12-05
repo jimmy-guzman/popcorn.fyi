@@ -36,7 +36,7 @@ export const SiteNavSearchInput = () => {
     const { pathname, search: current } = router.state.location;
     const isOnSearchPath = pathname === "/search";
 
-    if (value === "" || (isOnSearchPath && current.q === value)) {
+    if (value.trim() === "" || (isOnSearchPath && current.q === value)) {
       return;
     }
 
@@ -62,7 +62,10 @@ export const SiteNavSearchInput = () => {
             setQuery(event.target.value);
           }}
           onKeyDown={(event) => {
-            if (event.key === "Enter") {
+            const isSubmit =
+              event.key === "Enter" && !event.nativeEvent.isComposing;
+
+            if (isSubmit && query.trim() !== "") {
               void navigate({
                 replace: router.state.location.pathname === "/search",
                 search: { q: query },

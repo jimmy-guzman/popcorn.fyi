@@ -9,7 +9,6 @@ interface TableGlobalFilterProps {
   setGlobalFilter: (value: string) => void;
 }
 
-/** Toolbar row aligned with shadcn Data Table “Filtering” example. */
 export const TableGlobalFilter = ({
   globalFilter,
   resetGlobalFilter,
@@ -17,12 +16,12 @@ export const TableGlobalFilter = ({
 }: TableGlobalFilterProps) => (
   <div className="flex w-full flex-wrap items-center gap-2">
     <Input
-      aria-label="Global search"
+      aria-label="Filter credits"
       className="max-w-sm"
       onChange={(event) => {
         setGlobalFilter(event.target.value);
       }}
-      placeholder="Search..."
+      placeholder="Filter…"
       type="text"
       value={globalFilter}
     />

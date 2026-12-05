@@ -24,7 +24,7 @@ export const MediaImageGrid = ({
         : "grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5"
     }
   >
-    {images.map((image) => {
+    {images.map((image, index) => {
       if (!isTruthy(image.filePath)) {
         return null;
       }
@@ -37,7 +37,7 @@ export const MediaImageGrid = ({
             target="_blank"
           >
             <img
-              alt={alt}
+              alt={`${alt} ${index + 1}, opens full size in a new tab`}
               className={
                 aspect === "wide"
                   ? "aspect-video w-full object-cover"

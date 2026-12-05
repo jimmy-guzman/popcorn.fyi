@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { TrendingUpIcon } from "lucide-react";
 import { isTruthy, take } from "remeda";
 
 import { MediaListItem } from "@/components/media/media-list-item";
@@ -8,6 +9,13 @@ import { PersonHero } from "@/components/people/person-hero";
 import { ListContent } from "@/components/shared/list-content";
 import { Prose } from "@/components/shared/prose";
 import { TvShowHero } from "@/components/tv/tv-show-hero";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { movieLogoOptions } from "@/data/movie/details.logo";
 import { movieGenresOptions } from "@/data/movie/genres.list";
 import { trendingAllOptions } from "@/data/trending.list";
@@ -87,10 +95,18 @@ const Home = () => {
 
   if (!hero) {
     return (
-      <section className="-mx-4 flex min-h-[calc(100dvh-5rem)] w-[calc(100%+2rem)] items-center justify-center px-4">
-        <p className="text-center text-muted-foreground">
-          Nothing trending right now.
-        </p>
+      <section className="flex min-h-[calc(100dvh-5rem)]">
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <TrendingUpIcon />
+            </EmptyMedia>
+            <EmptyTitle>Nothing trending right now</EmptyTitle>
+            <EmptyDescription>
+              TMDB has no trending titles today. Check back later.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       </section>
     );
   }

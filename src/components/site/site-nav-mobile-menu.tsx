@@ -17,7 +17,7 @@ import { SiteNavMenuItem } from "./site-nav-menu-item";
 export const SiteNavMobileMenu = ({ items }: { items: NavItem[] }) => (
   <Drawer>
     <DrawerTrigger
-      render={<Button className="xl:hidden" size="icon-sm" variant="ghost" />}
+      render={<Button className="xl:hidden" size="icon" variant="ghost" />}
     >
       <span className="sr-only">Open menu</span>
       <MenuIcon aria-hidden />

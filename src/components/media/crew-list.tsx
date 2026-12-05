@@ -23,12 +23,14 @@ interface CrewListProps {
 export const CrewList = ({ crew }: CrewListProps) => (
   <ul
     aria-labelledby="crew"
+    id="crew-list"
     className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4"
   >
     {crew.map((person) => (
       <li key={`${person.id}-${person.job ?? ""}`}>
         <Link
           aria-label={person.name}
+          className="block h-full outline-none hover:ring-2 hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring"
           params={{ id: person.id }}
           to="/people/$id"
         >
@@ -37,6 +39,8 @@ export const CrewList = ({ crew }: CrewListProps) => (
               <img
                 alt={person.name ?? ""}
                 className="aspect-2/3 w-full shrink-0 object-cover"
+                decoding="async"
+                loading="lazy"
                 src={tmdbImageUrl(person.profile_path, "w500")}
               />
             ) : (

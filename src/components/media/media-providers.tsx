@@ -1,15 +1,11 @@
+import { useId } from "react";
 import { capitalize, isTruthy } from "remeda";
 
-import {
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  Table as UITable,
-} from "@/components/ui/table";
+import { Item, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { hasKey } from "@/lib/predicates";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
+
+import { Prose } from "../shared/prose";
 
 interface MediaProvidersProps {
   providers: {
@@ -20,39 +16,45 @@ interface MediaProvidersProps {
   title: "ads" | "buy" | "rent" | "stream";
 }
 
-export const MediaProviders = ({ providers, title }: MediaProvidersProps) => (
-  <div className="flex flex-wrap gap-2">
-    <UITable>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{capitalize(title)}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
+export const MediaProviders = ({ providers, title }: MediaProvidersProps) => {
+  const headingId = useId();
+
+  return (
+    <section
+      aria-labelledby={headingId}
+      className="flex min-w-56 flex-col gap-2"
+    >
+      <Prose size="sm">
+        <h3 id={headingId}>{capitalize(title)}</h3>
+      </Prose>
+      <ul aria-labelledby={headingId} className="flex flex-col gap-2">
         {providers.filter(hasKey("provider_id")).map((provider) => {
           const name = provider.provider_name?.trim();
-          const label = isTruthy(name) ? name : "Unknown provider";
 
           return isTruthy(provider.logo_path) ? (
-            <TableRow key={provider.provider_id}>
-              <TableCell>
-                <div className="flex items-center gap-3">
-                  <div className="size-14 shrink-0 overflow-hidden rounded-xl border border-border">
-                    <img
-                      alt={label}
-                      className="size-full object-cover"
-                      src={tmdbImageUrl(provider.logo_path)}
-                    />
-                  </div>
-                  <div>
-                    <div className="font-bold">{label}</div>
-                  </div>
-                </div>
-              </TableCell>
-            </TableRow>
+            <Item
+              key={provider.provider_id}
+              render={<li />}
+              size="sm"
+              variant="outline"
+            >
+              <ItemMedia variant="image">
+                <img
+                  alt=""
+                  decoding="async"
+                  loading="lazy"
+                  src={tmdbImageUrl(provider.logo_path, "w185")}
+                />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle>
+                  {isTruthy(name) ? name : "Unknown provider"}
+                </ItemTitle>
+              </ItemContent>
+            </Item>
           ) : null;
         })}
-      </TableBody>
-    </UITable>
-  </div>
-);
+      </ul>
+    </section>
+  );
+};

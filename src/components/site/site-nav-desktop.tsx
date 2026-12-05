@@ -1,5 +1,4 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { cn } from "cn";
 
 import {
   NavigationMenu,
@@ -55,17 +54,8 @@ const NavGroupedItem = ({ item }: { item: GroupedNavItem }) => {
             return (
               <li key={sub.to}>
                 <NavigationMenuLink
-                  render={
-                    <Link
-                      activeProps={{
-                        className: cn(
-                          "bg-muted font-medium text-foreground",
-                          "hover:bg-muted focus:bg-muted",
-                        ),
-                      }}
-                      to={sub.to}
-                    />
-                  }
+                  active={isNavSectionActive(pathname, sub.to)}
+                  render={<Link to={sub.to} />}
                 >
                   <SubIcon aria-hidden />
                   <span className="text-nowrap">{sub.title}</span>
