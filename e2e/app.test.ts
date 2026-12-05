@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 const MENU_OPEN_TIMEOUT_MS = 1000;
+const DARK_CLASS = /\bdark\b/u;
 
 /**
  * Opens a nav menu, retrying while the page hydrates: a click that lands
@@ -139,6 +140,23 @@ test.describe("Search", () => {
       .pressSequentially("Marvel");
 
     await expect(page).toHaveTitle('Search results for "Marvel" | popcorn.fyi');
+  });
+});
+
+test.describe("Theme", () => {
+  test("should default to dark", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page.locator("html")).toHaveClass(DARK_CLASS);
+  });
+
+  test("should apply a stored light theme", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("theme", "light");
+    });
+    await page.goto("/");
+
+    await expect(page.locator("html")).not.toHaveClass(DARK_CLASS);
   });
 });
 

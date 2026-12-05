@@ -6,7 +6,7 @@
   "tailwind": {
     "config": "",
     "css": "src/styles/global.css",
-    "baseColor": "mauve",
+    "baseColor": "mist",
     "cssVariables": true,
     "prefix": ""
   },
