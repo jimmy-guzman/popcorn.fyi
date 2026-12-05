@@ -29,6 +29,12 @@ export default defineConfig({
   ],
   jsPlugins: [...shadcn.jsPlugins, ...landmines.jsPlugins],
   options: { typeAware: true },
+  overrides: [
+    {
+      files: ["src/components/icons/**"],
+      rules: { "shadcn/no-raw-colors": "off" },
+    },
+  ],
   rules: {
     "landmines-style/no-comments": "off",
     "no-warning-comments": ["error", { decoration: ["*"], terms: ["xxx"] }],
