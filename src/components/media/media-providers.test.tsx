@@ -3,19 +3,14 @@ import { render, screen } from "@/testing/utils";
 import { MediaProviders } from "./media-providers";
 
 describe(MediaProviders, () => {
-  it("should render without crashing when provided with an empty providers array", async () => {
+  it("should render the heading and no providers for an empty list", async () => {
     await render(<MediaProviders providers={[]} title="buy" />);
 
-    const header = screen.getByRole("columnheader", { name: /buy/iu });
-
-    expect(header).toBeInTheDocument();
-
-    const images = screen.queryAllByRole("img");
-
-    expect(images).toHaveLength(0);
+    expect(screen.getByRole("heading", { name: "Buy" })).toBeInTheDocument();
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
-  it("should render a table row for each provider that has a logo_path", async () => {
+  it("should list each provider that has a logo", async () => {
     const providers = [
       { logo_path: "/logo1.jpg", provider_id: 1, provider_name: "Provider1" },
       { provider_id: 2, provider_name: "Provider2" },
@@ -24,28 +19,21 @@ describe(MediaProviders, () => {
 
     await render(<MediaProviders providers={providers} title="stream" />);
 
-    const images = screen.getAllByRole("img");
-
-    expect(images).toHaveLength(2);
+    expect(screen.getByRole("list", { name: "Stream" }).children).toHaveLength(
+      2,
+    );
+    expect(screen.getByText("Provider1")).toBeInTheDocument();
+    expect(screen.getByText("Provider3")).toBeInTheDocument();
   });
 
-  it("should display the provider's name and render the image with correct alt attribute and src", async () => {
-    const provider = {
-      logo_path: "/netflix.jpg",
-      provider_id: 1,
-      provider_name: "Netflix",
-    };
-
-    await render(<MediaProviders providers={[provider]} title="rent" />);
-
-    expect(screen.getByText("Netflix")).toBeInTheDocument();
-
-    const image = screen.getByRole("img", { name: /netflix/iu });
-
-    expect(image).toBeInTheDocument();
-    expect(image).toHaveAttribute(
-      "src",
-      "https://image.tmdb.org/t/p/original//netflix.jpg",
+  it("should fall back to a generic name when the provider has none", async () => {
+    await render(
+      <MediaProviders
+        providers={[{ logo_path: "/logo.jpg", provider_id: 1 }]}
+        title="rent"
+      />,
     );
+
+    expect(screen.getByText("Unknown provider")).toBeInTheDocument();
   });
 });

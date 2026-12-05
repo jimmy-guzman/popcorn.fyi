@@ -46,16 +46,16 @@ describe(MediaWatch, () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole("columnheader", { name: /stream/iu }),
+      screen.getByRole("heading", { level: 3, name: /stream/iu }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("columnheader", { name: /ads/iu }),
+      screen.getByRole("heading", { level: 3, name: /ads/iu }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("columnheader", { name: /buy/iu }),
+      screen.getByRole("heading", { level: 3, name: /buy/iu }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("columnheader", { name: /rent/iu }),
+      screen.getByRole("heading", { level: 3, name: /rent/iu }),
     ).toBeInTheDocument();
   });
 

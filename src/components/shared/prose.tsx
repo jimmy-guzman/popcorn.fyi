@@ -7,12 +7,12 @@ interface ProseProps {
 }
 
 export const Prose = ({ children, size }: ProseProps) => (
-  <article
+  <div
     className={cn("prose prose-neutral dark:prose-invert", {
       "prose-lg": size === "lg",
       "prose-sm": size === "sm",
     })}
   >
     {children}
-  </article>
+  </div>
 );

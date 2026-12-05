@@ -17,7 +17,7 @@
     "knip": "knip",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "preview": "node .output/server/index.mjs",
+    "preview": "node --env-file-if-exists=.env .output/server/index.mjs",
     "test": "vitest",
     "typecheck": "tsc",
     "openapi-ts": "openapi-ts",

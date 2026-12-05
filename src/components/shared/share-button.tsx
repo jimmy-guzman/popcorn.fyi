@@ -21,11 +21,24 @@ export const ShareButton = ({ title, url }: ShareButtonProps) => {
   const handleShare = async () => {
     const data = { title, url };
 
-    if (navigator.canShare?.(data)) {
-      await navigator.share(data);
-    } else {
-      await navigator.clipboard.writeText(url);
-      toast.add({ title: "Link copied", type: "success" });
+    try {
+      if (navigator.canShare?.(data)) {
+        await navigator.share(data);
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.add({ title: "Link copied", type: "success" });
+      }
+    } catch (error) {
+      // Closing the share sheet rejects with AbortError; that is not a failure.
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+
+      toast.add({
+        description: "Copy the address from your browser instead.",
+        title: "Couldn't share this page",
+        type: "error",
+      });
     }
   };
 

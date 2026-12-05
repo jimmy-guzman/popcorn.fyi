@@ -8,7 +8,13 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 
 import { SearchSchema } from "@/schemas/search";
@@ -16,6 +22,7 @@ import { SearchSchema } from "@/schemas/search";
 import { SiteNavSearchInput } from "./site-nav-search-input";
 
 const SEARCH_LOAD_MS = 200;
+const SEARCH_DEBOUNCE_MS = 500;
 
 const renderAt = async (initialEntry: string) => {
   const rootRoute = createRootRoute({
@@ -148,5 +155,45 @@ describe(SiteNavSearchInput, () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/");
     });
+  });
+
+  it("should stay put when pressing enter on an empty query", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const { router, user } = await renderAt("/");
+
+    await user.type(screen.getByRole("searchbox"), "{Enter}");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
+    });
+
+    expect(router.latestLocation.pathname).toBe("/");
+  });
+
+  it("should stay put when typing only spaces", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const { router, user } = await renderAt("/");
+
+    await user.type(screen.getByRole("searchbox"), "   {Enter}");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
+    });
+
+    expect(router.latestLocation.pathname).toBe("/");
+  });
+
+  it("should not search on enter while composing", async () => {
+    const { router } = await renderAt("/");
+    const input = screen.getByRole("searchbox");
+
+    fireEvent.change(input, { target: { value: "kimi" } });
+    fireEvent.keyDown(input, { isComposing: true, key: "Enter" });
+
+    expect(router.state.location.pathname).toBe("/");
   });
 });

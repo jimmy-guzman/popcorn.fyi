@@ -45,7 +45,9 @@ export const TvShowHero = ({
         <span className="sr-only">{tvShow.name}</span>
       </h1>
     ) : (
-      <h1 className="text-5xl text-pretty lg:text-7xl">{tvShow.name}</h1>
+      <h1 className="text-4xl text-pretty wrap-break-word sm:text-5xl lg:text-7xl">
+        {tvShow.name}
+      </h1>
     )}
     <p className="line-clamp-3 max-w-2xl">{tvShow.overview}</p>
     {genres && genres.length > 0 ? (

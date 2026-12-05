@@ -1,3 +1,4 @@
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { urls } from "@/config/urls";
 
 import { Prose } from "../shared/prose";
@@ -28,7 +29,7 @@ export const MediaWatch = ({ watchProviders }: MediaWatchProps) => (
     </Prose>
 
     {watchProviders?.US ? (
-      <div className="flex flex-col gap-4 md:flex-row">
+      <div className="flex flex-col gap-4 md:flex-row md:flex-wrap">
         {watchProviders.US.flatrate ? (
           <MediaProviders
             providers={watchProviders.US.flatrate}
@@ -49,7 +50,11 @@ export const MediaWatch = ({ watchProviders }: MediaWatchProps) => (
         ) : null}
       </div>
     ) : (
-      <p>No providers available.</p>
+      <Empty>
+        <EmptyHeader>
+          <EmptyDescription>No providers available.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     )}
 
     <aside>

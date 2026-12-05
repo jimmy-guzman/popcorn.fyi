@@ -12,7 +12,9 @@ describe(TableGlobalFilter, () => {
       />,
     );
 
-    expect(screen.getByPlaceholderText("Search...")).toBeInTheDocument();
+    expect(
+      screen.getByRole("textbox", { name: "Filter credits" }),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /reset/iu }),
     ).not.toBeInTheDocument();
@@ -29,7 +31,7 @@ describe(TableGlobalFilter, () => {
       />,
     );
 
-    const input = screen.getByPlaceholderText("Search...");
+    const input = screen.getByRole("textbox", { name: "Filter credits" });
 
     await user.type(input, "test");
 

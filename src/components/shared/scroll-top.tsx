@@ -34,12 +34,12 @@ export const ScrollTop = () => {
 
   return (
     <Button
-      className="fixed right-4 bottom-4 z-40 size-11"
+      className="fixed right-4 bottom-4 z-40"
       onClick={scrollToTop}
-      size="icon"
+      size="icon-lg"
       variant="outline"
     >
-      <ChevronUpIcon />
+      <ChevronUpIcon aria-hidden />
       <span className="sr-only">Scroll to top</span>
     </Button>
   );
