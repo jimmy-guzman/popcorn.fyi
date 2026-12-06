@@ -34,7 +34,12 @@ export default defineConfig({
       reporter: ["text", "json"],
     },
     environment: "happy-dom",
-    exclude: [...configDefaults.exclude, "e2e/*"],
+    exclude: [
+      ...configDefaults.exclude,
+      "e2e/*",
+      ".claude/worktrees/**",
+      ".worktrees/**",
+    ],
     globals: true,
     setupFiles: "./src/testing/setup.tsx",
   },
