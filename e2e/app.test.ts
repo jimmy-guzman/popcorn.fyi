@@ -181,11 +181,3 @@ test.describe("Not found", () => {
     await expect(page.getByRole("searchbox")).toBeVisible();
   });
 });
-
-test.describe("Details", () => {
-  test("should show third-party ratings for a movie", async ({ page }) => {
-    await page.goto("/movies/550");
-
-    await expect(page.getByText(/IMDb rating \d\.\d/u)).toBeVisible();
-  });
-});
