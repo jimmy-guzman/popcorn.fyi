@@ -1,6 +1,8 @@
+import { queryOptions } from "@tanstack/react-query";
 import { delay, http, HttpResponse } from "msw";
 import { useState } from "react";
 
+import type { ExternalIds } from "@/data/external-ids";
 import { movieExternalOptions } from "@/data/movie/details.external";
 import { server } from "@/testing/mocks/server";
 import { render, screen, waitFor } from "@/testing/utils";
@@ -22,6 +24,37 @@ const ToggleLinks = () => {
         Toggle links
       </button>
       {shown && <ExternalLinks options={movieExternalOptions(550)} />}
+    </>
+  );
+};
+
+/** Shows a title's links under a key with an object part. The first title's ids lookup fails and the next title's succeeds. */
+const SwitchLinks = () => {
+  const [id, setId] = useState(550);
+
+  return (
+    <>
+      <button
+        onClick={() => {
+          setId(551);
+        }}
+        type="button"
+      >
+        Show the next title
+      </button>
+      <ExternalLinks
+        options={queryOptions({
+          queryFn: async () =>
+            id === 550
+              ? await Promise.reject(new Error("TMDB responded 500"))
+              : await Promise.resolve({
+                  imdb_url: "https://www.imdb.com/title/tt0137523",
+                  wikidata_id: null,
+                } satisfies ExternalIds),
+          queryKey: ["external", { id }],
+          retry: false,
+        })}
+      />
     </>
   );
 };
@@ -185,6 +218,23 @@ describe(ExternalLinks, () => {
       "href",
       "https://en.wikipedia.org/wiki/Fight_Club",
     );
+  });
+
+  it("should show the next title's links after a failed ids lookup", async () => {
+    const { container, user } = await render(<SwitchLinks />);
+
+    await waitFor(() => {
+      expect(container.querySelector('[data-slot="skeleton"]')).toBeNull();
+    });
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Show the next title" }),
+    );
+
+    await expect(
+      screen.findByRole("link", { name: /imdb/iu }),
+    ).resolves.toHaveAttribute("href", "https://www.imdb.com/title/tt0137523");
   });
 
   it("should render nothing when the external ids lookup fails", async () => {

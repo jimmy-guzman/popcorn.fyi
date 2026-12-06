@@ -1,6 +1,8 @@
+import { queryOptions } from "@tanstack/react-query";
 import { delay, http, HttpResponse } from "msw";
 import { useState } from "react";
 
+import type { Rating } from "@/data/ratings";
 import { movieRatingsOptions } from "@/data/ratings";
 import { server } from "@/testing/mocks/server";
 import { render, screen, waitFor } from "@/testing/utils";
@@ -22,6 +24,36 @@ const ToggleRatings = () => {
         Toggle ratings
       </button>
       {shown && <ExternalRatings options={movieRatingsOptions(550)} />}
+    </>
+  );
+};
+
+/** Shows a title's ratings under a key with an object part. The first title's lookup fails and the next title's succeeds. */
+const SwitchRatings = () => {
+  const [id, setId] = useState(550);
+
+  return (
+    <>
+      <button
+        onClick={() => {
+          setId(551);
+        }}
+        type="button"
+      >
+        Show the next title
+      </button>
+      <ExternalRatings
+        options={queryOptions({
+          queryFn: async () =>
+            id === 550
+              ? await Promise.reject(new Error("MDBList responded 500"))
+              : await Promise.resolve([
+                  { source: "imdb", value: 7.4 },
+                ] satisfies Rating[]),
+          queryKey: ["ratings", { id }],
+          retry: false,
+        })}
+      />
     </>
   );
 };
@@ -108,6 +140,23 @@ describe(ExternalRatings, () => {
 
     await expect(screen.findByRole("listitem")).resolves.toHaveTextContent(
       "IMDb rating 8.8",
+    );
+  });
+
+  it("should show the next title's scores after a failed lookup", async () => {
+    const { container, user } = await render(<SwitchRatings />);
+
+    await waitFor(() => {
+      expect(container.querySelector('[data-slot="skeleton"]')).toBeNull();
+    });
+    expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Show the next title" }),
+    );
+
+    await expect(screen.findByRole("listitem")).resolves.toHaveTextContent(
+      "IMDb rating 7.4",
     );
   });
 
