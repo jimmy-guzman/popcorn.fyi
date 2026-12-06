@@ -2,8 +2,20 @@ import { Link, useRouterState } from "@tanstack/react-router";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-const scrollIntoViewNearest = (node: HTMLElement | null) => {
-  node?.scrollIntoView({ block: "nearest", inline: "nearest" });
+// scrollIntoView also scrolls the page when the tabs sit below the fold, so only the strip scrolls.
+const scrollTabIntoStrip = (tab: HTMLElement | null) => {
+  const strip = tab?.parentElement;
+
+  if (!tab || !strip) {
+    return;
+  }
+
+  const tabBox = tab.getBoundingClientRect();
+  const stripBox = strip.getBoundingClientRect();
+
+  strip.scrollLeft +=
+    Math.min(0, tabBox.left - stripBox.left) +
+    Math.max(0, tabBox.right - stripBox.right);
 };
 
 interface TvShowDetailsTabsProps {
@@ -55,7 +67,7 @@ export const TvShowDetailsTabs = ({ id }: TvShowDetailsTabsProps) => {
   });
 
   const scrollRefFor = (value: string) =>
-    value === tabValue ? scrollIntoViewNearest : undefined;
+    value === tabValue ? scrollTabIntoStrip : undefined;
 
   return (
     <Tabs value={tabValue}>

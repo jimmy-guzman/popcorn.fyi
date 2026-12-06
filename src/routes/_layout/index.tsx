@@ -113,9 +113,7 @@ const Home = () => {
 
   return (
     <div className="flex flex-col gap-8">
-      <section className="-mx-4 w-[calc(100%+2rem)] max-w-none">
-        <TrendingHero hero={hero} />
-      </section>
+      <TrendingHero hero={hero} />
       {alsoTrending.length > 0 ? (
         <section
           aria-labelledby="also-trending"

@@ -12,8 +12,8 @@ const footerProseLinkClassName =
   "text-primary underline-offset-4 transition-colors hover:underline";
 
 export const SiteFooter = () => (
-  <footer className="border-t border-border px-4 py-6 text-sm text-muted-foreground sm:py-8">
-    <div className="flex flex-col gap-6 lg:flex-row lg:items-baseline lg:justify-between">
+  <footer className="border-t border-border text-sm text-muted-foreground">
+    <div className="container mx-auto flex flex-col gap-6 px-4 py-6 sm:py-8 lg:flex-row lg:items-baseline lg:justify-between">
       <div className="flex min-w-0 flex-col gap-4">
         <PopcornIcon className="size-10 shrink-0" />
         <p>

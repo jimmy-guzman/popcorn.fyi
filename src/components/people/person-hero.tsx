@@ -18,7 +18,7 @@ interface PersonHeroProps {
 
 export const PersonHero = ({ person }: PersonHeroProps) => (
   <MediaBackdropStrip backdropPath={person.backdrop_path}>
-    <div className="flex w-full justify-end gap-2">
+    <div className="flex gap-2">
       <MediaType mediaType={person.media_type} />
     </div>
     <h1 className="text-4xl text-pretty wrap-break-word sm:text-5xl lg:text-7xl">
