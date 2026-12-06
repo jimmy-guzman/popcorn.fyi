@@ -256,7 +256,16 @@ test.describe("CDN caching", () => {
     // The show's details load, then the season does not exist on TMDB.
     const response = await request.get("/tv-shows/1399/seasons/99");
 
-    expect(response.status()).toBe(500);
+    expect(response.status()).toBe(404);
+    expect(response.headers()["cache-control"]).toBeUndefined();
+  });
+
+  test("should keep the CDN from caching a title TMDB cannot find", async ({
+    request,
+  }) => {
+    const response = await request.get("/movies/999999999");
+
+    expect(response.status()).toBe(404);
     expect(response.headers()["cache-control"]).toBeUndefined();
   });
 
