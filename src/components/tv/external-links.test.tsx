@@ -1,5 +1,8 @@
+import { http, HttpResponse } from "msw";
+
 import { urls } from "@/config/urls";
-import { render, screen } from "@/testing/utils";
+import { server } from "@/testing/mocks/server";
+import { render, screen, waitFor } from "@/testing/utils";
 
 import { TVShowExternalLinks } from "./external-links";
 
@@ -49,5 +52,20 @@ describe(TVShowExternalLinks, () => {
     const link = await screen.findByRole("link", { name: /imdb/iu });
 
     expect(link).toHaveAttribute("href", `${urls.imdb}/title/tt16311594`);
+  });
+
+  it("should render nothing when the lookup fails", async () => {
+    server.use(
+      http.get(
+        "*/_serverFn/*",
+        () => new HttpResponse("Wikidata responded 500", { status: 500 }),
+      ),
+    );
+
+    const { container } = await render(<TVShowExternalLinks id={64} />);
+
+    await waitFor(() => {
+      expect(container).toBeEmptyDOMElement();
+    });
   });
 });

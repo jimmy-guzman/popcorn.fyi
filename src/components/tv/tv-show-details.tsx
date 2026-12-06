@@ -1,10 +1,8 @@
 import { Link, Outlet } from "@tanstack/react-router";
 import { cn } from "cn";
 import { TvMinimalPlayIcon } from "lucide-react";
-import { Suspense } from "react";
 import { isTruthy } from "remeda";
 
-import { ExternalLinksSkeleton } from "@/components/shared/external-links";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -94,11 +92,7 @@ export const TVShowDetails = ({ tvShow }: TVShowDetailsProps) => {
               Trailer <TvMinimalPlayIcon data-icon="inline-end" />
             </Link>
           ) : null}
-          {isTruthy(tvShow.id) ? (
-            <Suspense fallback={<ExternalLinksSkeleton />}>
-              <TVShowExternalLinks id={tvShow.id} />
-            </Suspense>
-          ) : null}
+          {isTruthy(tvShow.id) ? <TVShowExternalLinks id={tvShow.id} /> : null}
           {isTruthy(tvShow.name) ? (
             <ShareButton title={tvShow.name} url={`/tv-shows/${tvShow.id}`} />
           ) : null}
