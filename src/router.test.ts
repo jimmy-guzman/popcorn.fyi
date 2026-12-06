@@ -16,7 +16,7 @@ describe(getRouter, () => {
   it("should not prefetch third-party movie data when a movie page is preloaded", async () => {
     const router = getRouter();
 
-    await router.preloadRoute({ to: "/movies/$id", params: { id: "550" } });
+    await router.preloadRoute({ to: "/movies/$id", params: { id: 550 } });
 
     const { queryClient } = router.options.context;
 
@@ -31,7 +31,7 @@ describe(getRouter, () => {
   it("should prefetch third-party movie data when a movie page is visited", async () => {
     const router = getRouter();
 
-    await router.navigate({ to: "/movies/$id", params: { id: "550" } });
+    await router.navigate({ to: "/movies/$id", params: { id: 550 } });
 
     const { queryClient } = router.options.context;
 
@@ -46,7 +46,7 @@ describe(getRouter, () => {
   it("should not prefetch third-party tv data when a tv show page is preloaded", async () => {
     const router = getRouter();
 
-    await router.preloadRoute({ to: "/tv-shows/$id", params: { id: "1399" } });
+    await router.preloadRoute({ to: "/tv-shows/$id", params: { id: 1399 } });
 
     const { queryClient } = router.options.context;
 
@@ -61,7 +61,7 @@ describe(getRouter, () => {
   it("should prefetch third-party tv data when a tv show page is visited", async () => {
     const router = getRouter();
 
-    await router.navigate({ to: "/tv-shows/$id", params: { id: "1399" } });
+    await router.navigate({ to: "/tv-shows/$id", params: { id: 1399 } });
 
     const { queryClient } = router.options.context;
 
@@ -76,7 +76,7 @@ describe(getRouter, () => {
   it("should not prefetch third-party person data when a person page is preloaded", async () => {
     const router = getRouter();
 
-    await router.preloadRoute({ to: "/people/$id", params: { id: "287" } });
+    await router.preloadRoute({ to: "/people/$id", params: { id: 287 } });
 
     const { queryClient } = router.options.context;
 
@@ -88,7 +88,7 @@ describe(getRouter, () => {
   it("should prefetch third-party person data when a person page is visited", async () => {
     const router = getRouter();
 
-    await router.navigate({ to: "/people/$id", params: { id: "287" } });
+    await router.navigate({ to: "/people/$id", params: { id: 287 } });
 
     const { queryClient } = router.options.context;
 
