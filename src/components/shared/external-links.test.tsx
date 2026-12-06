@@ -26,6 +26,25 @@ const ToggleLinks = () => {
   );
 };
 
+/** Shows the links under one key, then under a different key that `join("/")` flattens to the same string. */
+const SwitchLinks = () => {
+  const [queryKey, setQueryKey] = useState(["external/movie", 550]);
+
+  return (
+    <>
+      <button
+        onClick={() => {
+          setQueryKey(["external", "movie/550"]);
+        }}
+        type="button"
+      >
+        Change the query key
+      </button>
+      <ExternalLinks options={{ ...movieExternalOptions(550), queryKey }} />
+    </>
+  );
+};
+
 describe(ExternalLinks, () => {
   it("should link to Wikipedia and IMDb", async () => {
     await render(<ExternalLinks options={movieExternalOptions(550)} />, {
@@ -185,6 +204,39 @@ describe(ExternalLinks, () => {
       "href",
       "https://en.wikipedia.org/wiki/Fight_Club",
     );
+  });
+
+  it("should look up the ids again when the query key changes after a failed lookup", async () => {
+    let tmdbResponds = false;
+
+    server.use(
+      http.get("*/_serverFn/*", () =>
+        tmdbResponds
+          ? HttpResponse.json({
+              result: {
+                imdb_url: "https://www.imdb.com/title/tt0137523",
+                wikidata_id: null,
+              },
+            })
+          : new HttpResponse("TMDB responded 500", { status: 500 }),
+      ),
+    );
+
+    const { container, user } = await render(<SwitchLinks />);
+
+    await waitFor(() => {
+      expect(container.querySelector('[data-slot="skeleton"]')).toBeNull();
+    });
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+
+    tmdbResponds = true;
+    await user.click(
+      screen.getByRole("button", { name: "Change the query key" }),
+    );
+
+    await expect(
+      screen.findByRole("link", { name: /imdb/iu }),
+    ).resolves.toHaveAttribute("href", "https://www.imdb.com/title/tt0137523");
   });
 
   it("should render nothing when the external ids lookup fails", async () => {

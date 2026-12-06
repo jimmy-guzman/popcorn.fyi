@@ -1,9 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
+import type { QueryKey, UseSuspenseQueryOptions } from "@tanstack/react-query";
+import {
+  hashKey,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import { CatchBoundary } from "@tanstack/react-router";
 import { PopcornIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { Suspense } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import type { movieRatingsOptions, Rating } from "@/data/ratings";
+import type { Rating } from "@/data/ratings";
 
 const sourceLabels = {
   imdb: {
@@ -31,23 +38,19 @@ const sourceLabels = {
   { format: (value: number) => string; icon: ReactNode; name: string }
 >;
 
-interface ExternalRatingsProps {
-  // Movie and TV ratings options share one type, so the movie factory stands in for both.
-  options: ReturnType<typeof movieRatingsOptions>;
+interface ExternalRatingsProps<TQueryKey extends QueryKey> {
+  options: UseSuspenseQueryOptions<Rating[], Error, Rating[], TQueryKey>;
 }
 
-/**
- * Third-party scores for a title. Ratings supplement the page, so a failed
- * lookup renders nothing instead of reaching the route's error boundary.
- */
-export const ExternalRatings = ({ options }: ExternalRatingsProps) => {
-  const { data, isPending } = useQuery(options);
+const renderNothing = () => null;
 
-  if (isPending) {
-    return <Skeleton className="h-5 w-40" />;
-  }
+const RatingsList = <TQueryKey extends QueryKey>({
+  options,
+}: ExternalRatingsProps<TQueryKey>) => {
+  // With useQuery, a lookup that finished between the server render and hydration showed scores where the server HTML held a skeleton, and hydration failed. Suspending makes the server stream the scores instead.
+  const { data } = useSuspenseQuery(options);
 
-  if (data === undefined || data.length === 0) {
+  if (data.length === 0) {
     return null;
   }
 
@@ -70,5 +73,30 @@ export const ExternalRatings = ({ options }: ExternalRatingsProps) => {
         </li>
       ))}
     </ul>
+  );
+};
+
+/**
+ * Third-party scores for a title. Ratings supplement the page, so a failed
+ * lookup renders nothing instead of reaching the route's error boundary.
+ */
+export const ExternalRatings = <TQueryKey extends QueryKey>({
+  options,
+}: ExternalRatingsProps<TQueryKey>) => {
+  const queryClient = useQueryClient();
+
+  return (
+    <CatchBoundary
+      errorComponent={renderNothing}
+      getResetKey={() => hashKey(options.queryKey)}
+      onCatch={() => {
+        // A suspense query rethrows a cached error on mount instead of refetching, so the failure is dropped for the next visit to try again.
+        queryClient.removeQueries({ queryKey: options.queryKey });
+      }}
+    >
+      <Suspense fallback={<Skeleton className="h-5 w-40" />}>
+        <RatingsList options={options} />
+      </Suspense>
+    </CatchBoundary>
   );
 };
