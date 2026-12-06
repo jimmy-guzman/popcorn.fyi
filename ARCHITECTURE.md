@@ -18,6 +18,8 @@ popcorn.fyi is a read-only, server-rendered TanStack Start app over the TMDB, Wi
 
 Only `src/data/` imports `src/integrations/`. Components and routes reach the APIs through the query options `src/data/` exports.
 
+The TMDB client throws the router's `notFound()` for a TMDB 404, so a page for an id TMDB does not know answers 404.
+
 API calls run inside server functions, so `TMDB_API_TOKEN` and `MDBLIST_API_KEY` stay on the server. `src/env.ts` declares them as server variables and validates them.
 
 A server function validates its input with a schema from `src/schemas/` before calling an API. Generated clients, `src/components/ui/`, and `src/routeTree.gen.ts` change only through regeneration.
