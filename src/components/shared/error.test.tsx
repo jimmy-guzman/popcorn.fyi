@@ -18,21 +18,4 @@ describe("Error", () => {
       screen.getByRole("button", { name: "Try again" }),
     ).toBeInTheDocument();
   });
-
-  it("should show not found when TMDB cannot find the resource", async () => {
-    await render(
-      <ErrorComponent
-        error={{
-          status_code: 34,
-          status_message: "The resource you requested could not be found.",
-          success: false,
-        }}
-        reset={vi.fn<() => void>()}
-      />,
-    );
-
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Page not found" }),
-    ).toBeInTheDocument();
-  });
 });

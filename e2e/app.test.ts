@@ -214,6 +214,17 @@ test.describe("Not found", () => {
     ).toBeVisible();
     await expect(page.getByRole("searchbox")).toBeVisible();
   });
+
+  test("should keep the site nav for a title TMDB cannot find", async ({
+    page,
+  }) => {
+    await page.goto("/movies/999999999");
+
+    await expect(
+      page.getByRole("main").getByRole("heading", { name: "Page not found" }),
+    ).toBeVisible();
+    await expect(page.getByRole("searchbox")).toBeVisible();
+  });
 });
 
 test.describe("CDN caching", () => {
@@ -256,7 +267,16 @@ test.describe("CDN caching", () => {
     // The show's details load, then the season does not exist on TMDB.
     const response = await request.get("/tv-shows/1399/seasons/99");
 
-    expect(response.status()).toBe(500);
+    expect(response.status()).toBe(404);
+    expect(response.headers()["cache-control"]).toBeUndefined();
+  });
+
+  test("should keep the CDN from caching a title TMDB cannot find", async ({
+    request,
+  }) => {
+    const response = await request.get("/movies/999999999");
+
+    expect(response.status()).toBe(404);
     expect(response.headers()["cache-control"]).toBeUndefined();
   });
 
