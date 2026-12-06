@@ -5,6 +5,7 @@ import * as v from "valibot";
 
 import { TVShowDetails } from "@/components/tv/tv-show-details";
 import { site } from "@/config/site";
+import { prefetchExternalLinks } from "@/data/external-ids";
 import { tvRatingsOptions } from "@/data/ratings";
 import { tvDetailsOptions } from "@/data/tv/details";
 import { tvExternalOptions } from "@/data/tv/details.external";
@@ -32,7 +33,10 @@ export const Route = createFileRoute("/_layout/tv-shows/$id")({
 
     // A hover preload would spend rate-limited MDBList and Wikidata requests on a page nobody opened.
     if (!preload) {
-      void context.queryClient.query(tvExternalOptions(id)).catch(noop);
+      void prefetchExternalLinks(
+        context.queryClient,
+        tvExternalOptions(id),
+      ).catch(noop);
       void context.queryClient.query(tvRatingsOptions(id)).catch(noop);
     }
 

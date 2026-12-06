@@ -1,9 +1,7 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { cn } from "cn";
-import { Suspense } from "react";
 import { isNonNullish, isTruthy } from "remeda";
 
-import { ExternalLinksSkeleton } from "@/components/shared/external-links";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -12,6 +10,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { personExternalOptions } from "@/data/people/details.external";
 import { date } from "@/lib/date";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 
@@ -22,9 +21,9 @@ import {
   MediaDetailViewPoster,
   MediaDetailViewRoot,
 } from "../media/media-detail-view";
+import { ExternalLinks } from "../shared/external-links";
 import { Prose } from "../shared/prose";
 import { ShareButton } from "../shared/share-button";
-import { PersonExternalLinks } from "./external-links";
 
 interface PersonDetailsProps {
   person: {
@@ -112,9 +111,7 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
       <CardFooter>
         <div className="flex w-full flex-wrap gap-2">
           {isTruthy(person.id) ? (
-            <Suspense fallback={<ExternalLinksSkeleton />}>
-              <PersonExternalLinks id={person.id} />
-            </Suspense>
+            <ExternalLinks options={personExternalOptions(person.id)} />
           ) : null}
           {isTruthy(person.name) && isTruthy(person.id) ? (
             <ShareButton title={person.name} url={`/people/${person.id}`} />

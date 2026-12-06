@@ -1,10 +1,8 @@
 import { Link, Outlet } from "@tanstack/react-router";
 import { cn } from "cn";
 import { TvMinimalPlayIcon } from "lucide-react";
-import { Suspense } from "react";
 import { isTruthy } from "remeda";
 
-import { ExternalLinksSkeleton } from "@/components/shared/external-links";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -13,6 +11,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { tvRatingsOptions } from "@/data/ratings";
+import { tvExternalOptions } from "@/data/tv/details.external";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 import { quote } from "@/lib/string";
@@ -29,9 +28,9 @@ import {
 import { MediaGenres } from "../media/media-genres";
 import { MediaRating } from "../media/media-rating";
 import { MediaStatus } from "../media/media-status";
+import { ExternalLinks } from "../shared/external-links";
 import { Prose } from "../shared/prose";
 import { ShareButton } from "../shared/share-button";
-import { TVShowExternalLinks } from "./external-links";
 import { TvShowDetailsTabs } from "./tv-show-details-tabs";
 
 interface TVShowDetailsProps {
@@ -95,9 +94,7 @@ export const TVShowDetails = ({ tvShow }: TVShowDetailsProps) => {
             </Link>
           ) : null}
           {isTruthy(tvShow.id) ? (
-            <Suspense fallback={<ExternalLinksSkeleton />}>
-              <TVShowExternalLinks id={tvShow.id} />
-            </Suspense>
+            <ExternalLinks options={tvExternalOptions(tvShow.id)} />
           ) : null}
           {isTruthy(tvShow.name) ? (
             <ShareButton title={tvShow.name} url={`/tv-shows/${tvShow.id}`} />
