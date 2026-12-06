@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 
 import { server } from "@/testing/mocks/server";
+import { waitFor } from "@/testing/utils";
 
 import { getRouter } from "./router";
 
@@ -35,12 +36,17 @@ describe(getRouter, () => {
 
     const { queryClient } = router.options.context;
 
-    expect(
-      queryClient.getQueryState(["movie", "details", 550, "ratings"]),
-    ).toBeDefined();
-    expect(
-      queryClient.getQueryState(["movie", "details", 550, "external"]),
-    ).toBeDefined();
+    await waitFor(() => {
+      expect(
+        queryClient.getQueryState(["movie", "details", 550, "ratings"])?.status,
+      ).toBe("success");
+    });
+    await waitFor(() => {
+      expect(
+        queryClient.getQueryState(["movie", "details", 550, "external"])
+          ?.status,
+      ).toBe("success");
+    });
   });
 
   it("should prefetch third-party movie data when a preloaded movie page is visited", async () => {
@@ -51,12 +57,17 @@ describe(getRouter, () => {
 
     const { queryClient } = router.options.context;
 
-    expect(
-      queryClient.getQueryState(["movie", "details", 550, "ratings"]),
-    ).toBeDefined();
-    expect(
-      queryClient.getQueryState(["movie", "details", 550, "external"]),
-    ).toBeDefined();
+    await waitFor(() => {
+      expect(
+        queryClient.getQueryState(["movie", "details", 550, "ratings"])?.status,
+      ).toBe("success");
+    });
+    await waitFor(() => {
+      expect(
+        queryClient.getQueryState(["movie", "details", 550, "external"])
+          ?.status,
+      ).toBe("success");
+    });
   });
 
   it("should not prefetch third-party tv data when a tv show page is preloaded", async () => {
@@ -81,12 +92,16 @@ describe(getRouter, () => {
 
     const { queryClient } = router.options.context;
 
-    expect(
-      queryClient.getQueryState(["tv", "details", 1399, "ratings"]),
-    ).toBeDefined();
-    expect(
-      queryClient.getQueryState(["tv", "details", 1399, "external"]),
-    ).toBeDefined();
+    await waitFor(() => {
+      expect(
+        queryClient.getQueryState(["tv", "details", 1399, "ratings"])?.status,
+      ).toBe("success");
+    });
+    await waitFor(() => {
+      expect(
+        queryClient.getQueryState(["tv", "details", 1399, "external"])?.status,
+      ).toBe("success");
+    });
   });
 
   it("should not prefetch third-party person data when a person page is preloaded", async () => {
@@ -108,8 +123,11 @@ describe(getRouter, () => {
 
     const { queryClient } = router.options.context;
 
-    expect(
-      queryClient.getQueryState(["person", "details", 287, "external"]),
-    ).toBeDefined();
+    await waitFor(() => {
+      expect(
+        queryClient.getQueryState(["person", "details", 287, "external"])
+          ?.status,
+      ).toBe("success");
+    });
   });
 });
