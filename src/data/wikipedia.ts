@@ -38,8 +38,10 @@ const wikipediaFn = createServerFn({ method: "GET" })
   .validator(WikidataIdSchema)
   .handler(async ({ data }) => await getWikipediaUrl(data));
 
+// Wikidata rate-limits, and a retry sent straight after a 429 lands inside the same limit. A failure hides only the Wikipedia link, and the next visit looks it up again.
 export const wikipediaOptions = (wikidataId: string) =>
   queryOptions({
     queryFn: async () => await wikipediaFn({ data: wikidataId }),
     queryKey: ["wikipedia", wikidataId],
+    retry: false,
   });
