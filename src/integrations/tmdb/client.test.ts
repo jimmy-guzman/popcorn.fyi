@@ -9,7 +9,7 @@ import { server } from "@/testing/mocks/server";
 import tmdbClient from "./client";
 import { movieDetails } from "./gen/sdk.gen";
 
-describe(tmdbClient, () => {
+describe("TMDB client", () => {
   it("should throw not found when TMDB cannot find the resource", async () => {
     server.use(
       http.get("https://api.themoviedb.org/3/movie/999999999", () =>
