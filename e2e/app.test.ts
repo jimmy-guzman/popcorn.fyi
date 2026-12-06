@@ -250,6 +250,16 @@ test.describe("CDN caching", () => {
     expect(response.headers()["cache-control"]).toBeUndefined();
   });
 
+  test("should keep the CDN from caching a page that failed after a server function succeeded", async ({
+    request,
+  }) => {
+    // The show's details load, then the season does not exist on TMDB.
+    const response = await request.get("/tv-shows/1399/seasons/99");
+
+    expect(response.status()).toBe(500);
+    expect(response.headers()["cache-control"]).toBeUndefined();
+  });
+
   test("should keep the CDN from caching a missing page", async ({
     request,
   }) => {
