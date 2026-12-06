@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 const MENU_OPEN_TIMEOUT_MS = 1000;
+const SEARCH_DEBOUNCE_MS = 500;
 
 // The headers a browser's same-origin server function call sends, which the CSRF middleware requires.
 const serverFnHeaders = {
@@ -181,6 +182,23 @@ test.describe("Search", () => {
     releaseScripts(undefined);
 
     await expect(page).toHaveTitle('Search results for "Marvel" | popcorn.fyi');
+  });
+
+  test("should clear the search box after leaving a search opened directly", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.goto("/search?q=Marvel");
+    // A click before hydration loads Home from the server, which mounts a fresh search box.
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("link", { name: "popcorn.fyi" }).click();
+    await expect(page).toHaveTitle("popcorn.fyi");
+    await page.clock.runFor(SEARCH_DEBOUNCE_MS);
+
+    await expect(
+      page.getByRole("searchbox", { name: "Search movies and TV shows" }),
+    ).toHaveValue("");
+    await expect(page).toHaveTitle("popcorn.fyi");
   });
 });
 
