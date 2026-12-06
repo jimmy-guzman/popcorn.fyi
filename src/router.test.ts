@@ -8,7 +8,7 @@ import { getRouter } from "./router";
 describe(getRouter, () => {
   beforeEach(() => {
     server.use(
-      http.all("*/_serverFn/*", () =>
+      http.get("*/_serverFn/*", () =>
         HttpResponse.json({ result: { id: 1, name: "Title", title: "Title" } }),
       ),
     );
