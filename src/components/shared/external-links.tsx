@@ -1,5 +1,9 @@
 import type { QueryKey, UseSuspenseQueryOptions } from "@tanstack/react-query";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  hashKey,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { CatchBoundary } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { isTruthy } from "remeda";
@@ -99,7 +103,7 @@ export const ExternalLinks = <TQueryKey extends QueryKey>({
 }: ExternalLinksProps<TQueryKey>) => (
   <CatchBoundary
     errorComponent={renderNothing}
-    getResetKey={() => options.queryKey.join("/")}
+    getResetKey={() => hashKey(options.queryKey)}
   >
     <Suspense fallback={<ExternalLinksSkeleton />}>
       <ExternalLinksList options={options} />

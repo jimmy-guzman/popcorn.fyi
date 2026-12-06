@@ -1,5 +1,9 @@
 import type { QueryKey, UseSuspenseQueryOptions } from "@tanstack/react-query";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  hashKey,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { CatchBoundary } from "@tanstack/react-router";
 import { PopcornIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -84,7 +88,7 @@ export const ExternalRatings = <TQueryKey extends QueryKey>({
   return (
     <CatchBoundary
       errorComponent={renderNothing}
-      getResetKey={() => options.queryKey.join("/")}
+      getResetKey={() => hashKey(options.queryKey)}
       onCatch={() => {
         // A suspense query rethrows a cached error on mount instead of refetching, so the failure is dropped for the next visit to try again.
         queryClient.removeQueries({ queryKey: options.queryKey });
