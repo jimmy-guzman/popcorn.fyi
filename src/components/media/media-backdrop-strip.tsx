@@ -6,22 +6,14 @@ import { tmdbImageUrl } from "@/lib/tmdb-images";
 
 interface MediaBackdropStripProps {
   backdropPath?: null | string;
-  /** Break out of `main` horizontal padding (`p-4`). */
-  bleed?: boolean;
-  /** Applied to the bleed wrapper when `bleed` is true (e.g. `hidden md:block` on detail pages). */
-  bleedClassName?: string;
   children?: ReactNode;
   className?: string;
-  innerClassName?: string;
 }
 
 const MediaBackdropStrip = ({
   backdropPath,
-  bleed = false,
-  bleedClassName,
   children,
   className,
-  innerClassName,
 }: MediaBackdropStripProps) => {
   const hasBackdrop = Boolean(backdropPath);
   const showShell = hasBackdrop || Boolean(children);
@@ -32,17 +24,14 @@ const MediaBackdropStrip = ({
 
   const isHeroContent = Boolean(children);
 
-  const inner = (
+  return (
     <div
       className={cn(
-        "relative w-full overflow-hidden bg-muted",
-        isHeroContent && "min-h-[70dvh]",
-        !isHeroContent && hasBackdrop && "min-h-[calc(100dvh-5rem)]",
-        isHeroContent
-          ? "flex flex-col items-center justify-center rounded px-4 py-12 text-center sm:px-8 sm:py-16"
-          : "rounded",
+        // overflow-clip, not overflow-hidden: a scroll container loses aspect-ratio's content-based min height, so taller hero content would be cut off instead of growing the box.
+        "relative aspect-video w-full overflow-clip rounded bg-muted",
+        isHeroContent &&
+          "flex flex-col items-center justify-end px-4 py-12 text-center sm:px-8 sm:py-16",
         className,
-        innerClassName,
       )}
     >
       {isTruthy(backdropPath) ? (
@@ -56,40 +45,16 @@ const MediaBackdropStrip = ({
       {hasBackdrop ? (
         <div
           aria-hidden
-          className={cn(
-            "absolute inset-0",
-            isHeroContent
-              ? "bg-linear-to-t from-black/80 via-black/50 to-black/25"
-              : "bg-black/25",
-          )}
+          className="absolute inset-0 bg-linear-to-t from-background via-background/70 to-transparent sm:via-30% sm:to-60% sm:dark:via-50% sm:dark:to-100%"
         />
       ) : null}
       {isTruthy(children) ? (
-        <div
-          className={cn(
-            "relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center gap-5",
-            hasBackdrop
-              ? "dark text-foreground [&_h1]:drop-shadow-md [&_p]:drop-shadow-md"
-              : "text-foreground",
-          )}
-        >
+        <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center gap-5 text-foreground">
           {children}
         </div>
       ) : null}
     </div>
   );
-
-  if (bleed) {
-    return (
-      <div
-        className={cn("-mx-4 w-[calc(100%+2rem)] max-w-none", bleedClassName)}
-      >
-        {inner}
-      </div>
-    );
-  }
-
-  return inner;
 };
 
 export { MediaBackdropStrip };

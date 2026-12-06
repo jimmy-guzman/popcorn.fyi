@@ -51,8 +51,20 @@ const movieDetailTabs = [
   },
 ] as const;
 
-const scrollIntoViewNearest = (node: HTMLElement | null) => {
-  node?.scrollIntoView({ block: "nearest", inline: "nearest" });
+// scrollIntoView also scrolls the page when the tabs sit below the fold, so only the strip scrolls.
+const scrollTabIntoStrip = (tab: HTMLElement | null) => {
+  const strip = tab?.parentElement;
+
+  if (!tab || !strip) {
+    return;
+  }
+
+  const tabBox = tab.getBoundingClientRect();
+  const stripBox = strip.getBoundingClientRect();
+
+  strip.scrollLeft +=
+    Math.min(0, tabBox.left - stripBox.left) +
+    Math.max(0, tabBox.right - stripBox.right);
 };
 
 export const MovieDetailsTabs = ({ id }: MovieDetailsTabsProps) => {
@@ -76,7 +88,7 @@ export const MovieDetailsTabs = ({ id }: MovieDetailsTabsProps) => {
           <TabsTrigger
             key={tab.value}
             nativeButton={false}
-            ref={tab.value === tabValue ? scrollIntoViewNearest : undefined}
+            ref={tab.value === tabValue ? scrollTabIntoStrip : undefined}
             render={<Link params={{ id }} resetScroll={false} to={tab.to} />}
             value={tab.value}
           >

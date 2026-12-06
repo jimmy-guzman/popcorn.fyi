@@ -13,12 +13,10 @@ export const MediaDetailViewRoot = ({
 
 interface MediaDetailViewBackdropProps {
   backdropPath?: null | string;
-  className?: string;
 }
 
 export const MediaDetailViewBackdrop = ({
   backdropPath,
-  className,
 }: MediaDetailViewBackdropProps) => {
   if (!isTruthy(backdropPath)) {
     return null;
@@ -27,8 +25,7 @@ export const MediaDetailViewBackdrop = ({
   return (
     <MediaBackdropStrip
       backdropPath={backdropPath}
-      bleed
-      bleedClassName={cn("hidden md:block", className)}
+      className="hidden md:block"
     />
   );
 };
@@ -38,7 +35,10 @@ export const MediaDetailViewHero = ({
   className,
   ...props
 }: ComponentProps<"div">) => (
-  <div className={cn("container md:px-16 xl:px-32", className)} {...props}>
+  <div
+    className={cn("container mx-auto md:px-16 xl:px-32", className)}
+    {...props}
+  >
     <div className="grid gap-4 md:grid-cols-[auto_1fr] md:gap-10 xl:gap-16">
       {children}
     </div>
@@ -70,7 +70,7 @@ export const MediaDetailViewContent = ({
 }: ComponentProps<"div">) => (
   <div
     className={cn(
-      "container mt-4 md:mt-8 md:px-16 xl:mt-12 xl:px-32",
+      "container mx-auto mt-4 md:mt-8 md:px-16 xl:mt-12 xl:px-32",
       className,
     )}
     {...props}

@@ -30,7 +30,7 @@ export const MovieHero = ({
   movie,
 }: MovieHeroProps) => (
   <MediaBackdropStrip backdropPath={movie.backdrop_path}>
-    <div className="flex w-full justify-end gap-2">
+    <div className="flex gap-2">
       {isTrending === true && <TrendingBadge />}
       <MediaType mediaType={movie.media_type} />
     </div>
