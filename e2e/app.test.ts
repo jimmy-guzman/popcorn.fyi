@@ -273,6 +273,39 @@ test.describe("Movie details", () => {
   });
 });
 
+test.describe("Person credits", () => {
+  test("should filter credits with text typed before the page hydrates", async ({
+    page,
+  }) => {
+    const { promise: typed, resolve: releaseScripts } =
+      Promise.withResolvers<undefined>();
+
+    await page.route("**/*.js", async (route) => {
+      await typed;
+      await route.continue();
+    });
+    await page.goto("/people/287/credits", { waitUntil: "commit" });
+
+    const filter = page
+      .getByRole("textbox", { name: "Filter credits" })
+      .first();
+
+    await filter.pressSequentially("Fight Club");
+    releaseScripts(undefined);
+
+    await expect(page.getByRole("button", { name: "Reset" })).toBeVisible();
+    await expect(filter).toHaveValue("Fight Club");
+    await expect(
+      page
+        .getByRole("table")
+        .first()
+        .locator("tbody")
+        .getByRole("row")
+        .filter({ hasNotText: "Fight Club" }),
+    ).toHaveCount(0);
+  });
+});
+
 test.describe("CDN caching", () => {
   test("should let the CDN cache a page", async ({ request }) => {
     const response = await request.get("/movies/550");
