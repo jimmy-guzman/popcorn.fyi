@@ -24,14 +24,17 @@ export const Route = createFileRoute("/_layout/tv-shows/$id")({
   params: {
     parse: (params) => v.parse(PathParamsSchema, params),
   },
-  loader: async ({ context, params: { id } }) => {
+  loader: async ({ context, params: { id }, preload }) => {
     const data = await context.queryClient.query({
       ...tvDetailsOptions(id),
       staleTime: "static",
     });
 
-    void context.queryClient.query(tvExternalOptions(id)).catch(noop);
-    void context.queryClient.query(tvRatingsOptions(id)).catch(noop);
+    // A hover preload would spend rate-limited MDBList and Wikidata requests on a page nobody opened.
+    if (!preload) {
+      void context.queryClient.query(tvExternalOptions(id)).catch(noop);
+      void context.queryClient.query(tvRatingsOptions(id)).catch(noop);
+    }
 
     return {
       seo: {

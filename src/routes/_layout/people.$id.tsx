@@ -23,13 +23,16 @@ export const Route = createFileRoute("/_layout/people/$id")({
   params: {
     parse: (params) => v.parse(PathParamsSchema, params),
   },
-  loader: async ({ context, params: { id } }) => {
+  loader: async ({ context, params: { id }, preload }) => {
     const data = await context.queryClient.query({
       ...personDetailsOptions(id),
       staleTime: "static",
     });
 
-    void context.queryClient.query(personExternalOptions(id)).catch(noop);
+    // A hover preload would spend rate-limited Wikidata requests on a page nobody opened.
+    if (!preload) {
+      void context.queryClient.query(personExternalOptions(id)).catch(noop);
+    }
 
     return {
       seo: {
