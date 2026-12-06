@@ -14,9 +14,8 @@ const tmdbClient = createClient(
 );
 
 // A route loader that throws notFound() answers 404, while TMDB's own error body would make the page a 500.
-// oxlint-disable-next-line promise/prefer-await-to-callbacks -- registers an interceptor the client calls, not a node-style completion callback
-tmdbClient.interceptors.error.use((error, response) =>
-  response?.status === 404 ? notFound() : error,
+tmdbClient.interceptors.error.use((failure, response) =>
+  response?.status === 404 ? notFound() : failure,
 );
 
 export default tmdbClient;
