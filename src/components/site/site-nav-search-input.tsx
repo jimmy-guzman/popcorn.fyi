@@ -1,6 +1,6 @@
 import { useMatch, useNavigate, useRouter } from "@tanstack/react-router";
 import { SearchIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isNonNullish } from "remeda";
 import { useDebounce } from "use-debounce";
 
@@ -21,6 +21,17 @@ export const SiteNavSearchInput = () => {
   const router = useRouter();
   const isOnSearch = isNonNullish(match);
   const [wasOnSearch, setWasOnSearch] = useState(isOnSearch);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Hydration keeps text typed before React loaded but fires no onChange for it.
+  useEffect(() => {
+    const input = inputRef.current;
+
+    // Copying an unchanged value leaves a queued update that React replays after the leave-search reset.
+    if (input && input.value !== input.defaultValue) {
+      setQuery(input.value);
+    }
+  }, []);
 
   if (wasOnSearch !== isOnSearch) {
     setWasOnSearch(isOnSearch);
@@ -74,6 +85,7 @@ export const SiteNavSearchInput = () => {
             }
           }}
           placeholder="Search…"
+          ref={inputRef}
           type="search"
           value={query}
         />
