@@ -51,10 +51,13 @@ describe(getRatings, () => {
       http.get("https://api.mdblist.com/tmdb/movie/552/", () =>
         HttpResponse.json(
           { error: "Daily API limit exceeded!" },
-          { status: 429 },
+          { headers: { "Retry-After": "60" }, status: 429 },
         ),
       ),
     );
+    onTestFinished(async () => {
+      await getCache({ namespace: "mdblist" }).delete("cooldown");
+    });
 
     await expect(getRatings({ id: 552, mediaType: "movie" })).rejects.toThrow(
       expect.objectContaining({
@@ -62,6 +65,35 @@ describe(getRatings, () => {
         message: "MDBList responded 429",
       }),
     );
+  });
+
+  it("should not look up another title until MDBList's Retry-After passes", async () => {
+    const requested = vi.fn<() => void>();
+
+    server.use(
+      http.get("https://api.mdblist.com/tmdb/movie/556/", () =>
+        HttpResponse.json(
+          { error: "Daily API limit exceeded!" },
+          { headers: { "Retry-After": "60" }, status: 429 },
+        ),
+      ),
+      http.get("https://api.mdblist.com/tmdb/movie/557/", () => {
+        requested();
+
+        return HttpResponse.json({ ratings: [{ source: "imdb", value: 7.7 }] });
+      }),
+    );
+    onTestFinished(async () => {
+      await getCache({ namespace: "mdblist" }).delete("cooldown");
+    });
+
+    await expect(getRatings({ id: 556, mediaType: "movie" })).rejects.toThrow(
+      "MDBList responded 429",
+    );
+    await expect(getRatings({ id: 557, mediaType: "movie" })).rejects.toThrow(
+      "MDBList is rate limited",
+    );
+    expect(requested).not.toHaveBeenCalled();
   });
 
   it("should look a title up once while its scores are cached", async () => {

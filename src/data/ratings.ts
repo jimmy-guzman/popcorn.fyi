@@ -18,6 +18,13 @@ const MdblistRatingsSchema = v.array(
   }),
 );
 
+const RetryAfterSchema = v.pipe(
+  v.string(),
+  v.toNumber(),
+  v.integer(),
+  v.minValue(1),
+);
+
 const RatingsSchema = v.array(
   v.object({
     source: v.picklist(sources),
@@ -57,7 +64,7 @@ const parseRatingsResponse = ({
 
 /**
  * Looks up a title's scores, reusing a cached result for a day. Throws when
- * MDBList fails.
+ * MDBList fails, and without calling it while a 429's Retry-After is running.
  */
 export const getRatings = createServerOnlyFn(
   async ({ id, mediaType }: v.InferOutput<typeof RatingsInputSchema>) => {
@@ -70,16 +77,30 @@ export const getRatings = createServerOnlyFn(
       return hit.output;
     }
 
-    const ratings = parseRatingsResponse(
-      await rootRetrieve({
-        client: mdblistClient,
-        path: {
-          media_id: String(id),
-          media_provider: "tmdb",
-          media_type: mediaType,
-        },
-      }),
-    );
+    // MDBList rate limits the account, not the title, so one 429 pauses every uncached lookup until Retry-After passes.
+    if (isNonNullish(await cache.get("cooldown"))) {
+      throw new Error("MDBList is rate limited until Retry-After passes");
+    }
+
+    const result = await rootRetrieve({
+      client: mdblistClient,
+      path: {
+        media_id: String(id),
+        media_provider: "tmdb",
+        media_type: mediaType,
+      },
+    });
+
+    if (result.response?.status === 429) {
+      await cache.set("cooldown", true, {
+        ttl: v.parse(
+          RetryAfterSchema,
+          result.response.headers.get("Retry-After"),
+        ),
+      });
+    }
+
+    const ratings = parseRatingsResponse(result);
 
     // One MDBList account allows 1,000 requests a day, so each title is looked up about once a day per region.
     await cache.set(key, ratings, { ttl: 86_400 });
