@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 const MENU_OPEN_TIMEOUT_MS = 1000;
+const SEARCH_DEBOUNCE_MS = 500;
 
 // The headers a browser's same-origin server function call sends, which the CSRF middleware requires.
 const serverFnHeaders = {
@@ -164,16 +165,40 @@ test.describe("Top Rated", () => {
 });
 
 test.describe("Search", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/");
-  });
+  test("should search with text typed before the page hydrates", async ({
+    page,
+  }) => {
+    const { promise: typed, resolve: releaseScripts } =
+      Promise.withResolvers<undefined>();
 
-  test("should search", async ({ page }) => {
+    await page.route("**/*.js", async (route) => {
+      await typed;
+      await route.continue();
+    });
+    await page.goto("/", { waitUntil: "commit" });
     await page
       .getByRole("searchbox", { name: "Search movies and TV shows" })
       .pressSequentially("Marvel");
+    releaseScripts(undefined);
 
     await expect(page).toHaveTitle('Search results for "Marvel" | popcorn.fyi');
+  });
+
+  test("should clear the search box after leaving a search opened directly", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.goto("/search?q=Marvel");
+    // A click before hydration loads Home from the server, which mounts a fresh search box.
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("link", { name: "popcorn.fyi" }).click();
+    await expect(page).toHaveTitle("popcorn.fyi");
+    await page.clock.runFor(SEARCH_DEBOUNCE_MS);
+
+    await expect(
+      page.getByRole("searchbox", { name: "Search movies and TV shows" }),
+    ).toHaveValue("");
+    await expect(page).toHaveTitle("popcorn.fyi");
   });
 });
 
