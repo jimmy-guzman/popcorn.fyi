@@ -132,7 +132,7 @@ export const getRatings = createServerOnlyFn(
 
     const ratings = parseRatingsResponse(result);
 
-    // One MDBList account allows 1,000 requests a day, so each title is looked up about once a day per region.
+    // MDBList caps each account's requests per day, and the cap varies by supporter tier, so each title is looked up about once a day per region.
     await cache.set(key, ratings, { ttl: 86_400 });
 
     return ratings;
