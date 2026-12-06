@@ -1,3 +1,4 @@
+import type { QueryKey, UseSuspenseQueryOptions } from "@tanstack/react-query";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { CatchBoundary } from "@tanstack/react-router";
 import { Suspense } from "react";
@@ -5,12 +6,11 @@ import { isTruthy } from "remeda";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { movieExternalOptions } from "@/data/movie/details.external";
+import type { ExternalIds } from "@/data/external-ids";
 import { wikipediaOptions } from "@/data/wikipedia";
 
-interface ExternalLinksProps {
-  // Movie, TV, and person external ids options share one shape, so the movie factory stands in for all three.
-  options: ReturnType<typeof movieExternalOptions>;
+interface ExternalLinksProps<TQueryKey extends QueryKey> {
+  options: UseSuspenseQueryOptions<ExternalIds, Error, ExternalIds, TQueryKey>;
 }
 
 const renderNothing = () => null;
@@ -45,7 +45,9 @@ const WikipediaLink = ({ wikidataId }: { wikidataId: string }) => {
   );
 };
 
-const ExternalLinksList = ({ options }: ExternalLinksProps) => {
+const ExternalLinksList = <TQueryKey extends QueryKey>({
+  options,
+}: ExternalLinksProps<TQueryKey>) => {
   const queryClient = useQueryClient();
   const { data } = useSuspenseQuery(options);
   const wikidataId = data.wikidata_id;
@@ -92,7 +94,9 @@ const ExternalLinksList = ({ options }: ExternalLinksProps) => {
  * supplement the page, so a failed lookup renders nothing instead of reaching
  * the route's error boundary.
  */
-export const ExternalLinks = ({ options }: ExternalLinksProps) => (
+export const ExternalLinks = <TQueryKey extends QueryKey>({
+  options,
+}: ExternalLinksProps<TQueryKey>) => (
   <CatchBoundary
     errorComponent={renderNothing}
     getResetKey={() => options.queryKey.join("/")}

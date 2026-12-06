@@ -13,7 +13,7 @@ export const ExternalIdsSchema = v.object({
   wikidata_id: v.nullish(v.string()),
 });
 
-type ExternalIds = v.InferOutput<typeof ExternalIdsSchema>;
+export type ExternalIds = v.InferOutput<typeof ExternalIdsSchema>;
 
 /**
  * Queries a movie's, TV show's, or person's external ids, then the Wikipedia
