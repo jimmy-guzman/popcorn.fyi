@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 
+import { wikipediaOptions } from "@/data/wikipedia";
 import { server } from "@/testing/mocks/server";
 import { waitFor } from "@/testing/utils";
 
@@ -165,6 +166,25 @@ describe(getRouter, () => {
     await router.navigate({ params: { id: 550 }, to: "/movies/$id" });
 
     expect(requests).toHaveLength(2);
+  });
+
+  it("should not retry a Wikipedia lookup when Wikidata fails", async () => {
+    const requests: string[] = [];
+
+    server.use(
+      http.get("*/_serverFn/*", ({ request }) => {
+        requests.push(request.url);
+
+        return HttpResponse.text("Wikidata responded 429", { status: 500 });
+      }),
+    );
+
+    const { queryClient } = getRouter().options.context;
+
+    await expect(
+      queryClient.query(wikipediaOptions("Q190050")),
+    ).rejects.toThrow("Wikidata responded 429");
+    expect(requests).toHaveLength(1);
   });
 
   it("should prefetch the Wikipedia article when a movie page is visited", async () => {
