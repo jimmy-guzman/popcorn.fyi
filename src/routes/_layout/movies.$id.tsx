@@ -7,6 +7,7 @@ import { MovieDetails } from "@/components/movie/movie-details";
 import { site } from "@/config/site";
 import { movieDetailsOptions } from "@/data/movie/details";
 import { movieExternalOptions } from "@/data/movie/details.external";
+import { movieRatingsOptions } from "@/data/ratings";
 import { seo } from "@/lib/seo";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 import { PathParamsSchema } from "@/schemas/path-params";
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/_layout/movies/$id")({
     });
 
     void context.queryClient.query(movieExternalOptions(id)).catch(noop);
+    void context.queryClient.query(movieRatingsOptions(id)).catch(noop);
 
     return {
       seo: {

@@ -76,6 +76,7 @@ jobs:
       - name: 🧪 Run End-to-End Tests
         run: pnpm turbo e2e -- --project=chromium
         env:
+          MDBLIST_API_KEY: ${{ secrets.MDBLIST_API_KEY }}
           TMDB_API_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
 
       - name: 🗃️ Upload Playwright Report

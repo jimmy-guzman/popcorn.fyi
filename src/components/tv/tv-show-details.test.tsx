@@ -1,3 +1,6 @@
+import { http, HttpResponse } from "msw";
+
+import { server } from "@/testing/mocks/server";
 import { render, screen } from "@/testing/utils";
 
 import { TVShowDetails } from "./tv-show-details";
@@ -15,6 +18,12 @@ const tvShow = {
 };
 
 describe("<TVShowDetails />", () => {
+  beforeEach(() => {
+    server.use(
+      http.get("*/_serverFn/*", () => HttpResponse.json({ result: [] })),
+    );
+  });
+
   it("should render the TV show title as a heading", async () => {
     await render(<TVShowDetails tvShow={tvShow} />, {
       queryData: [[["tv", "details", 200, "external"], {}]],

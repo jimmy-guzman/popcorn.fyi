@@ -5,6 +5,7 @@ import * as v from "valibot";
 
 import { TVShowDetails } from "@/components/tv/tv-show-details";
 import { site } from "@/config/site";
+import { tvRatingsOptions } from "@/data/ratings";
 import { tvDetailsOptions } from "@/data/tv/details";
 import { tvExternalOptions } from "@/data/tv/details.external";
 import { seo } from "@/lib/seo";
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/_layout/tv-shows/$id")({
     });
 
     void context.queryClient.query(tvExternalOptions(id)).catch(noop);
+    void context.queryClient.query(tvRatingsOptions(id)).catch(noop);
 
     return {
       seo: {

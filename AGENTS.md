@@ -42,7 +42,7 @@ Actionable future work belongs in GitHub issues. Check for an existing issue fir
 
 ## Boundaries between units
 
-- **Depend on abstractions you pass in, not concretions you reach for.** Keep API access at the boundaries described in `ARCHITECTURE.md`. Server functions in `src/data/` call TMDB and Wikidata through the generated clients; components read through the query options `src/data/` exports. Test at the network boundary with MSW.
+- **Depend on abstractions you pass in, not concretions you reach for.** Keep API access at the boundaries described in `ARCHITECTURE.md`. Server functions in `src/data/` call TMDB, Wikidata, and MDBList through the generated clients; components read through the query options `src/data/` exports. Test at the network boundary with MSW.
 
 - **Hide what varies behind a stable surface.** Keep implementation details, data shapes, and library choices private to their module. Expose the narrowest interface callers need.
 
@@ -66,7 +66,7 @@ Actionable future work belongs in GitHub issues. Check for an existing issue fir
 
 - **TMDB returns `null` for fields its OpenAPI types mark optional.** Check them with remeda's `isNonNullish`, or `isTruthy` when `""` or `0` also means absent, never with `!== undefined` alone.
 
-- **Fail loud, never default silently.** Do not paper over missing or invalid data with fallback values, coalescing defaults, or swallowed exceptions. Parse and reject bad input where it enters, so the failure names its cause on the first line of the stack trace. Server functions validate their input with a valibot schema from `src/schemas/`. A route loader's best-effort prefetch is the exception, and swallows its failure with `.catch(noop)` so the page still renders.
+- **Fail loud, never default silently.** Do not paper over missing or invalid data with fallback values, coalescing defaults, or swallowed exceptions. Parse and reject bad input where it enters, so the failure names its cause on the first line of the stack trace. Server functions validate their input with a valibot schema from `src/schemas/`. A route loader's best-effort prefetch is one exception, and swallows its failure with `.catch(noop)` so the page still renders. A component that shows supplementary third-party data, like the ratings on a detail page, is the other, and renders nothing when its query fails.
 
 - **Await promises inside `async` functions and catch failures with `try/catch`, never with `.catch`.** One construct catches a synchronous throw and a rejection alike, and a callback that cannot be `async` calls one that is. The best-effort prefetch above is the exception.
 

@@ -12,11 +12,13 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
+import { tvRatingsOptions } from "@/data/ratings";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 import { quote } from "@/lib/string";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 
+import { ExternalRatings } from "../media/external-ratings";
 import {
   MediaDetailViewBackdrop,
   MediaDetailViewContent,
@@ -59,12 +61,15 @@ export const TVShowDetails = ({ tvShow }: TVShowDetailsProps) => {
     >
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <MediaRating
               average={tvShow.vote_average}
               count={tvShow.vote_count}
             />
-          </span>
+            {isTruthy(tvShow.id) ? (
+              <ExternalRatings options={tvRatingsOptions(tvShow.id)} />
+            ) : null}
+          </div>
           <div className="flex flex-wrap gap-2">
             <MediaStatus status={tvShow.status} />
             <MediaGenres genres={genres} media="tv-shows" />

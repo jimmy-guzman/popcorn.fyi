@@ -16,3 +16,7 @@ comment:
   behavior: default
   require_changes: false
   require_head: true
+
+ignore:
+  - "src/integrations/*/gen/**"
+  - "src/routeTree.gen.ts"
