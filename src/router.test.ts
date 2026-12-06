@@ -166,4 +166,67 @@ describe(getRouter, () => {
 
     expect(requests).toHaveLength(2);
   });
+
+  it("should prefetch the Wikipedia article when a movie page is visited", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () =>
+        HttpResponse.json({
+          result: { id: 550, title: "Fight Club", wikidata_id: "Q190050" },
+        }),
+      ),
+    );
+    const router = getRouter();
+
+    await router.navigate({ to: "/movies/$id", params: { id: 550 } });
+
+    const { queryClient } = router.options.context;
+
+    await waitFor(() => {
+      expect(queryClient.getQueryState(["wikipedia", "Q190050"])?.status).toBe(
+        "success",
+      );
+    });
+  });
+
+  it("should prefetch the Wikipedia article when a tv show page is visited", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () =>
+        HttpResponse.json({
+          result: { id: 1399, name: "Game of Thrones", wikidata_id: "Q23572" },
+        }),
+      ),
+    );
+    const router = getRouter();
+
+    await router.navigate({ to: "/tv-shows/$id", params: { id: 1399 } });
+
+    const { queryClient } = router.options.context;
+
+    await waitFor(() => {
+      expect(queryClient.getQueryState(["wikipedia", "Q23572"])?.status).toBe(
+        "success",
+      );
+    });
+  });
+
+  it("should prefetch the Wikipedia article when a person page is visited", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () =>
+        HttpResponse.json({
+          result: { id: 287, name: "Brad Pitt", wikidata_id: "Q35332" },
+        }),
+      ),
+    );
+    const router = getRouter();
+
+    await router.navigate({ to: "/people/$id", params: { id: 287 } });
+
+    const { queryClient } = router.options.context;
+
+    await waitFor(() => {
+      expect(queryClient.getQueryState(["wikipedia", "Q35332"])?.status).toBe(
+        "success",
+      );
+    });
+  });
 });

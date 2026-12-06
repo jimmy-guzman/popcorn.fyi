@@ -7,6 +7,7 @@ import { PersonDetails } from "@/components/people/person-details";
 import { site } from "@/config/site";
 import { personDetailsOptions } from "@/data/people/details";
 import { personExternalOptions } from "@/data/people/details.external";
+import { wikipediaOptions } from "@/data/wikipedia";
 import { seo } from "@/lib/seo";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 import { PathParamsSchema } from "@/schemas/path-params";
@@ -31,7 +32,14 @@ export const Route = createFileRoute("/_layout/people/$id")({
 
     // A hover preload would spend rate-limited Wikidata requests on a page nobody opened.
     if (!preload) {
-      void context.queryClient.query(personExternalOptions(id)).catch(noop);
+      void context.queryClient
+        .query(personExternalOptions(id))
+        .then(async ({ wikidata_id: wikidataId }) =>
+          isTruthy(wikidataId)
+            ? await context.queryClient.query(wikipediaOptions(wikidataId))
+            : null,
+        )
+        .catch(noop);
     }
 
     return {
