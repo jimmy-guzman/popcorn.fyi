@@ -5,10 +5,10 @@ import * as v from "valibot";
 
 import { MovieDetails } from "@/components/movie/movie-details";
 import { site } from "@/config/site";
+import { prefetchExternalLinks } from "@/data/external-ids";
 import { movieDetailsOptions } from "@/data/movie/details";
 import { movieExternalOptions } from "@/data/movie/details.external";
 import { movieRatingsOptions } from "@/data/ratings";
-import { wikipediaOptions } from "@/data/wikipedia";
 import { seo } from "@/lib/seo";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 import { PathParamsSchema } from "@/schemas/path-params";
@@ -34,14 +34,10 @@ export const Route = createFileRoute("/_layout/movies/$id")({
 
     // A hover preload would spend rate-limited MDBList and Wikidata requests on a page nobody opened.
     if (!preload) {
-      void context.queryClient
-        .query(movieExternalOptions(id))
-        .then(async ({ wikidata_id: wikidataId }) =>
-          isTruthy(wikidataId)
-            ? await context.queryClient.query(wikipediaOptions(wikidataId))
-            : null,
-        )
-        .catch(noop);
+      void prefetchExternalLinks(
+        context.queryClient,
+        movieExternalOptions(id),
+      ).catch(noop);
       void context.queryClient.query(movieRatingsOptions(id)).catch(noop);
     }
 
