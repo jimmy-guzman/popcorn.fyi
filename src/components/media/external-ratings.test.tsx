@@ -1,10 +1,30 @@
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
+import { useState } from "react";
 
 import { movieRatingsOptions } from "@/data/ratings";
 import { server } from "@/testing/mocks/server";
 import { render, screen, waitFor } from "@/testing/utils";
 
 import { ExternalRatings } from "./external-ratings";
+
+/** Mounts the ratings, and unmounts and remounts them under the same query client. */
+const ToggleRatings = () => {
+  const [shown, setShown] = useState(true);
+
+  return (
+    <>
+      <button
+        onClick={() => {
+          setShown((value) => !value);
+        }}
+        type="button"
+      >
+        Toggle ratings
+      </button>
+      {shown && <ExternalRatings options={movieRatingsOptions(550)} />}
+    </>
+  );
+};
 
 describe(ExternalRatings, () => {
   it("should render each score with its source name", async () => {
@@ -61,6 +81,52 @@ describe(ExternalRatings, () => {
 
     await waitFor(() => {
       expect(container).toBeEmptyDOMElement();
+    });
+  });
+
+  it("should look up the scores again when they show after a failed lookup", async () => {
+    let mdblistResponds = false;
+
+    server.use(
+      http.get("*/_serverFn/*", () =>
+        mdblistResponds
+          ? HttpResponse.json({ result: [{ source: "imdb", value: 8.8 }] })
+          : new HttpResponse("MDBList responded 500", { status: 500 }),
+      ),
+    );
+
+    const { container, user } = await render(<ToggleRatings />);
+
+    await waitFor(() => {
+      expect(container.querySelector('[data-slot="skeleton"]')).toBeNull();
+    });
+    expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+
+    mdblistResponds = true;
+    await user.click(screen.getByRole("button", { name: "Toggle ratings" }));
+    await user.click(screen.getByRole("button", { name: "Toggle ratings" }));
+
+    await expect(screen.findByRole("listitem")).resolves.toHaveTextContent(
+      "IMDb rating 8.8",
+    );
+  });
+
+  it("should show a placeholder while the scores load", async () => {
+    server.use(
+      http.get("*/_serverFn/*", async () => {
+        await delay("infinite");
+      }),
+    );
+
+    const { container } = await render(
+      <ExternalRatings options={movieRatingsOptions(550)} />,
+    );
+
+    // The skeleton is decorative and has no role or label to query by.
+    await waitFor(() => {
+      expect(container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(
+        1,
+      );
     });
   });
 });
