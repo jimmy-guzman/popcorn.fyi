@@ -1,6 +1,7 @@
 // @vitest-environment node
 // getWikipediaUrl is server-only, so under happy-dom the Start plugin swaps it for a stub that throws.
 
+import { getCache } from "@vercel/functions";
 import { http, HttpResponse } from "msw";
 
 import { server } from "@/testing/mocks/server";
@@ -82,8 +83,8 @@ describe(getWikipediaUrl, () => {
           return HttpResponse.json({
             enwiki: {
               badges: [],
-              title: "Fight Club",
-              url: "https://en.wikipedia.org/wiki/Fight_Club",
+              title: "Se7en",
+              url: "https://en.wikipedia.org/wiki/Se7en",
             },
           });
         },
@@ -93,9 +94,34 @@ describe(getWikipediaUrl, () => {
     await getWikipediaUrl("Q190054");
 
     await expect(getWikipediaUrl("Q190054")).resolves.toBe(
-      "https://en.wikipedia.org/wiki/Fight_Club",
+      "https://en.wikipedia.org/wiki/Se7en",
     );
     expect(requests).toBe(1);
+  });
+
+  it("should look an item up again when its cached sitelinks are in an older shape", async () => {
+    await getCache({ namespace: "wikidata" }).set(
+      "Q190056",
+      "https://en.wikipedia.org/wiki/Fight_Club",
+    );
+
+    server.use(
+      http.get(
+        "https://www.wikidata.org/w/rest.php/wikibase/v1/entities/items/Q190056/sitelinks",
+        () =>
+          HttpResponse.json({
+            enwiki: {
+              badges: [],
+              title: "Alien (film)",
+              url: "https://en.wikipedia.org/wiki/Alien_(film)",
+            },
+          }),
+      ),
+    );
+
+    await expect(getWikipediaUrl("Q190056")).resolves.toBe(
+      "https://en.wikipedia.org/wiki/Alien_(film)",
+    );
   });
 
   it("should ask Wikidata again after a failed lookup", async () => {

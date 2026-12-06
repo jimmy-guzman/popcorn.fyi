@@ -35,33 +35,24 @@ const fetchSitelinks = async (wikidataId: string) => {
 };
 
 /**
- * Looks up an item's sitelinks, reusing a cached result for a week. Throws
- * when Wikidata fails, and caches nothing then.
- */
-const lookUpSitelinks = async (wikidataId: string) => {
-  const cache = getCache({ namespace: "wikidata" });
-  const hit = v.safeParse(SitelinksSchema, await cache.get(wikidataId));
-
-  // Entries outlive deploys, so one written in an older shape is looked up again and overwritten.
-  if (hit.success) {
-    return hit.output;
-  }
-
-  const sitelinks = await fetchSitelinks(wikidataId);
-
-  // Server rendering calls this in-process, past the CDN, and an item's articles rarely change.
-  await cache.set(wikidataId, sitelinks, { ttl: 604_800 });
-
-  return sitelinks;
-};
-
-/**
- * Looks up the English Wikipedia article for a Wikidata item. Returns `null`
- * when the item has no English article, and throws when Wikidata fails.
+ * Looks up the English Wikipedia article for a Wikidata item, reusing the
+ * item's cached sitelinks for a week. Returns `null` when the item has no
+ * English article, and throws when Wikidata fails.
  */
 export const getWikipediaUrl = createServerOnlyFn(
   async (wikidataId: string) => {
-    const sitelinks = await lookUpSitelinks(wikidataId);
+    const cache = getCache({ namespace: "wikidata" });
+    const hit = v.safeParse(SitelinksSchema, await cache.get(wikidataId));
+
+    // Entries outlive deploys, so one written in an older shape is looked up again and overwritten.
+    if (hit.success) {
+      return hit.output.enwiki?.url ?? null;
+    }
+
+    const sitelinks = await fetchSitelinks(wikidataId);
+
+    // Server rendering calls this in-process, past the CDN, and an item's articles rarely change.
+    await cache.set(wikidataId, sitelinks, { ttl: 604_800 });
 
     return sitelinks.enwiki?.url ?? null;
   },
