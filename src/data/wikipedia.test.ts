@@ -25,4 +25,43 @@ describe(getWikipediaUrl, () => {
       "https://en.wikipedia.org/wiki/Fight_Club",
     );
   });
+
+  it("should return null for an item without an English Wikipedia article", async () => {
+    server.use(
+      http.get(
+        "https://www.wikidata.org/w/rest.php/wikibase/v1/entities/items/Q190051/sitelinks/enwiki",
+        () =>
+          HttpResponse.json(
+            {
+              code: "resource-not-found",
+              context: { resource_type: "sitelink" },
+              message: "The requested resource does not exist",
+            },
+            { status: 404 },
+          ),
+      ),
+    );
+
+    await expect(getWikipediaUrl("Q190051")).resolves.toBeNull();
+  });
+
+  it("should throw with Wikidata's error as the cause when the lookup fails", async () => {
+    server.use(
+      http.get(
+        "https://www.wikidata.org/w/rest.php/wikibase/v1/entities/items/Q190052/sitelinks/enwiki",
+        () =>
+          HttpResponse.json(
+            { code: "unexpected-error", message: "Unexpected error" },
+            { status: 500 },
+          ),
+      ),
+    );
+
+    await expect(getWikipediaUrl("Q190052")).rejects.toThrow(
+      expect.objectContaining({
+        cause: { code: "unexpected-error", message: "Unexpected error" },
+        message: "Wikidata responded 500",
+      }),
+    );
+  });
 });

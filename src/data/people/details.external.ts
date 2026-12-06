@@ -32,14 +32,10 @@ const personExternalFn = createServerFn({ method: "GET" })
       return base;
     }
 
-    try {
-      return {
-        ...base,
-        wikipedia_url: await getWikipediaUrl(base.wikidata_id),
-      };
-    } catch {
-      return base;
-    }
+    return {
+      ...base,
+      wikipedia_url: await getWikipediaUrl(base.wikidata_id),
+    };
   });
 
 export const personExternalOptions = (id: Id) =>
