@@ -9,7 +9,7 @@ import { movieExternalIds } from "@/integrations/tmdb/gen/sdk.gen";
 import type { Id } from "@/schemas/id";
 import { IdSchema } from "@/schemas/id";
 
-import { wikipediaFn } from "../wikipedia";
+import { getWikipediaUrl } from "../wikipedia";
 
 const movieExternalFn = createServerFn({ method: "GET" })
   .validator(IdSchema)
@@ -36,7 +36,7 @@ const movieExternalFn = createServerFn({ method: "GET" })
     try {
       return {
         ...base,
-        wikipedia_url: await wikipediaFn({ data: base.wikidata_id }),
+        wikipedia_url: await getWikipediaUrl(base.wikidata_id),
       };
     } catch {
       return base;
