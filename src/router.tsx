@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { createRouter } from "@tanstack/react-router";
+import { createRouter, isNotFound } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
 import { Error } from "./components/shared/error";
@@ -13,7 +13,7 @@ export const getRouter = () => {
       queries: {
         refetchOnReconnect: false,
         refetchOnWindowFocus: false,
-        retry: 1,
+        retry: (failureCount, error) => failureCount < 1 && !isNotFound(error),
         staleTime: 300_000,
       },
     },

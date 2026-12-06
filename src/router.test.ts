@@ -130,4 +130,40 @@ describe(getRouter, () => {
       ).toBe("success");
     });
   });
+
+  it("should not retry a lookup for an id TMDB cannot find", async () => {
+    const requests: string[] = [];
+
+    server.use(
+      http.get("*/_serverFn/*", ({ request }) => {
+        requests.push(request.url);
+
+        return HttpResponse.json({ isNotFound: true }, { status: 404 });
+      }),
+    );
+
+    const router = getRouter();
+
+    await router.navigate({ params: { id: 999_999_999 }, to: "/movies/$id" });
+
+    expect(requests).toHaveLength(1);
+  });
+
+  it("should retry a lookup once when the server fails", async () => {
+    const requests: string[] = [];
+
+    server.use(
+      http.get("*/_serverFn/*", ({ request }) => {
+        requests.push(request.url);
+
+        return HttpResponse.text("Internal error", { status: 500 });
+      }),
+    );
+
+    const router = getRouter();
+
+    await router.navigate({ params: { id: 550 }, to: "/movies/$id" });
+
+    expect(requests).toHaveLength(2);
+  });
 });
