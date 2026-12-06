@@ -25,14 +25,17 @@ export const Route = createFileRoute("/_layout/movies/$id")({
   params: {
     parse: (params) => v.parse(PathParamsSchema, params),
   },
-  loader: async ({ context, params: { id } }) => {
+  loader: async ({ context, params: { id }, preload }) => {
     const data = await context.queryClient.query({
       ...movieDetailsOptions(id),
       staleTime: "static",
     });
 
-    void context.queryClient.query(movieExternalOptions(id)).catch(noop);
-    void context.queryClient.query(movieRatingsOptions(id)).catch(noop);
+    // A hover preload would spend rate-limited MDBList and Wikidata requests on a page nobody opened.
+    if (!preload) {
+      void context.queryClient.query(movieExternalOptions(id)).catch(noop);
+      void context.queryClient.query(movieRatingsOptions(id)).catch(noop);
+    }
 
     return {
       seo: {
