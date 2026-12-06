@@ -11,12 +11,19 @@ describe(getWikipediaUrl, () => {
   it("should return the English Wikipedia article for a Wikidata item", async () => {
     server.use(
       http.get(
-        "https://www.wikidata.org/w/rest.php/wikibase/v1/entities/items/Q190050/sitelinks/enwiki",
+        "https://www.wikidata.org/w/rest.php/wikibase/v1/entities/items/Q190050/sitelinks",
         () =>
           HttpResponse.json({
-            badges: [],
-            title: "Fight Club",
-            url: "https://en.wikipedia.org/wiki/Fight_Club",
+            enwiki: {
+              badges: [],
+              title: "Fight Club",
+              url: "https://en.wikipedia.org/wiki/Fight_Club",
+            },
+            plwiki: {
+              badges: [],
+              title: "Podziemny krąg (film)",
+              url: "https://pl.wikipedia.org/wiki/Podziemny_kr%C4%85g_(film)",
+            },
           }),
       ),
     );
@@ -29,12 +36,30 @@ describe(getWikipediaUrl, () => {
   it("should return null for an item without an English Wikipedia article", async () => {
     server.use(
       http.get(
-        "https://www.wikidata.org/w/rest.php/wikibase/v1/entities/items/Q190051/sitelinks/enwiki",
+        "https://www.wikidata.org/w/rest.php/wikibase/v1/entities/items/Q190051/sitelinks",
+        () =>
+          HttpResponse.json({
+            plwiki: {
+              badges: [],
+              title: "Podziemny krąg (film)",
+              url: "https://pl.wikipedia.org/wiki/Podziemny_kr%C4%85g_(film)",
+            },
+          }),
+      ),
+    );
+
+    await expect(getWikipediaUrl("Q190051")).resolves.toBeNull();
+  });
+
+  it("should return null for an item Wikidata does not have", async () => {
+    server.use(
+      http.get(
+        "https://www.wikidata.org/w/rest.php/wikibase/v1/entities/items/Q190053/sitelinks",
         () =>
           HttpResponse.json(
             {
               code: "resource-not-found",
-              context: { resource_type: "sitelink" },
+              context: { resource_type: "item" },
               message: "The requested resource does not exist",
             },
             { status: 404 },
@@ -42,13 +67,13 @@ describe(getWikipediaUrl, () => {
       ),
     );
 
-    await expect(getWikipediaUrl("Q190051")).resolves.toBeNull();
+    await expect(getWikipediaUrl("Q190053")).resolves.toBeNull();
   });
 
   it("should throw with Wikidata's error as the cause when the lookup fails", async () => {
     server.use(
       http.get(
-        "https://www.wikidata.org/w/rest.php/wikibase/v1/entities/items/Q190052/sitelinks/enwiki",
+        "https://www.wikidata.org/w/rest.php/wikibase/v1/entities/items/Q190052/sitelinks",
         () =>
           HttpResponse.json(
             { code: "unexpected-error", message: "Unexpected error" },

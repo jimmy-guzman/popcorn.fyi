@@ -3,33 +3,45 @@ import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import * as v from "valibot";
 
 import wikiDataClient from "@/integrations/wikidata/client";
-import { getSitelink } from "@/integrations/wikidata/gen/sdk.gen";
+import { getSitelinks } from "@/integrations/wikidata/gen/sdk.gen";
 import { WikidataIdSchema } from "@/schemas/wikidata-id";
+
+const SitelinksSchema = v.record(v.string(), v.object({ url: v.string() }));
+
+/**
+ * Looks up every Wikimedia article for a Wikidata item, keyed by site id such
+ * as `enwiki`. Returns an empty map for an item Wikidata does not have, and
+ * throws on any other failed response.
+ */
+const fetchSitelinks = async (wikidataId: string) => {
+  const { data, error, response } = await getSitelinks({
+    client: wikiDataClient,
+    path: { item_id: wikidataId },
+  });
+
+  if (response?.status === 404) {
+    return {};
+  }
+
+  if (data === undefined) {
+    throw new Error(
+      `Wikidata responded ${response?.status ?? "without a response"}`,
+      { cause: error },
+    );
+  }
+
+  return v.parse(SitelinksSchema, data);
+};
 
 /**
  * Looks up the English Wikipedia article for a Wikidata item. Returns `null`
- * when the item has no English article, and throws on any other failed
- * response.
+ * when the item has no English article, and throws when Wikidata fails.
  */
 export const getWikipediaUrl = createServerOnlyFn(
   async (wikidataId: string) => {
-    const { data, error, response } = await getSitelink({
-      client: wikiDataClient,
-      path: { item_id: wikidataId, site_id: "enwiki" },
-    });
+    const sitelinks = await fetchSitelinks(wikidataId);
 
-    if (response?.status === 404) {
-      return null;
-    }
-
-    if (data === undefined) {
-      throw new Error(
-        `Wikidata responded ${response?.status ?? "without a response"}`,
-        { cause: error },
-      );
-    }
-
-    return v.parse(v.string(), data.url);
+    return sitelinks.enwiki?.url ?? null;
   },
 );
 
