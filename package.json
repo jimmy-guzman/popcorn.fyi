@@ -41,7 +41,6 @@
     "cn": "0.5.2",
     "date-fns": "4.4.0",
     "holy-loader": "2.3.14",
-    "isomorphic-dompurify": "4.10.0",
     "lucide-react": "1.87.0",
     "react": "19.3.1",
     "react-day-picker": "10.0.2",

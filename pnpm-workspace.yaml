@@ -8,7 +8,6 @@ minimumReleaseAgeExclude:
   - "@iconify-json/*"
   - "@shadcn/registry@0.3.1"
   - globster@1.0.1
-  - isomorphic-dompurify@4.10.0
   - knip@6.51.1
   - lefthook-android-arm64@2.3.1
   - lefthook-darwin-arm64@2.3.1

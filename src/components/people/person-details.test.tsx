@@ -39,6 +39,35 @@ describe("<PersonDetails />", () => {
     expect(biography).toBeInTheDocument();
   });
 
+  it("should render each line of the biography as its own paragraph", async () => {
+    await render(
+      <PersonDetails
+        person={{
+          ...person,
+          biography: "First paragraph.\n\nSecond paragraph.",
+        }}
+      />,
+      { queryData: [[["person", "details", 300, "external"], {}]] },
+    );
+
+    const first = screen.getByText("First paragraph.");
+    const second = screen.getByText("Second paragraph.");
+
+    expect(first.tagName).toBe("P");
+    expect(second.tagName).toBe("P");
+  });
+
+  it("should render markup in the biography as text", async () => {
+    await render(
+      <PersonDetails person={{ ...person, biography: "<b>bold</b> claim" }} />,
+      { queryData: [[["person", "details", 300, "external"], {}]] },
+    );
+
+    const biography = screen.getByText("<b>bold</b> claim");
+
+    expect(biography).toBeInTheDocument();
+  });
+
   it("should display the person's birthdate and place of birth", async () => {
     await render(<PersonDetails person={person} />, {
       queryData: [[["person", "details", 300, "external"], {}]],
