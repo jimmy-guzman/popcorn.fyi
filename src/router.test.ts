@@ -43,6 +43,22 @@ describe(getRouter, () => {
     ).toBeDefined();
   });
 
+  it("should prefetch third-party movie data when a preloaded movie page is visited", async () => {
+    const router = getRouter();
+
+    await router.preloadRoute({ to: "/movies/$id", params: { id: 550 } });
+    await router.navigate({ to: "/movies/$id", params: { id: 550 } });
+
+    const { queryClient } = router.options.context;
+
+    expect(
+      queryClient.getQueryState(["movie", "details", 550, "ratings"]),
+    ).toBeDefined();
+    expect(
+      queryClient.getQueryState(["movie", "details", 550, "external"]),
+    ).toBeDefined();
+  });
+
   it("should not prefetch third-party tv data when a tv show page is preloaded", async () => {
     const router = getRouter();
 
