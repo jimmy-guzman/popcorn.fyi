@@ -1,10 +1,8 @@
 import { Link, Outlet } from "@tanstack/react-router";
 import { cn } from "cn";
 import { LayersIcon, TvMinimalPlayIcon } from "lucide-react";
-import { Suspense } from "react";
 import { isTruthy } from "remeda";
 
-import { ExternalLinksSkeleton } from "@/components/shared/external-links";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -96,11 +94,7 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
               Trailer <TvMinimalPlayIcon data-icon="inline-end" />
             </Link>
           ) : null}
-          {isTruthy(movie.id) ? (
-            <Suspense fallback={<ExternalLinksSkeleton />}>
-              <MovieExternalLinks id={movie.id} />
-            </Suspense>
-          ) : null}
+          {isTruthy(movie.id) ? <MovieExternalLinks id={movie.id} /> : null}
           {isTruthy(movie.belongs_to_collection?.id) ? (
             <Link
               className={buttonVariants({ variant: "outline" })}
