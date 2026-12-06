@@ -5,7 +5,8 @@ const wikiDataClient = createClient(
     baseUrl: "https://www.wikidata.org/w/rest.php/wikibase",
     headers: {
       "Accept-Encoding": "gzip,deflate",
-      "User-Agent": "popcorn.fyi",
+      // Wikimedia's User-Agent policy asks for contact details and throttles generic agents.
+      "User-Agent": "popcorn.fyi (https://github.com/jimmy-guzman/popcorn.fyi)",
     },
   }),
 );

@@ -9,7 +9,16 @@ export default defineConfig([
     },
   },
   {
-    input: "https://www.wikidata.org/w/rest.php/wikibase/v1/openapi.json",
+    // Wikimedia's User-Agent policy asks for contact details and throttles generic agents, which has failed regeneration with a 429 under Node's default agent.
+    input: {
+      fetch: {
+        headers: {
+          "User-Agent":
+            "popcorn.fyi (https://github.com/jimmy-guzman/popcorn.fyi)",
+        },
+      },
+      path: "https://www.wikidata.org/w/rest.php/wikibase/v1/openapi.json",
+    },
     output: {
       entryFile: false,
       path: "src/integrations/wikidata/gen",
