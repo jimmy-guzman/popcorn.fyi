@@ -1,9 +1,7 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { cn } from "cn";
-import { Suspense } from "react";
 import { isNonNullish, isTruthy } from "remeda";
 
-import { ExternalLinksSkeleton } from "@/components/shared/external-links";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -111,11 +109,7 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
       </CardContent>
       <CardFooter>
         <div className="flex w-full flex-wrap gap-2">
-          {isTruthy(person.id) ? (
-            <Suspense fallback={<ExternalLinksSkeleton />}>
-              <PersonExternalLinks id={person.id} />
-            </Suspense>
-          ) : null}
+          {isTruthy(person.id) ? <PersonExternalLinks id={person.id} /> : null}
           {isTruthy(person.name) && isTruthy(person.id) ? (
             <ShareButton title={person.name} url={`/people/${person.id}`} />
           ) : null}
