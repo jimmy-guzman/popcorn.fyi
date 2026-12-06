@@ -214,6 +214,17 @@ test.describe("Not found", () => {
     ).toBeVisible();
     await expect(page.getByRole("searchbox")).toBeVisible();
   });
+
+  test("should keep the site nav for a title TMDB cannot find", async ({
+    page,
+  }) => {
+    await page.goto("/movies/999999999");
+
+    await expect(
+      page.getByRole("main").getByRole("heading", { name: "Page not found" }),
+    ).toBeVisible();
+    await expect(page.getByRole("searchbox")).toBeVisible();
+  });
 });
 
 test.describe("CDN caching", () => {
