@@ -181,3 +181,22 @@ test.describe("Not found", () => {
     await expect(page.getByRole("searchbox")).toBeVisible();
   });
 });
+
+test.describe("CDN caching", () => {
+  test("should let the CDN cache a page", async ({ request }) => {
+    const response = await request.get("/movies/550");
+
+    expect(response.headers()["cache-control"]).toBe(
+      "public, s-maxage=3600, stale-while-revalidate=86400",
+    );
+  });
+
+  test("should keep the CDN from caching a missing page", async ({
+    request,
+  }) => {
+    const response = await request.get("/does-not-exist");
+
+    expect(response.status()).toBe(404);
+    expect(response.headers()["cache-control"]).toBeUndefined();
+  });
+});
