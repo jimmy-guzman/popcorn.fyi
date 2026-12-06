@@ -56,7 +56,7 @@ describe(getRatings, () => {
       ),
     );
     onTestFinished(async () => {
-      await getCache({ namespace: "mdblist" }).delete("cooldown");
+      await getCache({ namespace: "mdblist" }).delete("cooldown:daily");
     });
 
     await expect(getRatings({ id: 552, mediaType: "movie" })).rejects.toThrow(
@@ -84,13 +84,63 @@ describe(getRatings, () => {
       }),
     );
     onTestFinished(async () => {
-      await getCache({ namespace: "mdblist" }).delete("cooldown");
+      await getCache({ namespace: "mdblist" }).delete("cooldown:daily");
     });
 
     await expect(getRatings({ id: 556, mediaType: "movie" })).rejects.toThrow(
       "MDBList responded 429",
     );
     await expect(getRatings({ id: 557, mediaType: "movie" })).rejects.toThrow(
+      "MDBList is rate limited",
+    );
+    expect(requested).not.toHaveBeenCalled();
+  });
+
+  it("should keep waiting for the daily limit when a 5-minute 429 lands after it", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const requested = vi.fn<() => void>();
+    const secondArrived = Promise.withResolvers<undefined>();
+    const dailyWritten = Promise.withResolvers<undefined>();
+
+    server.use(
+      http.get("https://api.mdblist.com/tmdb/movie/560/", async () => {
+        await secondArrived.promise;
+
+        return HttpResponse.json(
+          { error: "Daily API limit exceeded!" },
+          { headers: { "Retry-After": "3600" }, status: 429 },
+        );
+      }),
+      http.get("https://api.mdblist.com/tmdb/movie/561/", async () => {
+        secondArrived.resolve(undefined);
+        await dailyWritten.promise;
+
+        return HttpResponse.json(
+          { error: "API rate limit exceeded!" },
+          { headers: { "Retry-After": "60" }, status: 429 },
+        );
+      }),
+      http.get("https://api.mdblist.com/tmdb/movie/562/", () => {
+        requested();
+
+        return HttpResponse.json({ ratings: [{ source: "imdb", value: 6.6 }] });
+      }),
+    );
+    onTestFinished(async () => {
+      vi.useRealTimers();
+      await getCache({ namespace: "mdblist" }).delete("cooldown:daily");
+      await getCache({ namespace: "mdblist" }).delete("cooldown:window");
+    });
+
+    await Promise.allSettled([
+      getRatings({ id: 560, mediaType: "movie" }).finally(() => {
+        dailyWritten.resolve(undefined);
+      }),
+      getRatings({ id: 561, mediaType: "movie" }),
+    ]);
+    vi.setSystemTime(Date.now() + 61_000);
+
+    await expect(getRatings({ id: 562, mediaType: "movie" })).rejects.toThrow(
       "MDBList is rate limited",
     );
     expect(requested).not.toHaveBeenCalled();

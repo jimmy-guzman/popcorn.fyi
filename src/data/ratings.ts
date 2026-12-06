@@ -25,6 +25,16 @@ const RetryAfterSchema = v.pipe(
   v.minValue(1),
 );
 
+// Each limit resets at a fixed time (00:00 UTC, or the next 5-minute mark), so every 429 for one limit carries the same deadline. One shared key would let a 5-minute Retry-After overwrite a running daily one.
+const cooldownKeys = {
+  "API rate limit exceeded!": "cooldown:window",
+  "Daily API limit exceeded!": "cooldown:daily",
+} as const;
+
+const RateLimitErrorSchema = v.object({
+  error: v.picklist(["API rate limit exceeded!", "Daily API limit exceeded!"]),
+});
+
 const RatingsSchema = v.array(
   v.object({
     source: v.picklist(sources),
@@ -78,7 +88,13 @@ export const getRatings = createServerOnlyFn(
     }
 
     // MDBList rate limits the account, not the title, so one 429 pauses every uncached lookup until Retry-After passes.
-    if (isNonNullish(await cache.get("cooldown"))) {
+    const cooldowns = await Promise.all(
+      Object.values(cooldownKeys).map(
+        async (cooldownKey) => await cache.get(cooldownKey),
+      ),
+    );
+
+    if (cooldowns.some(isNonNullish)) {
       throw new Error("MDBList is rate limited until Retry-After passes");
     }
 
@@ -92,7 +108,9 @@ export const getRatings = createServerOnlyFn(
     });
 
     if (result.response?.status === 429) {
-      await cache.set("cooldown", true, {
+      const { error } = v.parse(RateLimitErrorSchema, result.error);
+
+      await cache.set(cooldownKeys[error], true, {
         ttl: v.parse(
           RetryAfterSchema,
           result.response.headers.get("Retry-After"),
