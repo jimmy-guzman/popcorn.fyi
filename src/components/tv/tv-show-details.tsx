@@ -11,6 +11,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { tvRatingsOptions } from "@/data/ratings";
+import { tvExternalOptions } from "@/data/tv/details.external";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 import { quote } from "@/lib/string";
@@ -27,9 +28,9 @@ import {
 import { MediaGenres } from "../media/media-genres";
 import { MediaRating } from "../media/media-rating";
 import { MediaStatus } from "../media/media-status";
+import { ExternalLinks } from "../shared/external-links";
 import { Prose } from "../shared/prose";
 import { ShareButton } from "../shared/share-button";
-import { TVShowExternalLinks } from "./external-links";
 import { TvShowDetailsTabs } from "./tv-show-details-tabs";
 
 interface TVShowDetailsProps {
@@ -92,7 +93,9 @@ export const TVShowDetails = ({ tvShow }: TVShowDetailsProps) => {
               Trailer <TvMinimalPlayIcon data-icon="inline-end" />
             </Link>
           ) : null}
-          {isTruthy(tvShow.id) ? <TVShowExternalLinks id={tvShow.id} /> : null}
+          {isTruthy(tvShow.id) ? (
+            <ExternalLinks options={tvExternalOptions(tvShow.id)} />
+          ) : null}
           {isTruthy(tvShow.name) ? (
             <ShareButton title={tvShow.name} url={`/tv-shows/${tvShow.id}`} />
           ) : null}

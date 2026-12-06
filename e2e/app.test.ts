@@ -261,6 +261,16 @@ test.describe("Movie details", () => {
       "https://en.wikipedia.org/wiki/Fight_Club",
     );
   });
+
+  test("should render the movie's external links on the server", async ({
+    request,
+  }) => {
+    const response = await request.get("/movies/550");
+    const html = await response.text();
+
+    expect(html).toContain('href="https://en.wikipedia.org/wiki/Fight_Club"');
+    expect(html).toContain('href="https://www.imdb.com/title/tt0137523"');
+  });
 });
 
 test.describe("CDN caching", () => {

@@ -10,6 +10,7 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
+import { movieExternalOptions } from "@/data/movie/details.external";
 import { movieRatingsOptions } from "@/data/ratings";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
@@ -27,9 +28,9 @@ import {
 import { MediaGenres } from "../media/media-genres";
 import { MediaRating } from "../media/media-rating";
 import { MediaStatus } from "../media/media-status";
+import { ExternalLinks } from "../shared/external-links";
 import { Prose } from "../shared/prose";
 import { ShareButton } from "../shared/share-button";
-import { MovieExternalLinks } from "./external-links";
 import { MovieDetailsTabs } from "./movie-details-tabs";
 
 interface MovieDetailsProps {
@@ -94,7 +95,9 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
               Trailer <TvMinimalPlayIcon data-icon="inline-end" />
             </Link>
           ) : null}
-          {isTruthy(movie.id) ? <MovieExternalLinks id={movie.id} /> : null}
+          {isTruthy(movie.id) ? (
+            <ExternalLinks options={movieExternalOptions(movie.id)} />
+          ) : null}
           {isTruthy(movie.belongs_to_collection?.id) ? (
             <Link
               className={buttonVariants({ variant: "outline" })}
