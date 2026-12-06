@@ -2,6 +2,40 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 const MENU_OPEN_TIMEOUT_MS = 1000;
+
+// The headers a browser's same-origin server function call sends, which the CSRF middleware requires.
+const serverFnHeaders = {
+  "sec-fetch-site": "same-origin",
+  "x-tsr-serverfn": "true",
+};
+
+/**
+ * Opens a trending title from Home with client-side navigation and returns the
+ * first server function reply that carried input. Server function URLs differ
+ * between dev and production builds, so tests take them from real traffic.
+ */
+const openTrendingTitle = async (page: Page) => {
+  await page.goto("/");
+  // A click before hydration loads the next page from the server and calls no server function.
+  await page.waitForLoadState("networkidle");
+
+  const reply = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+
+    return (
+      url.pathname.startsWith("/_serverFn/") && url.searchParams.has("payload")
+    );
+  });
+
+  await page
+    .getByRole("region", { name: "Also trending today" })
+    .getByRole("link")
+    .first()
+    .click();
+
+  return await reply;
+};
+
 const DARK_CLASS = /\bdark\b/u;
 
 /**
@@ -179,5 +213,59 @@ test.describe("Not found", () => {
       page.getByRole("main").getByRole("heading", { name: "Page not found" }),
     ).toBeVisible();
     await expect(page.getByRole("searchbox")).toBeVisible();
+  });
+});
+
+test.describe("CDN caching", () => {
+  test("should let the CDN cache a page", async ({ request }) => {
+    const response = await request.get("/movies/550");
+
+    expect(response.headers()["cache-control"]).toBe(
+      "public, s-maxage=3600, stale-while-revalidate=86400",
+    );
+  });
+
+  test("should let the CDN cache a server function reply", async ({ page }) => {
+    const reply = await openTrendingTitle(page);
+
+    expect(reply.status()).toBe(200);
+    expect(reply.headers()["cache-control"]).toBe(
+      "public, s-maxage=3600, stale-while-revalidate=86400",
+    );
+  });
+
+  test("should keep the CDN from caching a failed server function call", async ({
+    page,
+    request,
+  }) => {
+    const reply = await openTrendingTitle(page);
+    const { origin, pathname } = new URL(reply.url());
+
+    // Without its payload the title id fails validation, so the call throws without reaching TMDB.
+    const response = await request.get(`${origin}${pathname}`, {
+      headers: serverFnHeaders,
+    });
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()["cache-control"]).toBeUndefined();
+  });
+
+  test("should keep the CDN from caching a page that failed after a server function succeeded", async ({
+    request,
+  }) => {
+    // The show's details load, then the season does not exist on TMDB.
+    const response = await request.get("/tv-shows/1399/seasons/99");
+
+    expect(response.status()).toBe(500);
+    expect(response.headers()["cache-control"]).toBeUndefined();
+  });
+
+  test("should keep the CDN from caching a missing page", async ({
+    request,
+  }) => {
+    const response = await request.get("/does-not-exist");
+
+    expect(response.status()).toBe(404);
+    expect(response.headers()["cache-control"]).toBeUndefined();
   });
 });
