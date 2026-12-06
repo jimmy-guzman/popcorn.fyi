@@ -25,8 +25,11 @@ export const SiteNavSearchInput = () => {
 
   // Hydration keeps text typed before React loaded but fires no onChange for it.
   useEffect(() => {
-    if (inputRef.current) {
-      setQuery(inputRef.current.value);
+    const input = inputRef.current;
+
+    // Copying an unchanged value leaves a queued update that React replays after the leave-search reset.
+    if (input && input.value !== input.defaultValue) {
+      setQuery(input.value);
     }
   }, []);
 
