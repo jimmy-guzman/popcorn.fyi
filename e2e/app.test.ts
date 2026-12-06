@@ -252,6 +252,17 @@ test.describe("Not found", () => {
   });
 });
 
+test.describe("Movie details", () => {
+  test("should link to the movie's Wikipedia article", async ({ page }) => {
+    await page.goto("/movies/550");
+
+    await expect(page.getByRole("link", { name: "Wikipedia" })).toHaveAttribute(
+      "href",
+      "https://en.wikipedia.org/wiki/Fight_Club",
+    );
+  });
+});
+
 test.describe("CDN caching", () => {
   test("should let the CDN cache a page", async ({ request }) => {
     const response = await request.get("/movies/550");
