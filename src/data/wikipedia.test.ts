@@ -70,6 +70,34 @@ describe(getWikipediaUrl, () => {
     await expect(getWikipediaUrl("Q190053")).resolves.toBeNull();
   });
 
+  it("should ask Wikidata once when an item is looked up twice", async () => {
+    let requests = 0;
+
+    server.use(
+      http.get(
+        "https://www.wikidata.org/w/rest.php/wikibase/v1/entities/items/Q190054/sitelinks",
+        () => {
+          requests += 1;
+
+          return HttpResponse.json({
+            enwiki: {
+              badges: [],
+              title: "Fight Club",
+              url: "https://en.wikipedia.org/wiki/Fight_Club",
+            },
+          });
+        },
+      ),
+    );
+
+    await getWikipediaUrl("Q190054");
+
+    await expect(getWikipediaUrl("Q190054")).resolves.toBe(
+      "https://en.wikipedia.org/wiki/Fight_Club",
+    );
+    expect(requests).toBe(1);
+  });
+
   it("should throw with Wikidata's error as the cause when the lookup fails", async () => {
     server.use(
       http.get(
