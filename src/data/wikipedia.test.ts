@@ -98,6 +98,39 @@ describe(getWikipediaUrl, () => {
     expect(requests).toBe(1);
   });
 
+  it("should ask Wikidata again after a failed lookup", async () => {
+    let requests = 0;
+
+    server.use(
+      http.get(
+        "https://www.wikidata.org/w/rest.php/wikibase/v1/entities/items/Q190055/sitelinks",
+        () => {
+          requests += 1;
+
+          return requests === 1
+            ? HttpResponse.json(
+                { code: "unexpected-error", message: "Unexpected error" },
+                { status: 500 },
+              )
+            : HttpResponse.json({
+                enwiki: {
+                  badges: [],
+                  title: "Fight Club",
+                  url: "https://en.wikipedia.org/wiki/Fight_Club",
+                },
+              });
+        },
+      ),
+    );
+
+    await expect(getWikipediaUrl("Q190055")).rejects.toThrow(
+      "Wikidata responded 500",
+    );
+    await expect(getWikipediaUrl("Q190055")).resolves.toBe(
+      "https://en.wikipedia.org/wiki/Fight_Club",
+    );
+  });
+
   it("should throw with Wikidata's error as the cause when the lookup fails", async () => {
     server.use(
       http.get(
