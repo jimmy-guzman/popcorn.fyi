@@ -1,8 +1,6 @@
-import { queryOptions } from "@tanstack/react-query";
 import { delay, http, HttpResponse } from "msw";
 import { useState } from "react";
 
-import type { ExternalIds } from "@/data/external-ids";
 import { movieExternalOptions } from "@/data/movie/details.external";
 import { server } from "@/testing/mocks/server";
 import { render, screen, waitFor } from "@/testing/utils";
@@ -28,33 +26,21 @@ const ToggleLinks = () => {
   );
 };
 
-/** Shows a title's links under a key with an object part. The first title's ids lookup fails and the next title's succeeds. */
+/** Shows the links under one key, then under a different key that `join("/")` flattens to the same string. */
 const SwitchLinks = () => {
-  const [id, setId] = useState(550);
+  const [queryKey, setQueryKey] = useState(["external/movie", 550]);
 
   return (
     <>
       <button
         onClick={() => {
-          setId(551);
+          setQueryKey(["external", "movie/550"]);
         }}
         type="button"
       >
-        Show the next title
+        Change the query key
       </button>
-      <ExternalLinks
-        options={queryOptions({
-          queryFn: async () =>
-            id === 550
-              ? await Promise.reject(new Error("TMDB responded 500"))
-              : await Promise.resolve({
-                  imdb_url: "https://www.imdb.com/title/tt0137523",
-                  wikidata_id: null,
-                } satisfies ExternalIds),
-          queryKey: ["external", { id }],
-          retry: false,
-        })}
-      />
+      <ExternalLinks options={{ ...movieExternalOptions(550), queryKey }} />
     </>
   );
 };
@@ -220,7 +206,22 @@ describe(ExternalLinks, () => {
     );
   });
 
-  it("should show the next title's links after a failed ids lookup", async () => {
+  it("should look up the ids again when the query key changes after a failed lookup", async () => {
+    let tmdbResponds = false;
+
+    server.use(
+      http.get("*/_serverFn/*", () =>
+        tmdbResponds
+          ? HttpResponse.json({
+              result: {
+                imdb_url: "https://www.imdb.com/title/tt0137523",
+                wikidata_id: null,
+              },
+            })
+          : new HttpResponse("TMDB responded 500", { status: 500 }),
+      ),
+    );
+
     const { container, user } = await render(<SwitchLinks />);
 
     await waitFor(() => {
@@ -228,8 +229,9 @@ describe(ExternalLinks, () => {
     });
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
 
+    tmdbResponds = true;
     await user.click(
-      screen.getByRole("button", { name: "Show the next title" }),
+      screen.getByRole("button", { name: "Change the query key" }),
     );
 
     await expect(

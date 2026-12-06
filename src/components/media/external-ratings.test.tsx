@@ -1,8 +1,6 @@
-import { queryOptions } from "@tanstack/react-query";
 import { delay, http, HttpResponse } from "msw";
 import { useState } from "react";
 
-import type { Rating } from "@/data/ratings";
 import { movieRatingsOptions } from "@/data/ratings";
 import { server } from "@/testing/mocks/server";
 import { render, screen, waitFor } from "@/testing/utils";
@@ -28,32 +26,21 @@ const ToggleRatings = () => {
   );
 };
 
-/** Shows a title's ratings under a key with an object part. The first title's lookup fails and the next title's succeeds. */
+/** Shows the ratings under one key, then under a different key that `join("/")` flattens to the same string. */
 const SwitchRatings = () => {
-  const [id, setId] = useState(550);
+  const [queryKey, setQueryKey] = useState(["ratings/movie", 550]);
 
   return (
     <>
       <button
         onClick={() => {
-          setId(551);
+          setQueryKey(["ratings", "movie/550"]);
         }}
         type="button"
       >
-        Show the next title
+        Change the query key
       </button>
-      <ExternalRatings
-        options={queryOptions({
-          queryFn: async () =>
-            id === 550
-              ? await Promise.reject(new Error("MDBList responded 500"))
-              : await Promise.resolve([
-                  { source: "imdb", value: 7.4 },
-                ] satisfies Rating[]),
-          queryKey: ["ratings", { id }],
-          retry: false,
-        })}
-      />
+      <ExternalRatings options={{ ...movieRatingsOptions(550), queryKey }} />
     </>
   );
 };
@@ -143,7 +130,17 @@ describe(ExternalRatings, () => {
     );
   });
 
-  it("should show the next title's scores after a failed lookup", async () => {
+  it("should look up the scores again when the query key changes after a failed lookup", async () => {
+    let mdblistResponds = false;
+
+    server.use(
+      http.get("*/_serverFn/*", () =>
+        mdblistResponds
+          ? HttpResponse.json({ result: [{ source: "imdb", value: 7.4 }] })
+          : new HttpResponse("MDBList responded 500", { status: 500 }),
+      ),
+    );
+
     const { container, user } = await render(<SwitchRatings />);
 
     await waitFor(() => {
@@ -151,8 +148,9 @@ describe(ExternalRatings, () => {
     });
     expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
 
+    mdblistResponds = true;
     await user.click(
-      screen.getByRole("button", { name: "Show the next title" }),
+      screen.getByRole("button", { name: "Change the query key" }),
     );
 
     await expect(screen.findByRole("listitem")).resolves.toHaveTextContent(
