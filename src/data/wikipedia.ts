@@ -1,35 +1,60 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
+import { getCache } from "@vercel/functions";
 import * as v from "valibot";
 
 import wikiDataClient from "@/integrations/wikidata/client";
-import { getSitelink } from "@/integrations/wikidata/gen/sdk.gen";
+import { getSitelinks } from "@/integrations/wikidata/gen/sdk.gen";
 import { WikidataIdSchema } from "@/schemas/wikidata-id";
 
+const SitelinksSchema = v.record(v.string(), v.object({ url: v.string() }));
+
 /**
- * Looks up the English Wikipedia article for a Wikidata item. Returns `null`
- * when the item has no English article, and throws on any other failed
- * response.
+ * Looks up every Wikimedia article for a Wikidata item, keyed by site id such
+ * as `enwiki`. Returns an empty map for an item Wikidata does not have, and
+ * throws on any other failed response.
+ */
+const fetchSitelinks = async (wikidataId: string) => {
+  const { data, error, response } = await getSitelinks({
+    client: wikiDataClient,
+    path: { item_id: wikidataId },
+  });
+
+  if (response?.status === 404) {
+    return {};
+  }
+
+  if (data === undefined) {
+    throw new Error(
+      `Wikidata responded ${response?.status ?? "without a response"}`,
+      { cause: error },
+    );
+  }
+
+  return v.parse(SitelinksSchema, data);
+};
+
+/**
+ * Looks up the English Wikipedia article for a Wikidata item, reusing the
+ * item's cached sitelinks for a week. Returns `null` when the item has no
+ * English article, and throws when Wikidata fails.
  */
 export const getWikipediaUrl = createServerOnlyFn(
   async (wikidataId: string) => {
-    const { data, error, response } = await getSitelink({
-      client: wikiDataClient,
-      path: { item_id: wikidataId, site_id: "enwiki" },
-    });
+    const cache = getCache({ namespace: "wikidata" });
+    const hit = v.safeParse(SitelinksSchema, await cache.get(wikidataId));
 
-    if (response?.status === 404) {
-      return null;
+    // Entries outlive deploys, so one written in an older shape is looked up again and overwritten.
+    if (hit.success) {
+      return hit.output.enwiki?.url ?? null;
     }
 
-    if (data === undefined) {
-      throw new Error(
-        `Wikidata responded ${response?.status ?? "without a response"}`,
-        { cause: error },
-      );
-    }
+    const sitelinks = await fetchSitelinks(wikidataId);
 
-    return v.parse(v.string(), data.url);
+    // Server rendering calls this in-process, past the CDN, and an item's articles rarely change.
+    await cache.set(wikidataId, sitelinks, { ttl: 604_800 });
+
+    return sitelinks.enwiki?.url ?? null;
   },
 );
 
