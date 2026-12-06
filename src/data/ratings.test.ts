@@ -146,6 +146,38 @@ describe(getRatings, () => {
     expect(requested).not.toHaveBeenCalled();
   });
 
+  it("should wait out Retry-After when a 429 names neither MDBList limit", async () => {
+    const requested = vi.fn<() => void>();
+
+    server.use(
+      http.get("https://api.mdblist.com/tmdb/movie/570/", () =>
+        HttpResponse.json(
+          { error: "Too many requests" },
+          { headers: { "Retry-After": "60" }, status: 429 },
+        ),
+      ),
+      http.get("https://api.mdblist.com/tmdb/movie/571/", () => {
+        requested();
+
+        return HttpResponse.json({ ratings: [{ source: "imdb", value: 5.5 }] });
+      }),
+    );
+    onTestFinished(async () => {
+      await getCache({ namespace: "mdblist" }).delete("cooldown:other");
+    });
+
+    await expect(getRatings({ id: 570, mediaType: "movie" })).rejects.toThrow(
+      expect.objectContaining({
+        cause: { error: "Too many requests" },
+        message: "MDBList responded 429",
+      }),
+    );
+    await expect(getRatings({ id: 571, mediaType: "movie" })).rejects.toThrow(
+      "MDBList is rate limited",
+    );
+    expect(requested).not.toHaveBeenCalled();
+  });
+
   it("should look a title up once while its scores are cached", async () => {
     const requested = vi.fn<() => void>();
 

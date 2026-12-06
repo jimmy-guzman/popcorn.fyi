@@ -6,6 +6,7 @@ import * as v from "valibot";
 
 import mdblistClient from "@/integrations/mdblist/client";
 import { rootRetrieve } from "@/integrations/mdblist/gen/sdk.gen";
+import type { RootRetrieveError } from "@/integrations/mdblist/gen/types.gen";
 import type { Id } from "@/schemas/id";
 import { RatingsInputSchema } from "@/schemas/ratings";
 
@@ -31,9 +32,22 @@ const cooldownKeys = {
   "Daily API limit exceeded!": "cooldown:daily",
 } as const;
 
-const RateLimitErrorSchema = v.object({
-  error: v.picklist(["API rate limit exceeded!", "Daily API limit exceeded!"]),
-});
+const RateLimitMessageSchema = v.picklist([
+  "API rate limit exceeded!",
+  "Daily API limit exceeded!",
+]);
+
+// A 429 that names neither limit still sets a Retry-After the account must wait out, so it gets a key of its own.
+const otherCooldownKey = "cooldown:other";
+
+/** The cache key a 429's cooldown is stored under, from the limit its body names. */
+const cooldownKeyFor = (body: RootRetrieveError | undefined) => {
+  const message = body?.error;
+
+  return v.is(RateLimitMessageSchema, message)
+    ? cooldownKeys[message]
+    : otherCooldownKey;
+};
 
 const RatingsSchema = v.array(
   v.object({
@@ -89,7 +103,7 @@ export const getRatings = createServerOnlyFn(
 
     // MDBList rate limits the account, not the title, so one 429 pauses every uncached lookup until Retry-After passes.
     const cooldowns = await Promise.all(
-      Object.values(cooldownKeys).map(
+      [...Object.values(cooldownKeys), otherCooldownKey].map(
         async (cooldownKey) => await cache.get(cooldownKey),
       ),
     );
@@ -108,9 +122,7 @@ export const getRatings = createServerOnlyFn(
     });
 
     if (result.response?.status === 429) {
-      const { error } = v.parse(RateLimitErrorSchema, result.error);
-
-      await cache.set(cooldownKeys[error], true, {
+      await cache.set(cooldownKeyFor(result.error), true, {
         ttl: v.parse(
           RetryAfterSchema,
           result.response.headers.get("Retry-After"),
