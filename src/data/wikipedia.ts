@@ -33,7 +33,7 @@ export const getWikipediaUrl = createServerOnlyFn(
   },
 );
 
-// Keep a client-side caller: a production build registers only the server functions that client code references, and calling an unregistered one throws.
+// Keep a client-side caller: a TanStack Start production build leaves out a server function that only other server functions' handlers call, and calling it throws "Server function info not found" (TanStack/router#8731).
 const wikipediaFn = createServerFn({ method: "GET" })
   .validator(WikidataIdSchema)
   .handler(async ({ data }) => await getWikipediaUrl(data));
