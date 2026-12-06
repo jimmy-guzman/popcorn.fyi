@@ -164,14 +164,21 @@ test.describe("Top Rated", () => {
 });
 
 test.describe("Search", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/");
-  });
+  test("should search with text typed before the page hydrates", async ({
+    page,
+  }) => {
+    const { promise: typed, resolve: releaseScripts } =
+      Promise.withResolvers<undefined>();
 
-  test("should search", async ({ page }) => {
+    await page.route("**/*.js", async (route) => {
+      await typed;
+      await route.continue();
+    });
+    await page.goto("/", { waitUntil: "commit" });
     await page
       .getByRole("searchbox", { name: "Search movies and TV shows" })
       .pressSequentially("Marvel");
+    releaseScripts(undefined);
 
     await expect(page).toHaveTitle('Search results for "Marvel" | popcorn.fyi');
   });
