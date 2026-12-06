@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { date } from "@/lib/date";
-import { tmdbContent } from "@/lib/tmdb-content";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 
 import {
@@ -101,12 +100,10 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
             <p>No birthday available.</p>
           )}
           {isTruthy(person.biography) ? (
-            <div
-              // oxlint-disable-next-line react/no-danger -- sanitized by tmdbContent (DOMPurify)
-              dangerouslySetInnerHTML={{
-                __html: tmdbContent(person.biography),
-              }}
-            />
+            person.biography
+              .split("\n")
+              .filter(isTruthy)
+              .map((paragraph, index) => <p key={index}>{paragraph}</p>)
           ) : (
             <p>No biography available.</p>
           )}
