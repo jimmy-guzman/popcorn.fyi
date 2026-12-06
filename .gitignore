@@ -52,3 +52,7 @@ test-results
 # storybook
 *storybook.log
 storybook-static
+
+# git worktrees
+.claude/worktrees/
+.worktrees/
