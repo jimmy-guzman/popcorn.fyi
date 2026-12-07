@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { SearchIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useDebouncedCallback } from "use-debounce";
 
 import {
@@ -19,37 +19,37 @@ interface SearchFieldProps {
 
 /** Searches as the visitor types, and keeps the query in the address bar. */
 export const SearchField = ({ query }: SearchFieldProps) => {
-  const [value, setValue] = useState(query);
-  const [lastQuery, setLastQuery] = useState(query);
-  const [sentQuery, setSentQuery] = useState(query);
+  const previousQuery = useRef(query);
+  const pendingQuery = useRef<string | null>(null);
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const search = useDebouncedCallback((next: string) => {
-    setSentQuery(next);
+    pendingQuery.current = next === query ? null : next;
     void navigate({ replace: true, search: { q: next }, to: "/search" });
   }, DEBOUNCE_MS);
 
-  const type = (next: string) => {
-    setValue(next);
-    search(next.trim());
-  };
-
-  // A query this field did not send came from elsewhere, like the command palette.
-  if (lastQuery !== query) {
-    setLastQuery(query);
-
-    if (query !== sentQuery) {
-      setValue(query);
+  useLayoutEffect(() => {
+    if (previousQuery.current === query) {
+      return;
     }
-  }
+
+    previousQuery.current = query;
+
+    // A local navigation can finish after the visitor has typed the next character.
+    if (pendingQuery.current !== query && inputRef.current) {
+      search.cancel();
+      inputRef.current.value = query;
+    }
+
+    pendingQuery.current = null;
+  }, [query, search]);
 
   // Hydration keeps text typed before React loaded but fires no onChange for it.
   useEffect(() => {
     const input = inputRef.current;
 
     if (input && input.value !== input.defaultValue) {
-      setValue(input.value);
       search(input.value.trim());
     }
   }, [search]);
@@ -61,7 +61,12 @@ export const SearchField = ({ query }: SearchFieldProps) => {
         action="/search"
         onSubmit={(event) => {
           event.preventDefault();
-          search(value.trim());
+
+          if (!inputRef.current) {
+            return;
+          }
+
+          search(inputRef.current.value.trim());
           search.flush();
         }}
       >
@@ -74,12 +79,12 @@ export const SearchField = ({ query }: SearchFieldProps) => {
             id="search-field"
             name="q"
             onChange={(event) => {
-              type(event.target.value);
+              search(event.target.value.trim());
             }}
             placeholder="Search movies, TV shows, and people"
             ref={inputRef}
             type="search"
-            value={value}
+            defaultValue={query}
           />
           <InputGroupAddon align="inline-start">
             <SearchIcon aria-hidden />

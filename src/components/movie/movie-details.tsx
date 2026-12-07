@@ -148,7 +148,7 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
               <ExternalRatings options={movieRatingsOptions(movie.id)} />
             ) : null}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 pointer-coarse:gap-y-6">
             <MediaStatus status={movie.status} />
             <MediaGenres genres={genres} media="movies" />
           </div>

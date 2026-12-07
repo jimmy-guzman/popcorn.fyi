@@ -30,7 +30,9 @@ const RouteComponent = () => {
         query={answered.q}
         results={orEmpty(data.results).filter(hasId)}
       />
-      {isTruthy(data.page) &&
+      {answered.q === search.q &&
+      answered.page === search.page &&
+      isTruthy(data.page) &&
       isTruthy(data.total_pages) &&
       (data.page > 1 || data.total_pages > 1) ? (
         <ListPagination page={data.page} totalPages={data.total_pages} />

@@ -147,6 +147,7 @@ export const SiteSearch = () => {
         <Kbd className="ml-auto hidden md:inline-flex">/</Kbd>
       </Link>
       <CommandDialog
+        className="max-h-[calc(100dvh*2/3-1rem)] grid-rows-[minmax(0,1fr)]"
         description="Search movies, TV shows, and people"
         onOpenChange={(nextOpen) => {
           if (nextOpen) {
@@ -158,7 +159,7 @@ export const SiteSearch = () => {
         open={isOpen}
         title="Search"
       >
-        <Command shouldFilter={false}>
+        <Command label="Search titles and people" shouldFilter={false}>
           <CommandInput
             onValueChange={setQuery}
             placeholder="Search movies, TV shows, and people"

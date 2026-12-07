@@ -7,6 +7,7 @@ import { isTruthy } from "remeda";
 import { CastMember } from "@/components/media/cast-member";
 import { MediaOverviewList } from "@/components/media/media-overview-list";
 import { MediaShelf } from "@/components/media/media-shelf";
+import { ShelfQuery } from "@/components/media/shelf-query";
 import { MovieCard } from "@/components/movie/movie-card";
 import { buttonVariants } from "@/components/ui/button";
 import { movieDetailsOptions } from "@/data/movie/details";
@@ -32,14 +33,6 @@ const viewAllClassName = cn(
 const RouteComponent = () => {
   const { id } = Route.useParams();
   const { data: movie } = useSuspenseQuery(movieDetailsOptions(id));
-  const { data: credits } = useSuspenseQuery(movieCreditsOptions(id));
-
-  const { data: recommendations } = useSuspenseQuery(
-    movieRecommendationsOptions(id),
-  );
-
-  const cast = orEmpty(credits.cast).filter(hasId).slice(0, CAST_LIMIT);
-  const related = orEmpty(recommendations.results);
 
   const productionCompanies = orEmpty(movie.production_companies).filter(hasId);
 
@@ -102,47 +95,59 @@ const RouteComponent = () => {
 
   return (
     <div className="flex w-full flex-col gap-10">
-      {cast.length > 0 ? (
-        <MediaShelf
-          action={
-            <Link
-              className={viewAllClassName}
-              params={{ id }}
-              to="/movies/$id/credits"
+      <ShelfQuery options={movieCreditsOptions(id)}>
+        {(credits) => {
+          const cast = orEmpty(credits.cast).filter(hasId).slice(0, CAST_LIMIT);
+
+          return cast.length > 0 ? (
+            <MediaShelf
+              action={
+                <Link
+                  className={viewAllClassName}
+                  params={{ id }}
+                  to="/movies/$id/credits"
+                >
+                  Full cast and crew
+                </Link>
+              }
+              title="Top cast"
             >
-              Full cast and crew
-            </Link>
-          }
-          title="Top cast"
-        >
-          {cast.map((person) => (
-            <li key={person.id}>
-              <CastMember person={person} />
-            </li>
-          ))}
-        </MediaShelf>
-      ) : null}
-      {related.length > 0 ? (
-        <MediaShelf
-          action={
-            <Link
-              aria-label="View all recommendations"
-              className={viewAllClassName}
-              params={{ id }}
-              to="/movies/$id/recommendations"
+              {cast.map((person) => (
+                <li key={person.id}>
+                  <CastMember person={person} />
+                </li>
+              ))}
+            </MediaShelf>
+          ) : null;
+        }}
+      </ShelfQuery>
+      <ShelfQuery options={movieRecommendationsOptions(id)}>
+        {(recommendations) => {
+          const related = orEmpty(recommendations.results);
+
+          return related.length > 0 ? (
+            <MediaShelf
+              action={
+                <Link
+                  aria-label="View all recommendations"
+                  className={viewAllClassName}
+                  params={{ id }}
+                  to="/movies/$id/recommendations"
+                >
+                  View all
+                </Link>
+              }
+              title="More like this"
             >
-              View all
-            </Link>
-          }
-          title="More like this"
-        >
-          {related.map((title) => (
-            <li key={title.id}>
-              <MovieCard movie={title} />
-            </li>
-          ))}
-        </MediaShelf>
-      ) : null}
+              {related.map((title) => (
+                <li key={title.id}>
+                  <MovieCard movie={title} />
+                </li>
+              ))}
+            </MediaShelf>
+          ) : null;
+        }}
+      </ShelfQuery>
       <section aria-labelledby="details" className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold tracking-tight" id="details">
           Details
@@ -155,18 +160,10 @@ const RouteComponent = () => {
 
 export const Route = createFileRoute("/_layout/movies/$id/")({
   component: RouteComponent,
-  loader: async ({ context, params: { id } }) => {
+  loader: ({ context, params: { id } }) => {
     void context.queryClient.query(movieProvidersOptions(id)).catch(noop);
 
-    await Promise.all([
-      context.queryClient.query({
-        ...movieCreditsOptions(id),
-        staleTime: "static",
-      }),
-      context.queryClient.query({
-        ...movieRecommendationsOptions(id),
-        staleTime: "static",
-      }),
-    ]);
+    void context.queryClient.query(movieCreditsOptions(id)).catch(noop);
+    void context.queryClient.query(movieRecommendationsOptions(id)).catch(noop);
   },
 });

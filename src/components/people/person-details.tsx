@@ -103,7 +103,7 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
       body={
         <>
           {isTruthy(person.biography) ? (
-            <PersonBiography biography={person.biography} />
+            <PersonBiography biography={person.biography} key={person.id} />
           ) : (
             <p className="text-muted-foreground">No biography available.</p>
           )}

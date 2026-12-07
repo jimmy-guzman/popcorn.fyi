@@ -95,8 +95,11 @@ export const MediaWhereToWatch = ({ offers }: MediaWhereToWatchProps) => {
                 <dd>
                   <ul className="flex flex-wrap gap-2">
                     {group.providers.map((provider) => {
-                      const name =
-                        provider.provider_name?.trim() ?? "Unknown provider";
+                      const trimmed = provider.provider_name?.trim();
+
+                      const name = isTruthy(trimmed)
+                        ? trimmed
+                        : "Unknown provider";
 
                       return (
                         <li key={provider.provider_id}>

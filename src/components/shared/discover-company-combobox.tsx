@@ -117,8 +117,9 @@ export const DiscoverCompanyCombobox = ({
           </span>
         )}
       </ComboboxTrigger>
-      <ComboboxContent className="min-w-60">
+      <ComboboxContent className="flex min-w-60 flex-col">
         <ComboboxInput
+          className="shrink-0"
           aria-label="Search companies"
           placeholder="Search"
           showTrigger={false}
@@ -132,7 +133,7 @@ export const DiscoverCompanyCombobox = ({
           <DiscoverCompanyComboboxItems labels={labels} />
         </ComboboxList>
         {value === null ? null : (
-          <div className="border-t p-1">
+          <div className="shrink-0 border-t p-1">
             <Button
               onClick={() => {
                 onChange(null);

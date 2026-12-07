@@ -46,9 +46,7 @@ interface Trending {
 /** A person has no backdrop or overview to feature, so the lead is a title. */
 const findFeaturedTitle = (trending: Trending[]) =>
   trending.find(
-    (item) =>
-      (item.media_type === "movie" || item.media_type === "tv") &&
-      isTruthy(item.backdrop_path),
+    (item) => item.media_type === "movie" || item.media_type === "tv",
   );
 
 const namedGenres = (
@@ -82,7 +80,7 @@ const FeaturedTitle = ({ featured }: FeaturedTitleProps) => {
     <MediaFeature
       action={
         <Link
-          className={buttonVariants()}
+          className={cn(buttonVariants(), "touch-target")}
           params={{ id: featured.id }}
           to={isMovie ? "/movies/$id" : "/tv-shows/$id"}
         >
@@ -92,7 +90,7 @@ const FeaturedTitle = ({ featured }: FeaturedTitleProps) => {
       backdropPath={featured.backdrop_path}
       eyebrow={`Trending today · ${isMovie ? "Movie" : "TV show"}`}
       genres={
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 pointer-coarse:gap-y-6">
           <MediaGenres
             genres={namedGenres(
               featured.genre_ids,

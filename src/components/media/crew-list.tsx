@@ -44,7 +44,7 @@ export const CrewList = ({ crew }: CrewListProps) => (
                 src={tmdbImageUrl(person.profile_path, "w500")}
               />
             ) : (
-              <CardImageFallback />
+              <CardImageFallback className="-mt-(--card-spacing)" />
             )}
             <CardHeader>
               <CardTitle>{person.name}</CardTitle>
