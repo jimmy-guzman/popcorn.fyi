@@ -1,9 +1,16 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { TvIcon } from "lucide-react";
 
 import { ListContent } from "@/components/shared/list-content";
-import { Prose } from "@/components/shared/prose";
 import { TVShowCard } from "@/components/tv/tv-show-card";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { tvRecommendationsOptions } from "@/data/tv/details.recommendations";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
@@ -15,20 +22,32 @@ const RouteComponent = () => {
     tvRecommendationsOptions(id),
   );
 
+  const tvShows = orEmpty(recommendations.results).filter(hasId);
+
   return (
-    <section className="flex w-full flex-col gap-8">
-      <Prose>
-        <h2>Recommendations</h2>
-      </Prose>
-      <ListContent>
-        {orEmpty(recommendations.results)
-          .filter(hasId)
-          .map((tvShow) => (
+    <section className="flex w-full flex-col gap-4">
+      <h2 className="text-lg font-semibold tracking-tight">More like this</h2>
+      {tvShows.length > 0 ? (
+        <ListContent>
+          {tvShows.map((tvShow) => (
             <li key={tvShow.id}>
               <TVShowCard tvShow={tvShow} />
             </li>
           ))}
-      </ListContent>
+        </ListContent>
+      ) : (
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <TvIcon />
+            </EmptyMedia>
+            <EmptyTitle>Nothing like this yet</EmptyTitle>
+            <EmptyDescription>
+              TMDB has no recommendations for this TV show.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
     </section>
   );
 };

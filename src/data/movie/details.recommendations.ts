@@ -16,13 +16,17 @@ const RecommendationsSchema = v.object({
   results: v.optional(
     v.array(
       v.object({
+        backdrop_path: NullableString,
         id: v.number(),
         media_type: NullableString,
         original_title: NullableString,
+        original_language: NullableString,
+        overview: NullableString,
         poster_path: NullableString,
         release_date: NullableString,
         title: NullableString,
         vote_average: NullableNumber,
+        vote_count: NullableNumber,
       }),
     ),
   ),

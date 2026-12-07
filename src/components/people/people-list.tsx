@@ -1,5 +1,4 @@
 import { ListContent } from "../shared/list-content";
-import { Prose } from "../shared/prose";
 import { PersonCard } from "./person-card";
 
 export const PeopleList = ({
@@ -14,10 +13,10 @@ export const PeopleList = ({
   }[];
   title: string;
 }) => (
-  <div className="grid grid-cols-1 gap-8">
-    <Prose>
-      <h1>{title}</h1>
-    </Prose>
+  <div className="flex flex-col gap-6">
+    <h1 className="text-2xl font-semibold tracking-tight text-balance">
+      {title}
+    </h1>
     <ListContent>
       {people.map((person) => (
         <li key={person.id}>

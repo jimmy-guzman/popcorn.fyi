@@ -38,14 +38,6 @@ export const TvShowDetailsTabs = ({ id }: TvShowDetailsTabsProps) => {
         return "recommendations";
       }
 
-      if (pathname === `${base}/similar`) {
-        return "similar";
-      }
-
-      if (pathname === `${base}/watch`) {
-        return "providers";
-      }
-
       if (pathname.startsWith(`${base}/seasons`)) {
         return "seasons";
       }
@@ -71,116 +63,62 @@ export const TvShowDetailsTabs = ({ id }: TvShowDetailsTabsProps) => {
 
   return (
     <Tabs value={tabValue}>
-      <TabsList className="w-full [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden md:w-auto md:justify-center [&::-webkit-scrollbar]:hidden">
-        <TabsTrigger
-          nativeButton={false}
-          ref={scrollRefFor("overview")}
-          render={
-            <Link params={{ id }} resetScroll={false} to="/tv-shows/$id" />
-          }
-          value="overview"
+      <div className="max-sm:mask-r-from-90%">
+        <TabsList
+          className="no-scrollbar max-w-full justify-start overflow-x-auto overflow-y-hidden"
+          variant="line"
         >
-          Overview
-        </TabsTrigger>
-        <TabsTrigger
-          nativeButton={false}
-          ref={scrollRefFor("providers")}
-          render={
-            <Link
-              params={{ id }}
-              resetScroll={false}
-              to="/tv-shows/$id/watch"
-            />
-          }
-          value="providers"
-        >
-          Providers
-        </TabsTrigger>
-        <TabsTrigger
-          nativeButton={false}
-          ref={scrollRefFor("credits")}
-          render={
-            <Link
-              params={{ id }}
-              resetScroll={false}
-              to="/tv-shows/$id/credits"
-            />
-          }
-          value="credits"
-        >
-          Credits
-        </TabsTrigger>
-        <TabsTrigger
-          nativeButton={false}
-          ref={scrollRefFor("seasons")}
-          render={
-            <Link
-              params={{ id }}
-              resetScroll={false}
-              to="/tv-shows/$id/seasons"
-            />
-          }
-          value="seasons"
-        >
-          Seasons
-        </TabsTrigger>
-        <TabsTrigger
-          nativeButton={false}
-          ref={scrollRefFor("recommendations")}
-          render={
-            <Link
-              params={{ id }}
-              resetScroll={false}
-              to="/tv-shows/$id/recommendations"
-            />
-          }
-          value="recommendations"
-        >
-          Recommendations
-        </TabsTrigger>
-        <TabsTrigger
-          nativeButton={false}
-          ref={scrollRefFor("similar")}
-          render={
-            <Link
-              params={{ id }}
-              resetScroll={false}
-              to="/tv-shows/$id/similar"
-            />
-          }
-          value="similar"
-        >
-          Similar
-        </TabsTrigger>
-        <TabsTrigger
-          nativeButton={false}
-          ref={scrollRefFor("images")}
-          render={
-            <Link
-              params={{ id }}
-              resetScroll={false}
-              to="/tv-shows/$id/images"
-            />
-          }
-          value="images"
-        >
-          Images
-        </TabsTrigger>
-        <TabsTrigger
-          nativeButton={false}
-          ref={scrollRefFor("videos")}
-          render={
-            <Link
-              params={{ id }}
-              resetScroll={false}
-              to="/tv-shows/$id/videos"
-            />
-          }
-          value="videos"
-        >
-          Videos
-        </TabsTrigger>
-      </TabsList>
+          <TabsTrigger
+            nativeButton={false}
+            ref={scrollRefFor("overview")}
+            render={<Link params={{ id }} to="/tv-shows/$id" />}
+            value="overview"
+          >
+            Overview
+          </TabsTrigger>
+          <TabsTrigger
+            nativeButton={false}
+            ref={scrollRefFor("credits")}
+            render={<Link params={{ id }} to="/tv-shows/$id/credits" />}
+            value="credits"
+          >
+            Credits
+          </TabsTrigger>
+          <TabsTrigger
+            nativeButton={false}
+            ref={scrollRefFor("seasons")}
+            render={<Link params={{ id }} to="/tv-shows/$id/seasons" />}
+            value="seasons"
+          >
+            Seasons
+          </TabsTrigger>
+          <TabsTrigger
+            nativeButton={false}
+            ref={scrollRefFor("recommendations")}
+            render={<Link params={{ id }} to="/tv-shows/$id/recommendations" />}
+            value="recommendations"
+          >
+            More like this
+          </TabsTrigger>
+          <TabsTrigger
+            nativeButton={false}
+            ref={scrollRefFor("images")}
+            render={<Link params={{ id }} to="/tv-shows/$id/images" />}
+            value="images"
+          >
+            Images
+          </TabsTrigger>
+          <TabsTrigger
+            nativeButton={false}
+            ref={scrollRefFor("videos")}
+            render={<Link params={{ id }} to="/tv-shows/$id/videos" />}
+            value="videos"
+          >
+            Videos
+          </TabsTrigger>
+          <span aria-hidden className="hidden w-12 shrink-0 max-sm:block" />
+        </TabsList>
+      </div>
     </Tabs>
   );
 };

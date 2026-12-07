@@ -16,8 +16,7 @@ export default defineConfig({
     devtools(),
     FontaineTransform.vite({
       fallbacks: {
-        "Departure Mono": ["Courier New"],
-        "IBM Plex Sans Variable": ["Arial"],
+        "Geist Variable": ["Arial"],
       },
       resolvePath: (id) => new URL(`public${id}`, import.meta.url),
     }),

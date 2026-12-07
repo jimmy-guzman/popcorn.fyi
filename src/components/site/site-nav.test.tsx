@@ -1,4 +1,3 @@
-import { topNav } from "@/config/nav";
 import { site } from "@/config/site";
 import { render, screen } from "@/testing/utils";
 
@@ -21,33 +20,28 @@ describe(SiteNav, () => {
     expect(homeLink).toHaveAttribute("href", "/");
   });
 
-  it("should render each top-level nav section title", async () => {
+  it("should link each section to its first list", async () => {
     await render(<SiteNav />);
 
-    for (const item of topNav) {
-      expect(
-        screen.getByRole("button", { name: item.title }),
-      ).toBeInTheDocument();
-    }
+    expect(screen.getByRole("link", { name: "Movies" })).toHaveAttribute(
+      "href",
+      "/movies/discover",
+    );
+    expect(screen.getByRole("link", { name: "TV shows" })).toHaveAttribute(
+      "href",
+      "/tv-shows/discover",
+    );
+    expect(screen.getByRole("link", { name: "People" })).toHaveAttribute(
+      "href",
+      "/people/popular",
+    );
   });
 
-  it("should render the search input", async () => {
+  it("should link search to the search page", async () => {
     await render(<SiteNav />);
 
-    const input = screen.getByRole("searchbox", {
-      name: "Search movies and TV shows",
-    });
+    const search = screen.getByRole("link", { name: "Search" });
 
-    expect(input).toBeInTheDocument();
-  });
-
-  it("should render the mobile menu", async () => {
-    await render(<SiteNav />);
-
-    const menuButton = screen.getByRole("button", {
-      name: "Open menu",
-    });
-
-    expect(menuButton).toBeInTheDocument();
+    expect(search).toHaveAttribute("href", "/search");
   });
 });

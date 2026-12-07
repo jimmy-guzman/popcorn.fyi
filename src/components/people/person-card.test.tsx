@@ -88,11 +88,15 @@ describe(PersonCard, () => {
     ).toBeInTheDocument();
   });
 
-  it("should render known for", async () => {
+  it("should render the department the person is known for", async () => {
     await render(<PersonCard person={person} />);
 
-    expect(screen.getByText(/^Known for /u)).toHaveTextContent(
-      `Known for ${person.known_for_department}`,
-    );
+    expect(screen.getByText("Acting")).toBeInTheDocument();
+  });
+
+  it("should name the type in a list that mixes types", async () => {
+    await render(<PersonCard kind="Person" person={person} />);
+
+    expect(screen.getByText("Person · Acting")).toBeInTheDocument();
   });
 });

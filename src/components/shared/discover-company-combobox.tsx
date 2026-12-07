@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useDebounce } from "use-debounce";
 
+import { Button } from "@/components/ui/button";
 import {
   Combobox,
   ComboboxContent,
@@ -10,6 +11,7 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  ComboboxTrigger,
 } from "@/components/ui/combobox";
 import { companyOptions } from "@/data/company";
 import { searchCompaniesOptions } from "@/data/company.search";
@@ -49,8 +51,9 @@ const useCompanyName = (id: null | string) => {
 };
 
 interface DiscoverCompanyComboboxProps {
-  id: string;
   onChange: (value: null | string) => void;
+  /** `sm` in the row above the results, `lg` in the phone panel. */
+  size: "lg" | "sm";
   value: null | string;
 }
 
@@ -60,8 +63,8 @@ interface DiscoverCompanyComboboxProps {
  * {null}` to avoid re-filtering what the server already matched.
  */
 export const DiscoverCompanyCombobox = ({
-  id,
   onChange,
+  size,
   value,
 }: DiscoverCompanyComboboxProps) => {
   const [query, setQuery] = useState("");
@@ -95,18 +98,54 @@ export const DiscoverCompanyCombobox = ({
       onValueChange={onChange}
       value={value}
     >
-      <ComboboxInput className="w-full" id={id} placeholder="Search companies">
-        <ComboboxContent>
-          <ComboboxList>
-            <DiscoverCompanyComboboxItems labels={labels} />
-          </ComboboxList>
-          <ComboboxEmpty>
-            {query.trim() === ""
-              ? "Type to search companies."
-              : "No companies found."}
-          </ComboboxEmpty>
-        </ComboboxContent>
-      </ComboboxInput>
+      <ComboboxTrigger
+        aria-label="Company"
+        className="touch-target justify-between"
+        render={
+          <Button
+            size={size}
+            variant={value === null ? "outline" : "secondary"}
+          />
+        }
+      >
+        {value === null ? (
+          "Company"
+        ) : (
+          <span>
+            <span className="text-muted-foreground">Company</span>{" "}
+            {labels.get(value) ?? value}
+          </span>
+        )}
+      </ComboboxTrigger>
+      <ComboboxContent className="flex min-w-60 flex-col">
+        <ComboboxInput
+          className="shrink-0"
+          aria-label="Search companies"
+          placeholder="Search"
+          showTrigger={false}
+        />
+        <ComboboxEmpty>
+          {query.trim() === ""
+            ? "Type to search companies."
+            : "No companies found."}
+        </ComboboxEmpty>
+        <ComboboxList>
+          <DiscoverCompanyComboboxItems labels={labels} />
+        </ComboboxList>
+        {value === null ? null : (
+          <div className="shrink-0 border-t p-1">
+            <Button
+              onClick={() => {
+                onChange(null);
+              }}
+              size="sm"
+              variant="ghost"
+            >
+              Clear company
+            </Button>
+          </div>
+        )}
+      </ComboboxContent>
     </Combobox>
   );
 };

@@ -4,7 +4,7 @@ Apply these when writing or changing code, and when writing prose in this repo. 
 
 ## Project docs
 
-Read project docs selectively. `ARCHITECTURE.md` describes ownership and boundaries. `README.md` owns the feature overview. `CONTRIBUTING.md` owns setup, scripts, and maintenance instructions.
+Read project docs selectively. `ARCHITECTURE.md` describes ownership and boundaries. `DESIGN.md` guides interface choices. `README.md` owns the feature overview. `CONTRIBUTING.md` owns setup, scripts, and maintenance instructions.
 
 Update a document when its retained guidance changes. Routine behavior changes do not require a prose inventory or a documentation approval checkpoint. Implementation and tests provide evidence of current behavior; investigate disagreements with documentation before changing either.
 

@@ -1,32 +1,39 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { TrendingUpIcon } from "lucide-react";
+import { noop, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { cn } from "cn";
+import { ArrowRightIcon } from "lucide-react";
 import { isTruthy, take } from "remeda";
 
-import { MediaListItem } from "@/components/media/media-list-item";
-import { MovieHero } from "@/components/movie/movie-hero";
-import { PersonHero } from "@/components/people/person-hero";
-import { ListContent } from "@/components/shared/list-content";
-import { Prose } from "@/components/shared/prose";
-import { TvShowHero } from "@/components/tv/tv-show-hero";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { MediaFeature } from "@/components/media/media-feature";
+import { MediaGenres } from "@/components/media/media-genres";
+import { MediaShelf } from "@/components/media/media-shelf";
+import { MovieCard } from "@/components/movie/movie-card";
+import { PersonCard } from "@/components/people/person-card";
+import { TVShowCard } from "@/components/tv/tv-show-card";
+import { buttonVariants } from "@/components/ui/button";
+import { site } from "@/config/site";
 import { movieLogoOptions } from "@/data/movie/details.logo";
 import { movieGenresOptions } from "@/data/movie/genres.list";
+import { moviesNowPlayingOptions } from "@/data/movie/now-playing.list";
+import { trendingMoviesOptions } from "@/data/movie/trending.list";
+import { trendingPeopleOptions } from "@/data/people/trending.list";
 import { trendingAllOptions } from "@/data/trending.list";
 import { tvLogoOptions } from "@/data/tv/details.logo";
 import { tvGenresOptions } from "@/data/tv/genres.list";
+import { tvOnTheAirOptions } from "@/data/tv/on-the-air.list";
+import { trendingTVOptions } from "@/data/tv/trending.list";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 
-const HERO_GENRE_LIMIT = 3;
+const FEATURE_GENRE_LIMIT = 3;
+const FIRST_PAGE = { page: 1 };
 
-interface Hero {
+const viewAllClassName = cn(
+  buttonVariants({ size: "sm", variant: "ghost" }),
+  "touch-target",
+);
+
+interface Trending {
   backdrop_path?: string;
   genre_ids?: number[];
   id: number;
@@ -35,6 +42,12 @@ interface Hero {
   overview?: string;
   title?: string;
 }
+
+/** A person has no backdrop or overview to feature, so the lead is a title. */
+const findFeaturedTitle = (trending: Trending[]) =>
+  trending.find(
+    (item) => item.media_type === "movie" || item.media_type === "tv",
+  );
 
 const namedGenres = (
   genreIds: number[] | undefined,
@@ -46,92 +59,174 @@ const namedGenres = (
 
       return isTruthy(genre?.id) ? [{ id: genre.id, name: genre.name }] : [];
     }),
-    HERO_GENRE_LIMIT,
+    FEATURE_GENRE_LIMIT,
   );
 
-const TrendingMovieHero = ({ movie }: { movie: Hero }) => {
-  const { data: images } = useSuspenseQuery(movieLogoOptions(movie.id));
-  const { data: genres } = useSuspenseQuery(movieGenresOptions());
+interface FeaturedTitleProps {
+  featured: Trending;
+}
+
+const FeaturedTitle = ({ featured }: FeaturedTitleProps) => {
+  const isMovie = featured.media_type === "movie";
+  const { data: movieGenres } = useSuspenseQuery(movieGenresOptions());
+  const { data: tvGenres } = useSuspenseQuery(tvGenresOptions());
+
+  // The lettering is decoration, so the page renders without it when the lookup fails.
+  const { data: images } = useQuery(
+    isMovie ? movieLogoOptions(featured.id) : tvLogoOptions(featured.id),
+  );
 
   return (
-    <MovieHero
-      genres={namedGenres(movie.genre_ids, genres)}
-      isTrending
-      logo={images.logo}
-      movie={movie}
+    <MediaFeature
+      action={
+        <Link
+          className={cn(buttonVariants(), "touch-target pointer-coarse:mt-1")}
+          params={{ id: featured.id }}
+          to={isMovie ? "/movies/$id" : "/tv-shows/$id"}
+        >
+          View details <ArrowRightIcon data-icon="inline-end" />
+        </Link>
+      }
+      backdropPath={featured.backdrop_path}
+      eyebrow={`Trending today · ${isMovie ? "Movie" : "TV show"}`}
+      genres={
+        <div className="flex flex-wrap gap-2 pointer-coarse:gap-y-6">
+          <MediaGenres
+            genres={namedGenres(
+              featured.genre_ids,
+              isMovie ? movieGenres : tvGenres,
+            )}
+            media={isMovie ? "movies" : "tv-shows"}
+          />
+        </div>
+      }
+      logoPath={images?.logo?.filePath}
+      overview={featured.overview}
+      title={featured.title ?? featured.name ?? "Untitled"}
     />
   );
-};
-
-const TrendingTvShowHero = ({ tvShow }: { tvShow: Hero }) => {
-  const { data: images } = useSuspenseQuery(tvLogoOptions(tvShow.id));
-  const { data: genres } = useSuspenseQuery(tvGenresOptions());
-
-  return (
-    <TvShowHero
-      genres={namedGenres(tvShow.genre_ids, genres)}
-      isTrending
-      logo={images.logo}
-      tvShow={tvShow}
-    />
-  );
-};
-
-const TrendingHero = ({ hero }: { hero: Hero }) => {
-  if (hero.media_type === "tv") {
-    return <TrendingTvShowHero tvShow={hero} />;
-  }
-
-  if (hero.media_type === "movie") {
-    return <TrendingMovieHero movie={hero} />;
-  }
-
-  return <PersonHero person={hero} />;
 };
 
 const Home = () => {
   const { data: trending } = useSuspenseQuery(trendingAllOptions());
-  const [hero, ...alsoTrending] = trending.filter(hasId);
+  const { data: movies } = useSuspenseQuery(trendingMoviesOptions());
+  const { data: tvShows } = useSuspenseQuery(trendingTVOptions());
 
-  if (!hero) {
-    return (
-      <section className="flex min-h-[calc(100dvh-5rem)]">
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <TrendingUpIcon />
-            </EmptyMedia>
-            <EmptyTitle>Nothing trending right now</EmptyTitle>
-            <EmptyDescription>
-              TMDB has no trending titles today. Check back later.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      </section>
-    );
-  }
+  const { data: nowPlaying } = useSuspenseQuery(
+    moviesNowPlayingOptions(FIRST_PAGE),
+  );
+
+  const { data: onTheAir } = useSuspenseQuery(tvOnTheAirOptions(FIRST_PAGE));
+  const { data: people } = useSuspenseQuery(trendingPeopleOptions());
+  const featured = findFeaturedTitle(trending.filter(hasId));
 
   return (
-    <div className="flex flex-col gap-8">
-      <TrendingHero hero={hero} />
-      {alsoTrending.length > 0 ? (
-        <section
-          aria-labelledby="also-trending"
-          className="flex flex-col gap-8"
-        >
-          <Prose>
-            <h2 id="also-trending">Also trending today</h2>
-          </Prose>
-          <ListContent>
-            {alsoTrending.map((item) => (
-              <MediaListItem
-                item={item}
-                key={`${item.media_type}-${item.id}`}
-              />
-            ))}
-          </ListContent>
-        </section>
-      ) : null}
+    <div className="flex flex-col gap-10">
+      {featured ? (
+        <FeaturedTitle featured={featured} />
+      ) : (
+        <h1 className="sr-only">{site.title}</h1>
+      )}
+      <MediaShelf
+        action={
+          <Link
+            aria-label="View all trending movies"
+            className={viewAllClassName}
+            to="/trending/movies"
+          >
+            View all
+          </Link>
+        }
+        title="Trending movies"
+      >
+        {orEmpty(movies.results)
+          .filter(hasId)
+          .map((movie) => (
+            <li key={movie.id}>
+              <MovieCard movie={movie} />
+            </li>
+          ))}
+      </MediaShelf>
+      <MediaShelf
+        action={
+          <Link
+            aria-label="View all trending TV shows"
+            className={viewAllClassName}
+            to="/trending/tv-shows"
+          >
+            View all
+          </Link>
+        }
+        title="Trending TV shows"
+      >
+        {orEmpty(tvShows.results)
+          .filter(hasId)
+          .map((tvShow) => (
+            <li key={tvShow.id}>
+              <TVShowCard tvShow={tvShow} />
+            </li>
+          ))}
+      </MediaShelf>
+      <MediaShelf
+        action={
+          <Link
+            aria-label="View all movies now playing"
+            className={viewAllClassName}
+            to="/movies/now-playing"
+          >
+            View all
+          </Link>
+        }
+        title="Now playing in theaters"
+      >
+        {orEmpty(nowPlaying.results)
+          .filter(hasId)
+          .map((movie) => (
+            <li key={movie.id}>
+              <MovieCard movie={movie} />
+            </li>
+          ))}
+      </MediaShelf>
+      <MediaShelf
+        action={
+          <Link
+            aria-label="View all TV shows on the air"
+            className={viewAllClassName}
+            to="/tv-shows/on-the-air"
+          >
+            View all
+          </Link>
+        }
+        title="On the air this week"
+      >
+        {orEmpty(onTheAir.results)
+          .filter(hasId)
+          .map((tvShow) => (
+            <li key={tvShow.id}>
+              <TVShowCard tvShow={tvShow} />
+            </li>
+          ))}
+      </MediaShelf>
+      <MediaShelf
+        action={
+          <Link
+            aria-label="View all trending people"
+            className={viewAllClassName}
+            to="/trending/people"
+          >
+            View all
+          </Link>
+        }
+        title="Trending people"
+      >
+        {orEmpty(people.results)
+          .filter(hasId)
+          .map((person) => (
+            <li key={person.id}>
+              <PersonCard person={person} />
+            </li>
+          ))}
+      </MediaShelf>
     </div>
   );
 };
@@ -139,37 +234,44 @@ const Home = () => {
 export const Route = createFileRoute("/_layout/")({
   component: Home,
   loader: async ({ context }) => {
-    const trending = await context.queryClient.query({
-      ...trendingAllOptions(),
-      staleTime: "static",
-    });
+    const { queryClient } = context;
 
-    const hero = trending.find(hasId);
+    const prefetchFeaturedLogo = async () => {
+      const trending = await queryClient.query({
+        ...trendingAllOptions(),
+        staleTime: "static",
+      });
 
-    if (hero?.media_type === "movie") {
-      await Promise.all([
-        context.queryClient.query({
-          ...movieLogoOptions(hero.id),
-          staleTime: "static",
-        }),
-        context.queryClient.query({
-          ...movieGenresOptions(),
-          staleTime: "static",
-        }),
-      ]);
-    }
+      const featured = findFeaturedTitle(trending.filter(hasId));
 
-    if (hero?.media_type === "tv") {
-      await Promise.all([
-        context.queryClient.query({
-          ...tvLogoOptions(hero.id),
-          staleTime: "static",
-        }),
-        context.queryClient.query({
-          ...tvGenresOptions(),
-          staleTime: "static",
-        }),
-      ]);
-    }
+      if (featured?.media_type === "movie") {
+        await queryClient
+          .query({ ...movieLogoOptions(featured.id), staleTime: "static" })
+          .catch(noop);
+      }
+
+      if (featured?.media_type === "tv") {
+        await queryClient
+          .query({ ...tvLogoOptions(featured.id), staleTime: "static" })
+          .catch(noop);
+      }
+    };
+
+    await Promise.all([
+      prefetchFeaturedLogo(),
+      queryClient.query({ ...movieGenresOptions(), staleTime: "static" }),
+      queryClient.query({ ...tvGenresOptions(), staleTime: "static" }),
+      queryClient.query({ ...trendingMoviesOptions(), staleTime: "static" }),
+      queryClient.query({ ...trendingTVOptions(), staleTime: "static" }),
+      queryClient.query({
+        ...moviesNowPlayingOptions(FIRST_PAGE),
+        staleTime: "static",
+      }),
+      queryClient.query({
+        ...tvOnTheAirOptions(FIRST_PAGE),
+        staleTime: "static",
+      }),
+      queryClient.query({ ...trendingPeopleOptions(), staleTime: "static" }),
+    ]);
   },
 });

@@ -1,23 +1,8 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { MediaWatch } from "@/components/media/media-watch";
-import { movieProvidersOptions } from "@/data/movie/details.providers";
-
-const RouteComponent = () => {
-  const { id } = Route.useParams();
-  const { data: watchProviders } = useSuspenseQuery(movieProvidersOptions(id));
-
-  return <MediaWatch watchProviders={watchProviders.results} />;
-};
-
+// Where to watch moved to the top of the title page. Old links still land on it.
 export const Route = createFileRoute("/_layout/movies/$id/watch")({
-  component: RouteComponent,
-
-  loader: async ({ context, params: { id } }) => {
-    await context.queryClient.query({
-      ...movieProvidersOptions(id),
-      staleTime: "static",
-    });
+  beforeLoad: ({ params }) => {
+    redirect({ params, replace: true, throw: true, to: "/movies/$id" });
   },
 });

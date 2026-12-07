@@ -25,8 +25,8 @@ export const SiteFooter = () => (
             target="_blank"
           >
             Jimmy Guzman Moreno
-          </a>{" "}
-          — All rights reserved.
+          </a>
+          . All rights reserved.
         </p>
 
         <p>

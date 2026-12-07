@@ -8,7 +8,6 @@ import { Prose } from "@/components/shared/prose";
 import { TvSeasonBreadcrumb } from "@/components/tv/tv-season-breadcrumb";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { tvDetailsOptions } from "@/data/tv/details";
 import { tvEpisodeOptions } from "@/data/tv/details.episode";
 import { tvSeasonOptions } from "@/data/tv/details.season";
 import { orEmpty } from "@/lib/array";
@@ -28,8 +27,6 @@ const RouteComponent = () => {
     tvSeasonOptions({ id, season }),
   );
 
-  const { data: tvShow } = useSuspenseQuery(tvDetailsOptions(id));
-
   const numbers = orEmpty(seasonDetails.episodes)
     .filter(hasKey("episode_number"))
     .map((item) => item.episode_number);
@@ -45,7 +42,6 @@ const RouteComponent = () => {
         id={id}
         season={season}
         seasonName={seasonDetails.name}
-        showName={tvShow.name}
       />
       <Prose>
         <h2>
@@ -56,7 +52,7 @@ const RouteComponent = () => {
       {isTruthy(details.still_path) ? (
         <img
           alt={details.name ?? "Episode still"}
-          className="aspect-video w-full object-cover"
+          className="aspect-video w-full max-w-3xl rounded-lg bg-muted object-cover"
           decoding="async"
           src={tmdbImageUrl(details.still_path, "w1280")}
         />
@@ -82,6 +78,7 @@ const RouteComponent = () => {
       <nav className="flex flex-wrap items-center justify-between gap-2">
         <Button
           disabled={previous === undefined}
+          nativeButton={previous === undefined}
           render={
             previous === undefined ? undefined : (
               <Link
@@ -98,6 +95,7 @@ const RouteComponent = () => {
         </Button>
         <Button
           disabled={next === undefined}
+          nativeButton={next === undefined}
           render={
             next === undefined ? undefined : (
               <Link
@@ -132,10 +130,6 @@ export const Route = createFileRoute(
       }),
       context.queryClient.query({
         ...tvSeasonOptions({ id: params.id, season: params.season }),
-        staleTime: "static",
-      }),
-      context.queryClient.query({
-        ...tvDetailsOptions(params.id),
         staleTime: "static",
       }),
     ]);

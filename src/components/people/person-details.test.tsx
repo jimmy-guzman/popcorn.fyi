@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { render, screen } from "@/testing/utils";
 
 import { PersonDetails } from "./person-details";
@@ -13,7 +15,48 @@ const person = {
   profile_path: "/profile.jpg",
 };
 
+const ChangePerson = () => {
+  const [id, setId] = useState(300);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setId(301);
+        }}
+      >
+        Next person
+      </button>
+      <PersonDetails
+        person={{
+          id,
+          name: id === 300 ? "First person" : "Second person",
+          biography: "Biography paragraph. ".repeat(30),
+        }}
+      />
+    </>
+  );
+};
+
 describe("<PersonDetails />", () => {
+  it("should collapse the biography when the person changes", async () => {
+    const { user } = await render(<ChangePerson />, {
+      queryData: [
+        [["person", "details", 300, "external"], {}],
+        [["person", "details", 301, "external"], {}],
+      ],
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: "Read full biography" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Next person" }));
+    expect(
+      screen.getByRole("button", { name: "Read full biography" }),
+    ).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("should render the person's name as a heading", async () => {
     await render(<PersonDetails person={person} />, {
       queryData: [[["person", "details", 300, "external"], {}]],
@@ -74,7 +117,7 @@ describe("<PersonDetails />", () => {
     });
 
     const birthInfo = screen.getByText(
-      /Nov 11, 1974\s*-\s*Los Angeles, California, USA/iu,
+      "Nov 11, 1974 · Los Angeles, California, USA",
     );
 
     expect(birthInfo).toBeInTheDocument();

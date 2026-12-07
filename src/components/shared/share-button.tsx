@@ -25,7 +25,9 @@ export const ShareButton = ({ title, url }: ShareButtonProps) => {
       if (navigator.canShare?.(data)) {
         await navigator.share(data);
       } else {
-        await navigator.clipboard.writeText(url);
+        await navigator.clipboard.writeText(
+          new URL(url, window.location.origin).href,
+        );
         toast.add({ title: "Link copied", type: "success" });
       }
     } catch (error) {
@@ -44,6 +46,7 @@ export const ShareButton = ({ title, url }: ShareButtonProps) => {
 
   return (
     <Button
+      className="touch-target"
       onClick={() => {
         void handleShare();
       }}

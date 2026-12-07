@@ -42,9 +42,9 @@ pnpm dev
 
 ## Theme and fonts
 
-The theme starts from shadcn preset `b3yyjTTV20`, with the color tokens in `src/styles/global.css` set by hand. Re-applying the preset with `pnpm dlx shadcn@latest apply b3yyjTTV20 --only theme,font` overwrites those tokens, so restore them from git afterwards.
+The theme is shadcn preset `b2fA`: the nova style, neutral colors, and Geist. `--radius` in `src/styles/global.css` is set by hand to `0.375rem`. Re-applying the preset with `pnpm dlx shadcn@latest apply b2fA --only theme,font` overwrites it, so restore it from git afterwards.
 
-[fontaine](https://github.com/made-in-common/fontaine) in `vite.config.ts` generates metric-matched fallbacks. When adding a font, add it to the plugin's `fallbacks` and put `"<Font> fallback"` right after it in the `--font-*` variable. Departure Mono, the heading font, has one weight.
+[fontaine](https://github.com/made-in-common/fontaine) in `vite.config.ts` generates metric-matched fallbacks. When adding a font, add it to the plugin's `fallbacks` and put `"<Font> fallback"` right after it in the `--font-*` variable.
 
 ## Lint presets
 

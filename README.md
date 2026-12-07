@@ -8,13 +8,14 @@ A fast way to explore movies and TV shows, powered by [TMDB](https://developer.t
 
 ## Features
 
-- Discover movies and TV shows by genre, studio, provider, region, and release date
+- Discover movies and TV shows by genre, streaming service, language, studio, and release date
 - Browse what's trending, popular, or top rated across film, TV, and people
 - Detail pages with overviews, trailers, cast, and more, plus IMDb, Rotten Tomatoes, and Metacritic scores
 - Peek at a title's backdrop, overview, and details without leaving the grid
-- Similar titles and where to watch them
-- People, with their credits and photos
-- A trending hero on the home page with cover art and genre jumps
+- Where to watch each title, and more titles like it
+- People, with photos and credits you can filter by department, type, or text
+- A home page led by the day's top trending title, with rows of what is trending and playing now
+- Search movies, TV shows, and people from any page with `/` or `Cmd+K`
 - Share a page, or jump to Wikipedia or IMDb
 
 ## Contributing

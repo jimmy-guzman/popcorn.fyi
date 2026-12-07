@@ -72,16 +72,7 @@ export const Route = createRootRouteWithContext<{
   component: RootComponent,
   notFoundComponent: RootNotFound,
   head: () => ({
-    links: [
-      {
-        as: "font",
-        crossOrigin: "anonymous",
-        href: "/fonts/departure-mono/DepartureMono-Regular.woff2",
-        rel: "preload",
-        type: "font/woff2",
-      },
-      { href: rootCSS, rel: "stylesheet" },
-    ],
+    links: [{ href: rootCSS, rel: "stylesheet" }],
     meta: [
       {
         charSet: "utf-8",

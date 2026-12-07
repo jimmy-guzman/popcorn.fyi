@@ -5,6 +5,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary } from "@tanstack/react-router";
+import { cn } from "cn";
 import { Suspense } from "react";
 import { isTruthy } from "remeda";
 
@@ -35,7 +36,7 @@ const WikipediaLink = ({ wikidataId }: { wikidataId: string }) => {
 
   return (
     <a
-      className={buttonVariants({ variant: "outline" })}
+      className={cn(buttonVariants({ variant: "outline" }), "touch-target")}
       href={url}
       rel="noreferrer"
       target="_blank"
@@ -77,7 +78,7 @@ const ExternalLinksList = <TQueryKey extends QueryKey>({
       )}
       {isTruthy(data.imdb_url) && (
         <a
-          className={buttonVariants({ variant: "outline" })}
+          className={cn(buttonVariants({ variant: "outline" }), "touch-target")}
           href={data.imdb_url}
           rel="noreferrer"
           target="_blank"

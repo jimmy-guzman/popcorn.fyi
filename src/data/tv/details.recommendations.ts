@@ -17,11 +17,16 @@ const RecommendationsSchema = v.object({
     v.array(
       v.object({
         first_air_date: NullableString,
+        backdrop_path: NullableString,
         id: v.number(),
         media_type: NullableString,
         name: NullableString,
+        original_language: NullableString,
+        original_name: NullableString,
+        overview: NullableString,
         poster_path: NullableString,
         vote_average: NullableNumber,
+        vote_count: NullableNumber,
       }),
     ),
   ),

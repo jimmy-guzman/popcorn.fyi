@@ -41,7 +41,9 @@ describe(ShareButton, () => {
 
     await userEvent.click(screen.getByRole("button", { name: /share/iu }));
 
-    await expect(navigator.clipboard.readText()).resolves.toBe(url);
+    await expect(navigator.clipboard.readText()).resolves.toBe(
+      new URL(url, window.location.origin).href,
+    );
     await expect(screen.findByText("Link copied")).resolves.toBeInTheDocument();
   });
 
