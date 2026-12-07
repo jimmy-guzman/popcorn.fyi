@@ -303,7 +303,7 @@ test.describe("Touch targets", () => {
     ).toBe(true);
   });
 
-  test("should extend the featured link's hit area above its visible button", async ({
+  test("should give featured genres and View details separate tap areas", async ({
     page,
   }) => {
     await page.goto("/");
@@ -313,6 +313,19 @@ test.describe("Touch targets", () => {
       .first();
 
     await action.scrollIntoViewIfNeeded();
+    const genres = page.locator('main section a[href*="with_genres"]');
+    await expect(genres.first()).toBeVisible();
+    expect(
+      await genres.evaluateAll((links) =>
+        links.every((link) => {
+          const box = link.getBoundingClientRect();
+          // Probe one pixel inside the bottom edge of the 44px tap area.
+          const y = box.top + box.height / 2 + 21;
+
+          return link.contains(document.elementFromPoint(box.left + 8, y));
+        }),
+      ),
+    ).toBe(true);
     expect(
       await action.evaluate((link) => {
         const box = link.getBoundingClientRect();
