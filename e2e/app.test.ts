@@ -187,6 +187,25 @@ test.describe("Search", () => {
     await expect(page).toHaveTitle('Search results for "Marvel" | popcorn.fyi');
   });
 
+  test("should keep the page loader hidden while using the search palette", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("link", { name: "Search", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    const loader = page.locator("#holy-progress");
+    await expect(loader).toHaveCount(0);
+
+    await dialog.getByRole("combobox").fill("sssx");
+    await expect(
+      dialog.getByRole("option", { name: 'See all results for "sssx"' }),
+    ).toBeVisible();
+    await expect(loader).toHaveCount(0);
+    await expect(page).toHaveURL("/");
+  });
+
   test("should open search in another tab on a modified click", async ({
     page,
     context,
