@@ -126,7 +126,7 @@ export const SiteSearch = () => {
           buttonVariants({ variant: "outline" }),
           "touch-target text-muted-foreground max-md:size-8 max-md:px-0 md:w-64 md:justify-start",
         )}
-        onClick={(event) => {
+        onClickCapture={(event) => {
           if (
             event.button !== 0 ||
             event.metaKey ||
@@ -138,6 +138,8 @@ export const SiteSearch = () => {
           }
 
           event.preventDefault();
+          // HolyLoader treats link clicks that reach the document as navigation.
+          event.stopPropagation();
           setIsOpen(true);
         }}
         to="/search"
