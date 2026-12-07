@@ -271,8 +271,8 @@ importers:
         specifier: 1.2.3
         version: 1.2.3(tailwindcss@4.3.5)
       '@interfere/landmines':
-        specifier: 0.1.1
-        version: 0.1.1(oxlint@1.96.0(oxlint-tsgolint@7.0.2009))
+        specifier: 0.4.0
+        version: 0.4.0(oxlint@1.96.0(oxlint-tsgolint@7.0.2009))
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
@@ -722,8 +722,8 @@ packages:
       '@types/node':
         optional: true
 
-  '@interfere/landmines@0.1.1':
-    resolution: {integrity: sha512-ClZhJIIMJaibCU11dQru3APhnHtzrfSRFbAfUhisusA/6ueURr1FRjJeu0i1n0Y0lGMwPNTqv9GNspJ23N9/hg==}
+  '@interfere/landmines@0.4.0':
+    resolution: {integrity: sha512-/ylJn+5umWpQvnDJYtYQRq4ul1p3LevAf02r74tx0VBYJky61AQvfAjST6HVNXVWrMLg+PIKvg+fm0946GqfHg==}
     engines: {node: '>=22.18.0'}
     peerDependencies:
       oxlint: '>=1.81.0'
@@ -5028,11 +5028,12 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.11
 
-  '@interfere/landmines@0.1.1(oxlint@1.96.0(oxlint-tsgolint@7.0.2009))':
+  '@interfere/landmines@0.4.0(oxlint@1.96.0(oxlint-tsgolint@7.0.2009))':
     dependencies:
       '@babel/parser': 8.0.4
       '@babel/types': 8.0.4
       '@oxlint/plugins': 1.81.0
+      jsonc-parser: 3.3.1
       oxc-resolver: 11.24.2
       oxlint: 1.96.0(oxlint-tsgolint@7.0.2009)
       zod: 4.6.6
