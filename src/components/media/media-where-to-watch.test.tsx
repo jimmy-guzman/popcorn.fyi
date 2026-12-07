@@ -56,6 +56,21 @@ describe(MediaWhereToWatch, () => {
     expect(screen.getByText("Plex")).toBeInTheDocument();
   });
 
+  it("should label unnamed providers with and without a logo", async () => {
+    await render(
+      <MediaWhereToWatch
+        offers={{
+          free: [
+            { provider_id: 1, provider_name: "  ", logo_path: "/logo.jpg" },
+            { provider_id: 2, provider_name: "" },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByRole("img", { name: "Unknown provider" })).toBeVisible();
+    expect(screen.getByText("Unknown provider")).toBeVisible();
+  });
+
   it("should name the region the offers are for", async () => {
     await render(<MediaWhereToWatch offers={{}} />);
 

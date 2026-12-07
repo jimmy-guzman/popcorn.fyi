@@ -201,9 +201,11 @@ describe(MovieDiscoverFilters, () => {
       ],
     });
 
-    await expect(
-      screen.findByRole("combobox", { name: "Company" }),
-    ).resolves.toHaveTextContent("Marvel Studios");
+    await waitFor(() => {
+      expect(
+        screen.getByRole("combobox", { name: "Company" }),
+      ).toHaveTextContent("Marvel Studios");
+    });
   });
 
   it("should clear the company from its own menu", async () => {

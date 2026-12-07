@@ -199,9 +199,11 @@ describe(TvDiscoverFilters, () => {
       ],
     });
 
-    await expect(
-      screen.findByRole("combobox", { name: "Company" }),
-    ).resolves.toHaveTextContent("HBO");
+    await waitFor(() => {
+      expect(
+        screen.getByRole("combobox", { name: "Company" }),
+      ).toHaveTextContent("HBO");
+    });
   });
 
   it("should clear the company from its own menu", async () => {

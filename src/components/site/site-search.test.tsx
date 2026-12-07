@@ -11,7 +11,9 @@ describe(SiteSearch, () => {
 
     await user.click(screen.getByRole("link", { name: "Search" }));
 
-    await expect(screen.findByRole("dialog")).resolves.toBeInTheDocument();
+    await expect(
+      screen.findByRole("combobox", { name: "Search titles and people" }),
+    ).resolves.toBeVisible();
   });
 
   it("should open when the visitor presses slash", async () => {

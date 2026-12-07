@@ -35,6 +35,14 @@ const openTrendingTitle = async (page: Page) => {
   return await reply;
 };
 
+const openSearchResults = async (page: Page, query: string) => {
+  await page.getByRole("link", { name: "Search", exact: true }).click();
+  await page.getByRole("dialog").getByRole("combobox").fill(query);
+  await page
+    .getByRole("option", { name: `See all results for "${query}"` })
+    .click();
+};
+
 const DARK_CLASS = /\bdark\b/u;
 const FIGHT_CLUB_RESULT = /^Fight Club.*1999$/u;
 
@@ -104,6 +112,62 @@ test.describe("Sections", () => {
 });
 
 test.describe("Search", () => {
+  test("should restore the field when a visitor returns to the original query", async ({
+    page,
+  }) => {
+    await page.goto("/search?q=Alien");
+    await page.waitForLoadState("networkidle");
+
+    await openSearchResults(page, "Dune");
+    await expect(page.getByRole("searchbox")).toHaveValue("Dune");
+    await openSearchResults(page, "Alien");
+    await expect(page.getByRole("searchbox")).toHaveValue("Alien");
+  });
+
+  test("should keep the previous URL when Back interrupts a pending keystroke", async ({
+    page,
+  }) => {
+    await page.goto("/search?q=Alien");
+    await page.waitForLoadState("networkidle");
+    await openSearchResults(page, "Dune");
+    const field = page.getByRole("searchbox");
+    await expect(field).toHaveValue("Dune");
+    await page.clock.install();
+    await field.fill("Arrival");
+    await page.goBack();
+    await expect(field).toHaveValue("Alien");
+    await page.clock.fastForward(500);
+    await expect(page).toHaveURL(
+      (url) => url.searchParams.get("q") === "Alien",
+    );
+  });
+
+  test("should hide the old pagination while a new query loads", async ({
+    page,
+  }) => {
+    await page.goto("/search?q=Alien&page=2");
+    await page.waitForLoadState("networkidle");
+    const pages = page.getByRole("navigation", { name: "Pagination" });
+    await expect(pages).toBeVisible();
+    const { promise, resolve } = Promise.withResolvers<undefined>();
+    await page.route("**/_serverFn/**", async (route) => {
+      await promise;
+      await route.fulfill({
+        json: { result: { page: 1, total_pages: 1, results: [] } },
+      });
+    });
+
+    try {
+      await page.getByRole("searchbox").fill("Arrival");
+      await expect(page).toHaveURL(
+        (url) => url.searchParams.get("q") === "Arrival",
+      );
+      await expect(pages).toBeHidden();
+    } finally {
+      resolve(undefined);
+    }
+  });
+
   test("should search with text typed before the page hydrates", async ({
     page,
   }) => {
@@ -148,6 +212,97 @@ test.describe("Search", () => {
     await page.getByRole("option", { name: FIGHT_CLUB_RESULT }).click();
 
     await expect(page).toHaveURL("/movies/550");
+  });
+});
+
+test.describe("Short viewports", () => {
+  test.use({ viewport: { width: 960, height: 400 } });
+
+  test("should keep the clear action inside the filter popup", async ({
+    page,
+  }) => {
+    await page.goto("/movies/discover?with_genres=28");
+    await page.getByRole("combobox", { name: "Genre", exact: true }).click();
+    const clear = page.getByRole("button", { name: "Clear genre" });
+    await expect(clear).toBeVisible();
+    expect(
+      await clear.evaluate((button) => {
+        const box = button.getBoundingClientRect();
+
+        return button.contains(
+          document.elementFromPoint(
+            box.x + box.width / 2,
+            box.y + box.height / 2,
+          ),
+        );
+      }),
+    ).toBe(true);
+  });
+
+  test("should keep the palette and its last action within reach", async ({
+    page,
+  }) => {
+    await page.goto("/search");
+    await page.getByRole("link", { name: "Search", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog
+      .getByRole("combobox", { name: "Search titles and people" })
+      .fill("star");
+
+    const all = dialog.getByRole("option", {
+      name: 'See all results for "star"',
+    });
+
+    await expect(all).toBeAttached();
+    expect(
+      await dialog.evaluate(
+        (el) => el.getBoundingClientRect().bottom <= window.innerHeight,
+      ),
+    ).toBe(true);
+    await all.click();
+    await expect(page.getByRole("searchbox")).toHaveValue("star");
+  });
+});
+
+test.describe("Touch targets", () => {
+  test.use({ hasTouch: true, viewport: { width: 230, height: 740 } });
+
+  test("should keep wrapped genre hit areas separate", async ({ page }) => {
+    await page.goto("/movies/27205");
+
+    const tops = await page
+      .locator('main a[href*="with_genres"]')
+      .evaluateAll((links) =>
+        [
+          ...new Set(links.map((link) => link.getBoundingClientRect().top)),
+        ].toSorted((left, right) => left - right),
+      );
+
+    expect(tops.length).toBeGreaterThan(1);
+    expect(
+      tops.slice(1).every((top, index) => top - Number(tops[index]) >= 44),
+    ).toBe(true);
+  });
+
+  test("should extend the featured link's hit area above its visible button", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const action = page
+      .getByRole("link", { name: "View details", exact: true })
+      .first();
+
+    await action.scrollIntoViewIfNeeded();
+    expect(
+      await action.evaluate((link) => {
+        const box = link.getBoundingClientRect();
+
+        return link.contains(
+          document.elementFromPoint(box.x + box.width / 2, box.top - 3),
+        );
+      }),
+    ).toBe(true);
   });
 });
 
@@ -220,6 +375,33 @@ test.describe("Movie details", () => {
     expect(html).toContain('href="https://en.wikipedia.org/wiki/Fight_Club"');
     expect(html).toContain('href="https://www.imdb.com/title/tt0137523"');
   });
+});
+
+test("should align crew names under photos and missing-image placeholders", async ({
+  page,
+}) => {
+  await page.goto("/movies/550/credits");
+  const crew = page.locator("#crew-list li");
+
+  const offset = async (selector: string) =>
+    await crew
+      .filter({ has: page.locator(selector) })
+      .first()
+      .evaluate((card) => {
+        const title = card.querySelector("[data-slot=card-title]");
+
+        if (!title) {
+          throw new Error("Crew card is missing its title");
+        }
+
+        return (
+          title.getBoundingClientRect().top - card.getBoundingClientRect().top
+        );
+      });
+
+  const photo = await offset("img");
+  const fallback = await offset('[aria-label="Image unavailable"]');
+  expect(fallback).toBeCloseTo(photo, 0);
 });
 
 test.describe("Person credits", () => {
@@ -334,3 +516,26 @@ test("should select credits for a person URL with leading zeros", async ({
     "true",
   );
 });
+
+for (const credits of ["/movies/550/credits", "/tv-shows/1399/credits"]) {
+  test(`should keep details and cast visible when recommendations fail after visiting ${credits}`, async ({
+    page,
+  }) => {
+    await page.goto(credits);
+    await page.waitForLoadState("networkidle");
+    await page.route("**/_serverFn/**", async (route) => {
+      await route.fulfill({ status: 503, body: "Temporarily unavailable" });
+    });
+
+    const failed = page.waitForResponse(
+      (response) => response.status() === 503,
+    );
+
+    await page.getByRole("tab", { name: "Overview" }).click();
+    await failed;
+    await expect(
+      page.getByRole("heading", { name: "Details", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("region", { name: "Top cast" })).toBeVisible();
+  });
+}

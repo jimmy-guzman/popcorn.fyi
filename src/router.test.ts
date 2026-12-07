@@ -16,6 +16,26 @@ describe(getRouter, () => {
     );
   });
 
+  it("should feature the first trending title even when only the next title has a backdrop", async () => {
+    const router = getRouter();
+    const { queryClient } = router.options.context;
+    queryClient.setQueryData(
+      ["trending", "list"],
+      [
+        { id: 1, media_type: "person" },
+        { id: 2, media_type: "movie" },
+        { id: 3, media_type: "movie", backdrop_path: "/backdrop.jpg" },
+      ],
+    );
+    await router.navigate({ to: "/" });
+    expect(
+      queryClient.getQueryState(["movie", "details", 2, "logo"])?.status,
+    ).toBe("success");
+    expect(
+      queryClient.getQueryState(["movie", "details", 3, "logo"]),
+    ).toBeUndefined();
+  });
+
   it("should open movie credits without fetching watch offers", async () => {
     const router = getRouter();
     await router.navigate({ to: "/movies/$id/credits", params: { id: 550 } });
