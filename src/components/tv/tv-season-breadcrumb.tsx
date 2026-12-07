@@ -14,7 +14,6 @@ interface TvSeasonBreadcrumbProps {
   id: number;
   season: number;
   seasonName?: string;
-  showName?: string;
 }
 
 export const TvSeasonBreadcrumb = ({
@@ -22,16 +21,9 @@ export const TvSeasonBreadcrumb = ({
   id,
   season,
   seasonName,
-  showName,
 }: TvSeasonBreadcrumbProps) => (
   <Breadcrumb>
     <BreadcrumbList>
-      <BreadcrumbItem>
-        <BreadcrumbLink render={<Link params={{ id }} to="/tv-shows/$id" />}>
-          {showName ?? "TV show"}
-        </BreadcrumbLink>
-      </BreadcrumbItem>
-      <BreadcrumbSeparator />
       <BreadcrumbItem>
         <BreadcrumbLink
           render={<Link params={{ id }} to="/tv-shows/$id/seasons" />}

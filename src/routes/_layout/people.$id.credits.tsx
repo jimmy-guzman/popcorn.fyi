@@ -1,56 +1,64 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { ClapperboardIcon } from "lucide-react";
 
-import { Prose } from "@/components/shared/prose";
-import { CastCreditsTable } from "@/components/table/cast-credits-table";
-import { CrewCreditsTable } from "@/components/table/crew-credits-table";
+import { PersonFilmography } from "@/components/people/person-filmography";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { personDetailsOptions } from "@/data/people/details";
 import { personCreditsOptions } from "@/data/people/details.credits";
-import { orEmpty } from "@/lib/array";
-import { hasId } from "@/lib/predicates";
+import { listFilmography } from "@/lib/filmography";
+import { FilmographySearchSchema } from "@/schemas/filmography";
 
 const RouteComponent = () => {
   const { id } = Route.useParams();
-
+  const { department } = Route.useLoaderData();
   const { data: credits } = useSuspenseQuery(personCreditsOptions(id));
+  const search = Route.useSearch();
+  const titles = listFilmography(credits);
 
-  const cast = orEmpty(credits.cast).filter(hasId);
-  const crew = orEmpty(credits.crew).filter(hasId);
-
-  return (
-    <div className="flex w-full flex-col gap-4">
-      <Prose>
-        <h2>Credits</h2>
-      </Prose>
-      <Prose>
-        <h3>Cast</h3>
-      </Prose>
-      {cast.length > 0 ? (
-        <CastCreditsTable credits={cast} />
-      ) : (
-        <Prose>
-          <p>No cast credits available.</p>
-        </Prose>
-      )}
-      <Prose>
-        <h3>Crew</h3>
-      </Prose>
-      {crew.length > 0 ? (
-        <CrewCreditsTable credits={crew} />
-      ) : (
-        <Prose>
-          <p>No crew credits available.</p>
-        </Prose>
-      )}
-    </div>
+  return titles.length > 0 ? (
+    <PersonFilmography
+      id={id}
+      knownFor={department}
+      search={search}
+      titles={titles}
+    />
+  ) : (
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <ClapperboardIcon />
+        </EmptyMedia>
+        <EmptyTitle>No credits yet</EmptyTitle>
+        <EmptyDescription>
+          TMDB lists no movies or TV shows for this person.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
   );
 };
 
 export const Route = createFileRoute("/_layout/people/$id/credits")({
   component: RouteComponent,
+  validateSearch: FilmographySearchSchema,
   loader: async ({ context, params: { id } }) => {
-    await context.queryClient.query({
-      ...personCreditsOptions(id),
-      staleTime: "static",
-    });
+    const [person] = await Promise.all([
+      context.queryClient.query({
+        ...personDetailsOptions(id),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...personCreditsOptions(id),
+        staleTime: "static",
+      }),
+    ]);
+
+    return { department: person.known_for_department };
   },
 });

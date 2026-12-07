@@ -15,6 +15,7 @@ const toggleTheme = () => {
 export const ThemeToggle = () => (
   <Button
     aria-label="Toggle theme"
+    className="touch-target"
     onClick={toggleTheme}
     size="icon"
     variant="ghost"

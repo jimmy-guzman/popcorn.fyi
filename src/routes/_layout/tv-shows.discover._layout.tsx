@@ -1,7 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-import { Prose } from "@/components/shared/prose";
 import { TvDiscoverFilters } from "@/components/tv/discover-filters";
 import { site } from "@/config/site";
 import { languagesOptions } from "@/data/languages.list";
@@ -20,10 +19,9 @@ const RouteComponent = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <Prose>
-        <h1>{site.pages.discover.tvShows.title}</h1>
-        <p>{site.pages.discover.tvShows.description}</p>
-      </Prose>
+      <h1 className="text-2xl font-semibold tracking-tight text-balance">
+        {site.pages.discover.tvShows.title}
+      </h1>
       <TvDiscoverFilters
         genres={genres.filter(hasId)}
         languages={languages}

@@ -4,30 +4,22 @@ import { isTruthy } from "remeda";
 
 import { buttonVariants } from "@/components/ui/button";
 import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import { year } from "@/lib/date";
-import { tmdbImageUrl } from "@/lib/tmdb-images";
 
-import { CardImageFallback } from "../media/card-image-fallback";
 import { MediaPreview } from "../media/media-preview";
 import { MediaRating } from "../media/media-rating";
-import { MediaType } from "../media/media-type";
+import { PosterFrame } from "../media/poster-frame";
 
 interface MovieCardProps {
+  /** Names the type in a list that mixes movies, TV shows, and people. */
+  kind?: string;
   movie: {
     backdrop_path?: string;
     id: number;
-    media_type?: string;
     original_language?: string;
     original_title?: string;
     overview?: string;
@@ -39,7 +31,7 @@ interface MovieCardProps {
   };
 }
 
-export const MovieCard = ({ movie }: MovieCardProps) => {
+export const MovieCard = ({ kind, movie }: MovieCardProps) => {
   const title =
     [movie.title, movie.original_title]
       .map((value) => value?.trim())
@@ -47,45 +39,38 @@ export const MovieCard = ({ movie }: MovieCardProps) => {
 
   return (
     <HoverCard>
-      <HoverCardTrigger render={<div className="h-full" />}>
+      <HoverCardTrigger render={<div />}>
         <Link
           aria-label={title}
-          className="block h-full outline-none hover:ring-2 hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring"
+          className="group flex flex-col gap-2 outline-none"
           params={{ id: movie.id }}
           to="/movies/$id"
         >
-          <Card className="h-full" size="sm">
-            {isTruthy(movie.poster_path) ? (
-              <img
-                alt={title}
-                className="aspect-2/3 w-full shrink-0 object-cover"
-                decoding="async"
-                loading="lazy"
-                src={tmdbImageUrl(movie.poster_path, "w500")}
+          <PosterFrame alt={title} path={movie.poster_path} />
+          <div className="flex flex-col gap-0.5 text-sm">
+            <span className="line-clamp-2 font-medium text-pretty">
+              {title}
+            </span>
+            <span className="text-muted-foreground tabular-nums">
+              {isTruthy(kind) ? `${kind} · ` : null}
+              {isTruthy(movie.release_date)
+                ? year(movie.release_date)
+                : "N/A"}{" "}
+              ·{" "}
+              <MediaRating
+                average={movie.vote_average}
+                count={movie.vote_count}
               />
-            ) : (
-              <CardImageFallback />
-            )}
-            <CardHeader>
-              <CardTitle>{title}</CardTitle>
-              <CardDescription>
-                {isTruthy(movie.release_date)
-                  ? year(movie.release_date)
-                  : "N/A"}{" "}
-                ·{" "}
-                <MediaRating
-                  average={movie.vote_average}
-                  count={movie.vote_count}
-                />
-              </CardDescription>
-              <CardAction>
-                <MediaType mediaType={movie.media_type} />
-              </CardAction>
-            </CardHeader>
-          </Card>
+            </span>
+          </div>
         </Link>
       </HoverCardTrigger>
-      <HoverCardContent align="start" className="w-96" side="right">
+      {/* The preview needs its full width beside a tile. A narrow window has no such room, so it stays closed there. */}
+      <HoverCardContent
+        align="start"
+        className="w-96 max-sm:hidden"
+        side="right"
+      >
         <MediaPreview
           action={
             <Link

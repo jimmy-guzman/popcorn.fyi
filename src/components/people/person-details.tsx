@@ -1,29 +1,16 @@
-import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { cn } from "cn";
+import { Link, Outlet, useChildMatches } from "@tanstack/react-router";
 import { isNonNullish, isTruthy } from "remeda";
 
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { personExternalOptions } from "@/data/people/details.external";
 import { date } from "@/lib/date";
-import { tmdbImageUrl } from "@/lib/tmdb-images";
 
-import {
-  MediaDetailViewBackdrop,
-  MediaDetailViewContent,
-  MediaDetailViewHero,
-  MediaDetailViewPoster,
-  MediaDetailViewRoot,
-} from "../media/media-detail-view";
+import { MediaDetailSummary } from "../media/media-detail-summary";
+import { MediaDetailView } from "../media/media-detail-view";
 import { ExternalLinks } from "../shared/external-links";
-import { Prose } from "../shared/prose";
 import { ShareButton } from "../shared/share-button";
+import { PersonBiography } from "./person-biography";
 
 interface PersonDetailsProps {
   person: {
@@ -40,158 +27,124 @@ interface PersonDetailsProps {
 }
 
 export const PersonDetails = ({ person }: PersonDetailsProps) => {
-  const tabValue = useRouterState({
-    select: (s) => {
-      if (person.id === undefined) {
-        return null;
-      }
+  const tabValue = useChildMatches({
+    select: (matches) => {
+      const route = matches.at(-1)?.routeId;
 
-      const pathname =
-        s.location.pathname.replace(/\/$/u, "") || s.location.pathname;
-
-      const base = `/people/${person.id}`;
-
-      if (pathname === `${base}/credits`) {
+      if (route === "/_layout/people/$id/credits") {
         return "credits";
       }
 
-      if (pathname === `${base}/images`) {
+      if (route === "/_layout/people/$id/images") {
         return "images";
       }
 
-      if (pathname === base) {
-        return "known-for";
-      }
-
-      return null;
+      return route === "/_layout/people/$id/" ? "known-for" : null;
     },
   });
 
-  const card = (
-    <Card
-      className={cn(
-        "min-w-0 flex-1",
-        !isTruthy(person.profile_path) && "md:col-span-2",
-      )}
-    >
-      <CardHeader>
-        <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:justify-end">
-          {isNonNullish(person.popularity) ? (
-            <Badge variant="secondary">
-              Popularity {person.popularity.toFixed(1)}
-            </Badge>
-          ) : null}
-          <Badge variant="secondary">
-            {person.known_for_department ?? "N/A"}
-          </Badge>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <Prose size="lg">
-          <h1>{person.name}</h1>
-          {isTruthy(person.birthday) ? (
-            <p>
-              {isTruthy(person.place_of_birth)
-                ? `${date(person.birthday)} - ${person.place_of_birth}`
-                : date(person.birthday)}
-            </p>
-          ) : (
-            <p>No birthday available.</p>
-          )}
-          {isTruthy(person.biography) ? (
-            person.biography
-              .split("\n")
-              .filter(isTruthy)
-              .map((paragraph, index) => <p key={index}>{paragraph}</p>)
-          ) : (
-            <p>No biography available.</p>
-          )}
-        </Prose>
-      </CardContent>
-      <CardFooter>
-        <div className="flex w-full flex-wrap gap-2">
-          {isTruthy(person.id) ? (
-            <ExternalLinks options={personExternalOptions(person.id)} />
-          ) : null}
-          {isTruthy(person.name) && isTruthy(person.id) ? (
-            <ShareButton title={person.name} url={`/people/${person.id}`} />
-          ) : null}
-        </div>
-      </CardFooter>
-    </Card>
-  );
+  const poster = isTruthy(person.profile_path)
+    ? { alt: person.name ?? "Person image", path: person.profile_path }
+    : undefined;
+
+  const tabs = isTruthy(person.id) ? (
+    <Tabs value={tabValue}>
+      <div className="max-sm:mask-r-from-90%">
+        <TabsList
+          className="no-scrollbar max-w-full justify-start overflow-x-auto overflow-y-hidden"
+          variant="line"
+        >
+          <TabsTrigger
+            nativeButton={false}
+            render={<Link params={{ id: person.id }} to="/people/$id" />}
+            value="known-for"
+          >
+            Known for
+          </TabsTrigger>
+          <TabsTrigger
+            nativeButton={false}
+            render={
+              <Link params={{ id: person.id }} to="/people/$id/credits" />
+            }
+            value="credits"
+          >
+            Credits
+          </TabsTrigger>
+          <TabsTrigger
+            nativeButton={false}
+            render={<Link params={{ id: person.id }} to="/people/$id/images" />}
+            value="images"
+          >
+            Images
+          </TabsTrigger>
+          <span aria-hidden className="hidden w-12 shrink-0 max-sm:block" />
+        </TabsList>
+      </div>
+    </Tabs>
+  ) : null;
+
+  // The credits and the images lead with their own content, under one line that names the person.
+  if (tabValue === "credits" || tabValue === "images") {
+    return (
+      <MediaDetailSummary
+        facts={person.known_for_department}
+        poster={poster}
+        title={person.name}
+      >
+        {tabs}
+        <Outlet />
+      </MediaDetailSummary>
+    );
+  }
 
   return (
-    <div className="flex min-h-screen flex-col gap-0">
-      <MediaDetailViewBackdrop backdropPath={person.backdrop_path} />
-      <MediaDetailViewRoot>
-        <MediaDetailViewHero
-          className={
-            isTruthy(person.backdrop_path)
-              ? "md:-mt-32 xl:-mt-40"
-              : "md:mt-8 xl:mt-12"
-          }
-        >
-          {isTruthy(person.profile_path) ? (
-            <MediaDetailViewPoster overlap={Boolean(person.backdrop_path)}>
-              <img
-                alt={person.name ?? "Person image"}
-                className="size-full rounded-none border object-cover shadow-2xl"
-                src={tmdbImageUrl(person.profile_path, "w500")}
-              />
-            </MediaDetailViewPoster>
-          ) : null}
-          {card}
-        </MediaDetailViewHero>
-        <MediaDetailViewContent className="flex flex-col gap-8">
-          {isTruthy(person.id) ? (
-            <Tabs value={tabValue}>
-              <TabsList className="w-full [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden md:w-auto md:justify-center [&::-webkit-scrollbar]:hidden">
-                <TabsTrigger
-                  nativeButton={false}
-                  render={
-                    <Link
-                      params={{ id: person.id }}
-                      resetScroll={false}
-                      to="/people/$id"
-                    />
-                  }
-                  value="known-for"
-                >
-                  Known for
-                </TabsTrigger>
-                <TabsTrigger
-                  nativeButton={false}
-                  render={
-                    <Link
-                      params={{ id: person.id }}
-                      resetScroll={false}
-                      to="/people/$id/credits"
-                    />
-                  }
-                  value="credits"
-                >
-                  Credits
-                </TabsTrigger>
-                <TabsTrigger
-                  nativeButton={false}
-                  render={
-                    <Link
-                      params={{ id: person.id }}
-                      resetScroll={false}
-                      to="/people/$id/images"
-                    />
-                  }
-                  value="images"
-                >
-                  Images
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          ) : null}
-          <Outlet />
-        </MediaDetailViewContent>
-      </MediaDetailViewRoot>
-    </div>
+    <MediaDetailView
+      backdropPath={person.backdrop_path}
+      body={
+        <>
+          {isTruthy(person.biography) ? (
+            <PersonBiography biography={person.biography} />
+          ) : (
+            <p className="text-muted-foreground">No biography available.</p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {isTruthy(person.id) ? (
+              <ExternalLinks options={personExternalOptions(person.id)} />
+            ) : null}
+            {isTruthy(person.name) && isTruthy(person.id) ? (
+              <ShareButton title={person.name} url={`/people/${person.id}`} />
+            ) : null}
+          </div>
+        </>
+      }
+      heading={
+        <>
+          <h1 className="text-3xl font-semibold tracking-tight text-balance lg:text-4xl">
+            {person.name}
+          </h1>
+          <p className="text-muted-foreground">
+            {isTruthy(person.birthday)
+              ? [date(person.birthday), person.place_of_birth]
+                  .filter(isTruthy)
+                  .join(" · ")
+              : "No birthday available."}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="secondary">
+              {person.known_for_department ?? "N/A"}
+            </Badge>
+            {isNonNullish(person.popularity) ? (
+              <Badge variant="secondary">
+                Popularity {person.popularity.toFixed(1)}
+              </Badge>
+            ) : null}
+          </div>
+        </>
+      }
+      poster={poster}
+    >
+      {tabs}
+      <Outlet />
+    </MediaDetailView>
   );
 };

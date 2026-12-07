@@ -1,4 +1,5 @@
 import { http, HttpResponse } from "msw";
+import { countBy, identity } from "remeda";
 
 import { wikipediaOptions } from "@/data/wikipedia";
 import { server } from "@/testing/mocks/server";
@@ -13,6 +14,20 @@ describe(getRouter, () => {
         HttpResponse.json({ result: { id: 1, name: "Title", title: "Title" } }),
       ),
     );
+  });
+
+  it("should open movie credits without fetching watch offers", async () => {
+    const router = getRouter();
+    await router.navigate({ to: "/movies/$id/credits", params: { id: 550 } });
+    expect(router.state.matches.at(-1)?.status).toBe("success");
+    expect(
+      router.options.context.queryClient.getQueryState([
+        "movie",
+        "details",
+        550,
+        "providers",
+      ]),
+    ).toBeUndefined();
   });
 
   it("should not prefetch third-party movie data when a movie page is preloaded", async () => {
@@ -147,7 +162,11 @@ describe(getRouter, () => {
 
     await router.navigate({ params: { id: 999_999_999 }, to: "/movies/$id" });
 
-    expect(requests).toHaveLength(1);
+    // A title page makes several lookups, so the count is per lookup.
+    const attempts = Object.values(countBy(requests, identity()));
+
+    expect(attempts).not.toHaveLength(0);
+    expect(attempts).toStrictEqual(attempts.map(() => 1));
   });
 
   it("should retry a lookup once when the server fails", async () => {
@@ -165,7 +184,13 @@ describe(getRouter, () => {
 
     await router.navigate({ params: { id: 550 }, to: "/movies/$id" });
 
-    expect(requests).toHaveLength(2);
+    // A title page makes several lookups, so the count is per lookup. The navigation settles on the first failure, before the other lookups retry.
+    await waitFor(() => {
+      const attempts = Object.values(countBy(requests, identity()));
+
+      expect(attempts).not.toHaveLength(0);
+      expect(attempts).toStrictEqual(attempts.map(() => 2));
+    });
   });
 
   it("should not retry a Wikipedia lookup when Wikidata fails", async () => {

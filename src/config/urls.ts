@@ -4,6 +4,8 @@ export const urls = {
   imdb: "https://www.imdb.com",
   JustWatch: "https://www.justwatch.com",
   JustWatchLogo: "https://widget.justwatch.com/assets/JW_logo_color_10px.svg",
+  JustWatchLogoBlack:
+    "https://widget.justwatch.com/assets/JW_logo_black_10px.svg",
   shadcnUI: "https://ui.shadcn.com",
   tanstackStart: "https://tanstack.com/start",
   tmdb: "https://www.themoviedb.org",

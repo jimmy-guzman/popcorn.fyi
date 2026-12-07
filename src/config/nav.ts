@@ -1,173 +1,49 @@
-import type { LucideIcon } from "lucide-react";
-import {
-  AwardIcon,
-  CalendarClockIcon,
-  CalendarDaysIcon,
-  ClapperboardIcon,
-  FlameIcon,
-  PersonStandingIcon,
-  RadioTowerIcon,
-  TelescopeIcon,
-  ThumbsUpIcon,
-  TicketIcon,
-  TvIcon,
-} from "lucide-react";
-
 import type { FileRoutesByTo } from "@/routeTree.gen";
 
-/**
- * Represents a single navigation item with an icon, title, and route.
- */
-export interface SingleNavItem {
-  icon: LucideIcon;
+interface NavList {
   title: string;
   to: keyof FileRoutesByTo;
 }
 
-/**
- * Represents a grouped navigation item that contains multiple sub-items.
- */
-export interface GroupedNavItem {
-  icon: LucideIcon;
-  items: SingleNavItem[];
+export interface NavSection {
+  /** The lists of the section. The first one is where the section's link goes. */
+  lists: [NavList, ...NavList[]];
+  /** Path prefix of the section's detail pages. */
+  prefix: string;
   title: string;
-  to: string;
 }
 
-/**
- * A navigation item that can be either a single item or a grouped item.
- */
-export type NavItem = GroupedNavItem | SingleNavItem;
-
-export const topNav = [
+export const sections = [
   {
-    icon: TelescopeIcon,
-    items: [
-      {
-        icon: ClapperboardIcon,
-        title: "Movies",
-        to: "/movies/discover",
-      },
-      {
-        icon: TvIcon,
-        title: "TV shows",
-        to: "/tv-shows/discover",
-      },
+    lists: [
+      { title: "Discover", to: "/movies/discover" },
+      { title: "Trending", to: "/trending/movies" },
+      { title: "Popular", to: "/movies/popular" },
+      { title: "Top rated", to: "/movies/top-rated" },
+      { title: "Now playing", to: "/movies/now-playing" },
+      { title: "Upcoming", to: "/movies/upcoming" },
     ],
-    title: "Discover",
-    to: "/discover",
-  },
-  {
-    icon: FlameIcon,
-    items: [
-      {
-        icon: ClapperboardIcon,
-        title: "Movies",
-        to: "/trending/movies",
-      },
-      {
-        icon: TvIcon,
-        title: "TV shows",
-        to: "/trending/tv-shows",
-      },
-      {
-        icon: PersonStandingIcon,
-        title: "People",
-        to: "/trending/people",
-      },
-    ],
-    title: "Trending",
-    to: "/trending",
-  },
-  {
-    icon: ClapperboardIcon,
-    items: [
-      {
-        icon: TelescopeIcon,
-        title: "Discover",
-        to: "/movies/discover",
-      },
-      {
-        icon: FlameIcon,
-        title: "Trending",
-        to: "/trending/movies",
-      },
-      {
-        icon: ThumbsUpIcon,
-        title: "Popular",
-        to: "/movies/popular",
-      },
-      {
-        icon: AwardIcon,
-        title: "Top rated",
-        to: "/movies/top-rated",
-      },
-      {
-        icon: TicketIcon,
-        title: "Now playing",
-        to: "/movies/now-playing",
-      },
-      {
-        icon: CalendarClockIcon,
-        title: "Upcoming",
-        to: "/movies/upcoming",
-      },
-    ],
+    prefix: "/movies",
     title: "Movies",
-    to: "/movies",
   },
   {
-    icon: TvIcon,
-    items: [
-      {
-        icon: TelescopeIcon,
-        title: "Discover",
-        to: "/tv-shows/discover",
-      },
-      {
-        icon: FlameIcon,
-        title: "Trending",
-        to: "/trending/tv-shows",
-      },
-      {
-        icon: ThumbsUpIcon,
-        title: "Popular",
-        to: "/tv-shows/popular",
-      },
-      {
-        icon: AwardIcon,
-        title: "Top rated",
-        to: "/tv-shows/top-rated",
-      },
-      {
-        icon: CalendarDaysIcon,
-        title: "Airing today",
-        to: "/tv-shows/airing-today",
-      },
-      {
-        icon: RadioTowerIcon,
-        title: "On the air",
-        to: "/tv-shows/on-the-air",
-      },
+    lists: [
+      { title: "Discover", to: "/tv-shows/discover" },
+      { title: "Trending", to: "/trending/tv-shows" },
+      { title: "Popular", to: "/tv-shows/popular" },
+      { title: "Top rated", to: "/tv-shows/top-rated" },
+      { title: "Airing today", to: "/tv-shows/airing-today" },
+      { title: "On the air", to: "/tv-shows/on-the-air" },
     ],
+    prefix: "/tv-shows",
     title: "TV shows",
-    to: "/tv-shows",
   },
   {
-    icon: PersonStandingIcon,
-    items: [
-      {
-        icon: FlameIcon,
-        title: "Trending",
-        to: "/trending/people",
-      },
-      {
-        icon: ThumbsUpIcon,
-        title: "Popular",
-        to: "/people/popular",
-      },
+    lists: [
+      { title: "Popular", to: "/people/popular" },
+      { title: "Trending", to: "/trending/people" },
     ],
+    prefix: "/people",
     title: "People",
-    to: "/people",
   },
-] satisfies NavItem[];
+] satisfies NavSection[];

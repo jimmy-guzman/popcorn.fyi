@@ -40,7 +40,7 @@ export const ListPagination = ({ page, totalPages }: ListPaginationProps) => {
         <PaginationItem>
           <PaginationRouterPrevious
             aria-label="Previous page"
-            className={cn(isFirstPage && "invisible")}
+            className={cn("touch-target", isFirstPage && "invisible")}
             disabled={isFirstPage}
             search={(prev: PageSearch) => ({
               ...prev,
@@ -58,6 +58,7 @@ export const ListPagination = ({ page, totalPages }: ListPaginationProps) => {
           ) : (
             <PaginationItem key={pageNum}>
               <PaginationRouterLink
+                className="touch-target"
                 isActive={pageNum === page}
                 search={(prev: PageSearch) => ({
                   ...prev,
@@ -74,7 +75,7 @@ export const ListPagination = ({ page, totalPages }: ListPaginationProps) => {
         <PaginationItem>
           <PaginationRouterNext
             aria-label="Next page"
-            className={cn(isLastPage && "invisible")}
+            className={cn("touch-target", isLastPage && "invisible")}
             disabled={isLastPage}
             search={(prev: PageSearch) => ({
               ...prev,

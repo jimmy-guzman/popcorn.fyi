@@ -83,9 +83,15 @@ describe(SearchList, () => {
     expect(personCardLink).toBeInTheDocument();
   });
 
-  it("should show an empty state when there are no results", async () => {
+  it("should name the query when nothing matches it", async () => {
     await render(<SearchList query="zzz" results={[]} />);
 
-    expect(screen.getByText("No matches")).toBeInTheDocument();
+    expect(screen.getByText('No matches for "zzz"')).toBeInTheDocument();
+  });
+
+  it("should invite a search when there is no query", async () => {
+    await render(<SearchList query="" results={[]} />);
+
+    expect(screen.getByText("Search the catalog")).toBeInTheDocument();
   });
 });

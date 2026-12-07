@@ -13,7 +13,7 @@ export const MediaListItem = ({ item }: MediaListItemProps) => {
   if (item.media_type === "movie") {
     return (
       <li>
-        <MovieCard movie={item} />
+        <MovieCard kind="Movie" movie={item} />
       </li>
     );
   }
@@ -21,7 +21,7 @@ export const MediaListItem = ({ item }: MediaListItemProps) => {
   if (item.media_type === "tv") {
     return (
       <li>
-        <TVShowCard tvShow={item} />
+        <TVShowCard kind="TV show" tvShow={item} />
       </li>
     );
   }
@@ -29,7 +29,7 @@ export const MediaListItem = ({ item }: MediaListItemProps) => {
   if (item.media_type === "person") {
     return (
       <li>
-        <PersonCard person={item} />
+        <PersonCard kind="Person" person={item} />
       </li>
     );
   }

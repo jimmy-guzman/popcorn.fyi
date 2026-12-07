@@ -74,7 +74,7 @@ describe("<PersonDetails />", () => {
     });
 
     const birthInfo = screen.getByText(
-      /Nov 11, 1974\s*-\s*Los Angeles, California, USA/iu,
+      "Nov 11, 1974 · Los Angeles, California, USA",
     );
 
     expect(birthInfo).toBeInTheDocument();

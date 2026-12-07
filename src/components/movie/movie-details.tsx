@@ -1,37 +1,35 @@
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useChildMatches } from "@tanstack/react-router";
 import { cn } from "cn";
-import { LayersIcon, TvMinimalPlayIcon } from "lucide-react";
+import { LayersIcon, PlayIcon } from "lucide-react";
 import { isTruthy } from "remeda";
 
 import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
 import { movieExternalOptions } from "@/data/movie/details.external";
+import { movieProvidersOptions } from "@/data/movie/details.providers";
 import { movieRatingsOptions } from "@/data/ratings";
 import { orEmpty } from "@/lib/array";
+import { year } from "@/lib/date";
 import { hasId } from "@/lib/predicates";
-import { quote } from "@/lib/string";
-import { tmdbImageUrl } from "@/lib/tmdb-images";
+import { time } from "@/lib/time";
 
 import { ExternalRatings } from "../media/external-ratings";
-import {
-  MediaDetailViewBackdrop,
-  MediaDetailViewContent,
-  MediaDetailViewHero,
-  MediaDetailViewPoster,
-  MediaDetailViewRoot,
-} from "../media/media-detail-view";
+import { MediaDetailSummary } from "../media/media-detail-summary";
+import { MediaDetailView } from "../media/media-detail-view";
 import { MediaGenres } from "../media/media-genres";
 import { MediaRating } from "../media/media-rating";
 import { MediaStatus } from "../media/media-status";
+import { WatchProviders } from "../media/watch-providers";
 import { ExternalLinks } from "../shared/external-links";
-import { Prose } from "../shared/prose";
 import { ShareButton } from "../shared/share-button";
 import { MovieDetailsTabs } from "./movie-details-tabs";
+
+const ONE_MINUTE_MS = 60_000;
+
+/** The pages that show the whole header. Every other page under a movie leads with its own content. */
+const fullHeaderRoutes = new Set<string>([
+  "/_layout/movies/$id/",
+  "/_layout/movies/$id/trailer",
+]);
 
 interface MovieDetailsProps {
   movie: {
@@ -42,6 +40,8 @@ interface MovieDetailsProps {
     original_title?: string;
     overview?: string;
     poster_path?: string;
+    release_date?: string;
+    runtime?: number;
     status?: string;
     tagline?: string;
     title?: string;
@@ -53,15 +53,92 @@ interface MovieDetailsProps {
 export const MovieDetails = ({ movie }: MovieDetailsProps) => {
   const genres = orEmpty(movie.genres).filter(hasId);
 
-  const card = (
-    <Card
-      className={cn(
-        "min-w-0 flex-1",
-        !isTruthy(movie.poster_path) && "md:col-span-2",
-      )}
-    >
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+  const facts = [
+    isTruthy(movie.release_date) ? year(movie.release_date) : undefined,
+    isTruthy(movie.runtime) ? time(movie.runtime * ONE_MINUTE_MS) : undefined,
+  ].filter(isTruthy);
+
+  const poster = isTruthy(movie.poster_path)
+    ? {
+        alt: movie.title ?? movie.original_title ?? "Movie poster",
+        path: movie.poster_path,
+      }
+    : undefined;
+
+  const isSubPage = useChildMatches({
+    select: (matches) =>
+      matches.some((match) => !fullHeaderRoutes.has(match.routeId)),
+  });
+
+  if (isSubPage) {
+    return (
+      <MediaDetailSummary
+        facts={facts.length > 0 ? facts.join(" · ") : undefined}
+        poster={poster}
+        title={movie.title}
+      >
+        {isTruthy(movie.id) ? <MovieDetailsTabs id={movie.id} /> : null}
+        <Outlet />
+      </MediaDetailSummary>
+    );
+  }
+
+  return (
+    <MediaDetailView
+      aside={
+        isTruthy(movie.id) ? (
+          <WatchProviders options={movieProvidersOptions(movie.id)} />
+        ) : undefined
+      }
+      backdropPath={movie.backdrop_path}
+      body={
+        <>
+          <div className="flex max-w-prose flex-col gap-2">
+            {isTruthy(movie.tagline) ? (
+              <p className="font-medium text-pretty">{movie.tagline}</p>
+            ) : null}
+            <p className="text-pretty text-muted-foreground">
+              {movie.overview}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {isTruthy(movie.id) ? (
+              <Link
+                className={cn(buttonVariants(), "touch-target")}
+                params={{ id: movie.id }}
+                to="/movies/$id/trailer"
+              >
+                <PlayIcon data-icon="inline-start" /> Trailer
+              </Link>
+            ) : null}
+            {isTruthy(movie.id) ? (
+              <ExternalLinks options={movieExternalOptions(movie.id)} />
+            ) : null}
+            {isTruthy(movie.belongs_to_collection?.id) ? (
+              <Link
+                className={buttonVariants({ variant: "outline" })}
+                params={{ id: movie.belongs_to_collection.id }}
+                to="/collections/$id"
+              >
+                Collection <LayersIcon data-icon="inline-end" />
+              </Link>
+            ) : null}
+            {isTruthy(movie.title) && isTruthy(movie.id) ? (
+              <ShareButton title={movie.title} url={`/movies/${movie.id}`} />
+            ) : null}
+          </div>
+        </>
+      }
+      heading={
+        <>
+          <h1 className="text-3xl font-semibold tracking-tight text-balance lg:text-4xl">
+            {movie.title}
+          </h1>
+          {facts.length > 0 ? (
+            <p className="text-muted-foreground tabular-nums">
+              {facts.join(" · ")}
+            </p>
+          ) : null}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <MediaRating
               average={movie.vote_average}
@@ -75,73 +152,12 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
             <MediaStatus status={movie.status} />
             <MediaGenres genres={genres} media="movies" />
           </div>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <Prose size="lg">
-          <h1>{movie.title}</h1>
-          {isTruthy(movie.tagline) ? <p>{quote(movie.tagline)}</p> : null}
-          <p>{movie.overview}</p>
-        </Prose>
-      </CardContent>
-      <CardFooter>
-        <div className="flex w-full flex-wrap gap-2">
-          {isTruthy(movie.id) ? (
-            <Link
-              className={buttonVariants({ variant: "outline" })}
-              params={{ id: movie.id }}
-              to="/movies/$id/trailer"
-            >
-              Trailer <TvMinimalPlayIcon data-icon="inline-end" />
-            </Link>
-          ) : null}
-          {isTruthy(movie.id) ? (
-            <ExternalLinks options={movieExternalOptions(movie.id)} />
-          ) : null}
-          {isTruthy(movie.belongs_to_collection?.id) ? (
-            <Link
-              className={buttonVariants({ variant: "outline" })}
-              params={{ id: movie.belongs_to_collection.id }}
-              to="/collections/$id"
-            >
-              Collection <LayersIcon data-icon="inline-end" />
-            </Link>
-          ) : null}
-          {isTruthy(movie.title) && isTruthy(movie.id) ? (
-            <ShareButton title={movie.title} url={`/movies/${movie.id}`} />
-          ) : null}
-        </div>
-      </CardFooter>
-    </Card>
-  );
-
-  return (
-    <div className="flex min-h-screen flex-col gap-0">
-      <MediaDetailViewBackdrop backdropPath={movie.backdrop_path} />
-      <MediaDetailViewRoot>
-        <MediaDetailViewHero
-          className={
-            isTruthy(movie.backdrop_path)
-              ? "md:-mt-32 xl:-mt-40"
-              : "md:mt-8 xl:mt-12"
-          }
-        >
-          {isTruthy(movie.poster_path) ? (
-            <MediaDetailViewPoster overlap={Boolean(movie.backdrop_path)}>
-              <img
-                alt={movie.title ?? movie.original_title ?? "Movie poster"}
-                className="size-full rounded-none object-cover shadow-2xl"
-                src={tmdbImageUrl(movie.poster_path, "w500")}
-              />
-            </MediaDetailViewPoster>
-          ) : null}
-          {card}
-        </MediaDetailViewHero>
-        <MediaDetailViewContent className="flex flex-col gap-8">
-          {isTruthy(movie.id) ? <MovieDetailsTabs id={movie.id} /> : null}
-          <Outlet />
-        </MediaDetailViewContent>
-      </MediaDetailViewRoot>
-    </div>
+        </>
+      }
+      poster={poster}
+    >
+      {isTruthy(movie.id) ? <MovieDetailsTabs id={movie.id} /> : null}
+      <Outlet />
+    </MediaDetailView>
   );
 };

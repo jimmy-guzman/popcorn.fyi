@@ -1,9 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
-const MENU_OPEN_TIMEOUT_MS = 1000;
-const SEARCH_DEBOUNCE_MS = 500;
-
 // The headers a browser's same-origin server function call sends, which the CSRF middleware requires.
 const serverFnHeaders = {
   "sec-fetch-site": "same-origin",
@@ -29,42 +26,27 @@ const openTrendingTitle = async (page: Page) => {
   });
 
   await page
-    .getByRole("region", { name: "Also trending today" })
-    .getByRole("link")
+    .getByRole("region", { name: "Trending movies" })
+    .getByRole("listitem")
     .first()
+    .getByRole("link")
     .click();
 
   return await reply;
 };
 
 const DARK_CLASS = /\bdark\b/u;
-
-/**
- * Opens a nav menu, retrying while the page hydrates: a click that lands
- * before React attaches its handlers does nothing.
- */
-const openNavMenu = async (page: Page, name: string) => {
-  const trigger = page.getByRole("button", { name });
-
-  await expect(async () => {
-    await trigger.click();
-    await expect(trigger).toHaveAttribute("aria-expanded", "true", {
-      timeout: MENU_OPEN_TIMEOUT_MS,
-    });
-  }).toPass();
-};
+const FIGHT_CLUB_RESULT = /^Fight Club.*1999$/u;
 
 test.describe("Home", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
   });
 
-  test("should show more trending titles below the hero", async ({ page }) => {
-    const alsoTrending = page.getByRole("region", {
-      name: "Also trending today",
-    });
+  test("should show the trending movies", async ({ page }) => {
+    const trending = page.getByRole("region", { name: "Trending movies" });
 
-    await expect(alsoTrending.getByRole("listitem")).toHaveCount(5);
+    await expect(trending.getByRole("listitem").first()).toBeVisible();
   });
 
   test("should navigate to Home", async ({ page }) => {
@@ -73,94 +55,51 @@ test.describe("Home", () => {
   });
 });
 
-test.describe("Discover", () => {
+test.describe("Sections", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
   });
 
-  test("should navigate to Discover > Movies", async ({ page }) => {
-    await openNavMenu(page, "Discover");
-    await page.getByRole("link", { exact: true, name: "Movies" }).click();
+  test("should open the movie lists from the header", async ({ page }) => {
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Movies" })
+      .click();
     await expect(page).toHaveTitle("Discover movies | popcorn.fyi");
-  });
 
-  test("should navigate to Discover > TV Shows", async ({ page }) => {
-    await openNavMenu(page, "Discover");
-    await page.getByRole("link", { exact: true, name: "TV shows" }).click();
-
-    await expect(page).toHaveTitle("Discover TV shows | popcorn.fyi");
-  });
-});
-
-test.describe("Trending", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/");
-  });
-
-  test("should navigate to Trending > Movies", async ({ page }) => {
-    await openNavMenu(page, "Trending");
-    await page.getByRole("link", { exact: true, name: "Movies" }).click();
-
-    await expect(page).toHaveTitle("Trending movies | popcorn.fyi");
-  });
-
-  test("should navigate to Trending > TV Shows", async ({ page }) => {
-    await openNavMenu(page, "Trending");
-    await page.getByRole("link", { exact: true, name: "TV shows" }).click();
-    await expect(page).toHaveTitle("Trending TV shows | popcorn.fyi");
-  });
-
-  test("should navigate to Trending > People", async ({ page }) => {
-    await openNavMenu(page, "Trending");
-    await page.getByRole("link", { exact: true, name: "People" }).click();
-    await expect(page).toHaveTitle("Trending people | popcorn.fyi");
-  });
-});
-
-test.describe("Popular", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/");
-  });
-
-  test("should navigate to Movies > Popular", async ({ page }) => {
-    await openNavMenu(page, "Movies");
-    await page.getByRole("link", { exact: true, name: "Popular" }).click();
-
+    await page
+      .getByRole("navigation", { name: "Movies lists" })
+      .getByRole("link", { name: "Popular" })
+      .click();
     await expect(page).toHaveTitle("Popular movies | popcorn.fyi");
   });
 
-  test("should navigate to TV Shows > Popular", async ({ page }) => {
-    await openNavMenu(page, "TV shows");
-    await page.getByRole("link", { exact: true, name: "Popular" }).click();
+  test("should open the TV show lists from the header", async ({ page }) => {
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "TV shows" })
+      .click();
+    await expect(page).toHaveTitle("Discover TV shows | popcorn.fyi");
 
-    await expect(page).toHaveTitle("Popular TV shows | popcorn.fyi");
-  });
-
-  test("should navigate to People > Popular", async ({ page }) => {
-    await openNavMenu(page, "People");
-    await page.getByRole("link", { exact: true, name: "Popular" }).click();
-
-    await expect(page).toHaveTitle("Popular people | popcorn.fyi");
-  });
-});
-
-test.describe("Top Rated", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/");
-  });
-
-  test("should navigate to Movies > Top Rated", async ({ page }) => {
-    await openNavMenu(page, "Movies");
-    await page.getByRole("link", { exact: true, name: "Top rated" }).click();
-
-    await expect(page).toHaveTitle("Top rated movies | popcorn.fyi");
-  });
-
-  test("should navigate to TV Shows > Top Rated", async ({ page }) => {
-    await openNavMenu(page, "TV shows");
-    await page.getByRole("link", { exact: true, name: "Top rated" }).click();
-
+    await page
+      .getByRole("navigation", { name: "TV shows lists" })
+      .getByRole("link", { name: "Top rated" })
+      .click();
     await expect(page).toHaveTitle("Top rated TV shows | popcorn.fyi");
+  });
+
+  test("should open the people lists from the header", async ({ page }) => {
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "People" })
+      .click();
+    await expect(page).toHaveTitle("Popular people | popcorn.fyi");
+
+    await page
+      .getByRole("navigation", { name: "People lists" })
+      .getByRole("link", { name: "Trending" })
+      .click();
+    await expect(page).toHaveTitle("Trending people | popcorn.fyi");
   });
 });
 
@@ -175,30 +114,40 @@ test.describe("Search", () => {
       await typed;
       await route.continue();
     });
-    await page.goto("/", { waitUntil: "commit" });
+    await page.goto("/search", { waitUntil: "commit" });
     await page
-      .getByRole("searchbox", { name: "Search movies and TV shows" })
+      .getByRole("searchbox", { name: "Search movies, TV shows, and people" })
       .pressSequentially("Marvel");
     releaseScripts(undefined);
 
     await expect(page).toHaveTitle('Search results for "Marvel" | popcorn.fyi');
   });
 
-  test("should clear the search box after leaving a search opened directly", async ({
+  test("should open search in another tab on a modified click", async ({
     page,
+    context,
   }) => {
-    await page.clock.install();
-    await page.goto("/search?q=Marvel");
-    // A click before hydration loads Home from the server, which mounts a fresh search box.
+    await page.goto("/");
     await page.waitForLoadState("networkidle");
-    await page.getByRole("link", { name: "popcorn.fyi" }).click();
-    await expect(page).toHaveTitle("popcorn.fyi");
-    await page.clock.runFor(SEARCH_DEBOUNCE_MS);
+    const tab = context.waitForEvent("page");
+    await page
+      .getByRole("link", { name: "Search", exact: true })
+      .click({ modifiers: ["ControlOrMeta"] });
+    await expect(await tab).toHaveURL((url) => url.pathname === "/search");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
 
-    await expect(
-      page.getByRole("searchbox", { name: "Search movies and TV shows" }),
-    ).toHaveValue("");
-    await expect(page).toHaveTitle("popcorn.fyi");
+  test("should open a title from the search palette", async ({ page }) => {
+    await page.goto("/");
+    // The shortcut does nothing until the page hydrates.
+    await page.waitForLoadState("networkidle");
+    await page.keyboard.press("/");
+    await page
+      .getByPlaceholder("Search movies, TV shows, and people")
+      .fill("Fight Club");
+    await page.getByRole("option", { name: FIGHT_CLUB_RESULT }).click();
+
+    await expect(page).toHaveURL("/movies/550");
   });
 });
 
@@ -226,7 +175,7 @@ test.describe("Not found", () => {
     await expect(
       page.getByRole("main").getByRole("heading", { name: "Page not found" }),
     ).toBeVisible();
-    await expect(page.getByRole("searchbox")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
   });
 
   test("should keep the site nav for a bad link inside a section", async ({
@@ -237,7 +186,7 @@ test.describe("Not found", () => {
     await expect(
       page.getByRole("main").getByRole("heading", { name: "Page not found" }),
     ).toBeVisible();
-    await expect(page.getByRole("searchbox")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
   });
 
   test("should keep the site nav for a title TMDB cannot find", async ({
@@ -248,7 +197,7 @@ test.describe("Not found", () => {
     await expect(
       page.getByRole("main").getByRole("heading", { name: "Page not found" }),
     ).toBeVisible();
-    await expect(page.getByRole("searchbox")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
   });
 });
 
@@ -286,23 +235,18 @@ test.describe("Person credits", () => {
     });
     await page.goto("/people/287/credits", { waitUntil: "commit" });
 
-    const filter = page
-      .getByRole("textbox", { name: "Filter credits" })
-      .first();
+    const filter = page.getByRole("searchbox", {
+      name: "Filter credits by title or role",
+    });
 
     await filter.pressSequentially("Fight Club");
     releaseScripts(undefined);
 
-    await expect(page.getByRole("button", { name: "Reset" })).toBeVisible();
+    const credits = page.getByRole("main").locator("ol > li");
+
+    await expect(credits.filter({ hasNotText: "Fight Club" })).toHaveCount(0);
+    await expect(credits.first()).toBeVisible();
     await expect(filter).toHaveValue("Fight Club");
-    await expect(
-      page
-        .getByRole("table")
-        .first()
-        .locator("tbody")
-        .getByRole("row")
-        .filter({ hasNotText: "Fight Club" }),
-    ).toHaveCount(0);
   });
 });
 
@@ -367,4 +311,26 @@ test.describe("CDN caching", () => {
     expect(response.status()).toBe(404);
     expect(response.headers()["cache-control"]).toBeUndefined();
   });
+});
+
+for (const [from, to] of [
+  ["/movies/550/watch", "/movies/550"],
+  ["/movies/550/similar", "/movies/550/recommendations"],
+  ["/tv-shows/1399/watch", "/tv-shows/1399"],
+  ["/tv-shows/1399/similar", "/tv-shows/1399/recommendations"],
+] as const) {
+  test(`should redirect ${from} to ${to}`, async ({ page }) => {
+    await page.goto(from);
+    await expect(page).toHaveURL(to);
+  });
+}
+
+test("should select credits for a person URL with leading zeros", async ({
+  page,
+}) => {
+  await page.goto("/people/0287/credits");
+  await expect(page.getByRole("tab", { name: "Credits" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
 });

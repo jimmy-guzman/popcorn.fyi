@@ -1,7 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { useDeferredValue } from "react";
 import { isTruthy } from "remeda";
+import * as v from "valibot";
 
+import { SearchField } from "@/components/search/search-field";
 import { SearchList } from "@/components/search/search-list";
 import { ListPagination } from "@/components/shared/list-pagination";
 import { site } from "@/config/site";
@@ -13,12 +16,18 @@ import { SearchSchema } from "@/schemas/search";
 
 const RouteComponent = () => {
   const search = Route.useSearch();
-  const { data } = useSuspenseQuery(searchOptions(search));
+  // The page keeps the last results while the next ones load. A suspended page would hide the field and drop its focus mid-word.
+  const answered = useDeferredValue(search);
+  const { data } = useSuspenseQuery(searchOptions(answered));
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
+      <h1 className="text-2xl font-semibold tracking-tight text-balance">
+        Search
+      </h1>
+      <SearchField query={search.q} />
       <SearchList
-        query={search.q}
+        query={answered.q}
         results={orEmpty(data.results).filter(hasId)}
       />
       {isTruthy(data.page) &&
@@ -33,10 +42,10 @@ const RouteComponent = () => {
 export const Route = createFileRoute("/_layout/search")({
   component: RouteComponent,
   validateSearch: SearchSchema,
-  loaderDeps: ({ search: { page, q } }) => ({ page, q }),
-  loader: async ({ context, deps }) => {
+  // No loaderDeps: a new query must not put the page into a pending state, which would hide the field while the visitor types. The component fetches every query after the first.
+  loader: async ({ context, location }) => {
     await context.queryClient.query({
-      ...searchOptions(deps),
+      ...searchOptions(v.parse(SearchSchema, location.search)),
       staleTime: "static",
     });
   },

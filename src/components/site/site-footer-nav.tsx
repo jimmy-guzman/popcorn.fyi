@@ -3,7 +3,7 @@ import { BugIcon } from "lucide-react";
 import { urls } from "@/config/urls";
 
 const footerNavLinkClassName =
-  "inline-flex items-center gap-1.5 text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline";
+  "touch-target inline-flex items-center gap-1.5 text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline";
 
 export const SiteFooterNav = () => (
   <nav aria-label="Social and feedback" className="shrink-0 lg:text-right">

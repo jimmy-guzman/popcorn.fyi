@@ -1,17 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
-
-@font-face {
-  font-display: swap;
-  font-family: "Departure Mono";
-  font-style: normal;
-  font-weight: 400;
-  src: url("/fonts/departure-mono/DepartureMono-Regular.woff2") format("woff2");
-}
 
 @plugin "@iconify/tailwind4" {
   prefixes: simple-icons;
@@ -20,11 +12,9 @@
 @plugin "@tailwindcss/typography";
 
 @theme inline {
-  --font-heading:
-    "Departure Mono", "Departure Mono fallback", ui-monospace, monospace;
+  --font-heading: var(--font-sans);
 
-  --font-sans:
-    "IBM Plex Sans Variable", "IBM Plex Sans Variable fallback", sans-serif;
+  --font-sans: "Geist Variable", "Geist Variable fallback", sans-serif;
 
   --color-sidebar-ring: var(--sidebar-ring);
 
@@ -104,99 +94,99 @@
 }
 
 :root {
-  --background: oklch(0.985 0 0);
+  --background: oklch(1 0 0);
 
-  --foreground: oklch(0.178 0 0);
+  --foreground: oklch(0.145 0 0);
 
   --card: oklch(1 0 0);
 
-  --card-foreground: oklch(0.178 0 0);
+  --card-foreground: oklch(0.145 0 0);
 
   --popover: oklch(1 0 0);
 
-  --popover-foreground: oklch(0.178 0 0);
+  --popover-foreground: oklch(0.145 0 0);
 
-  --primary: oklch(0.524 0.076 215.8);
+  --primary: oklch(0.205 0 0);
 
-  --primary-foreground: oklch(1 0 0);
+  --primary-foreground: oklch(0.985 0 0);
 
-  --secondary: oklch(0.952 0 0);
+  --secondary: oklch(0.97 0 0);
 
-  --secondary-foreground: oklch(0.178 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
 
-  --muted: oklch(0.952 0 0);
+  --muted: oklch(0.97 0 0);
 
-  --muted-foreground: oklch(0.505 0.027 88.3);
+  --muted-foreground: oklch(0.556 0 0);
 
-  --accent: oklch(0.931 0 0);
+  --accent: oklch(0.97 0 0);
 
-  --accent-foreground: oklch(0.178 0 0);
+  --accent-foreground: oklch(0.205 0 0);
 
   --destructive: oklch(0.577 0.245 27.325);
 
-  --border: oklch(0 0 0 / 10%);
+  --border: oklch(0.922 0 0);
 
-  --input: oklch(0 0 0 / 15%);
+  --input: oklch(0.922 0 0);
 
-  --ring: oklch(0.524 0.076 215.8);
+  --ring: oklch(0.708 0 0);
 
-  --chart-1: oklch(0.872 0.007 219.6);
+  --chart-1: oklch(0.87 0 0);
 
-  --chart-2: oklch(0.56 0.021 213.5);
+  --chart-2: oklch(0.556 0 0);
 
-  --chart-3: oklch(0.45 0.017 213.2);
+  --chart-3: oklch(0.439 0 0);
 
-  --chart-4: oklch(0.378 0.015 216);
+  --chart-4: oklch(0.371 0 0);
 
-  --chart-5: oklch(0.275 0.011 216.9);
+  --chart-5: oklch(0.269 0 0);
 
-  --radius: 0;
+  --radius: 0.375rem;
 
-  --sidebar: oklch(1 0 0);
+  --sidebar: oklch(0.985 0 0);
 
-  --sidebar-foreground: oklch(0.178 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
 
-  --sidebar-primary: oklch(0.524 0.076 215.8);
+  --sidebar-primary: oklch(0.205 0 0);
 
-  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
 
-  --sidebar-accent: oklch(0.931 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
 
-  --sidebar-accent-foreground: oklch(0.178 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
 
-  --sidebar-border: oklch(0 0 0 / 10%);
+  --sidebar-border: oklch(0.922 0 0);
 
-  --sidebar-ring: oklch(0.524 0.076 215.8);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 
 .dark {
   --background: oklch(0.145 0 0);
 
-  --foreground: oklch(0.922 0.019 90.5);
+  --foreground: oklch(0.985 0 0);
 
   --card: oklch(0.205 0 0);
 
-  --card-foreground: oklch(0.922 0.019 90.5);
+  --card-foreground: oklch(0.985 0 0);
 
   --popover: oklch(0.205 0 0);
 
-  --popover-foreground: oklch(0.922 0.019 90.5);
+  --popover-foreground: oklch(0.985 0 0);
 
-  --primary: oklch(0.705 0.08 214.8);
+  --primary: oklch(0.922 0 0);
 
-  --primary-foreground: oklch(0.145 0 0);
+  --primary-foreground: oklch(0.205 0 0);
 
-  --secondary: oklch(0.256 0 0);
+  --secondary: oklch(0.269 0 0);
 
-  --secondary-foreground: oklch(0.922 0.019 90.5);
+  --secondary-foreground: oklch(0.985 0 0);
 
-  --muted: oklch(0.256 0 0);
+  --muted: oklch(0.269 0 0);
 
-  --muted-foreground: oklch(0.726 0.031 89.6);
+  --muted-foreground: oklch(0.708 0 0);
 
-  --accent: oklch(0.289 0 0);
+  --accent: oklch(0.269 0 0);
 
-  --accent-foreground: oklch(0.922 0.019 90.5);
+  --accent-foreground: oklch(0.985 0 0);
 
   --destructive: oklch(0.704 0.191 22.216);
 
@@ -204,33 +194,49 @@
 
   --input: oklch(1 0 0 / 15%);
 
-  --ring: oklch(0.705 0.08 214.8);
+  --ring: oklch(0.556 0 0);
 
-  --chart-1: oklch(0.872 0.007 219.6);
+  --chart-1: oklch(0.87 0 0);
 
-  --chart-2: oklch(0.56 0.021 213.5);
+  --chart-2: oklch(0.556 0 0);
 
-  --chart-3: oklch(0.45 0.017 213.2);
+  --chart-3: oklch(0.439 0 0);
 
-  --chart-4: oklch(0.378 0.015 216);
+  --chart-4: oklch(0.371 0 0);
 
-  --chart-5: oklch(0.275 0.011 216.9);
+  --chart-5: oklch(0.269 0 0);
 
   --sidebar: oklch(0.205 0 0);
 
-  --sidebar-foreground: oklch(0.922 0.019 90.5);
+  --sidebar-foreground: oklch(0.985 0 0);
 
-  --sidebar-primary: oklch(0.705 0.08 214.8);
+  --sidebar-primary: var(--primary);
 
-  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-primary-foreground: var(--primary-foreground);
 
-  --sidebar-accent: oklch(0.289 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
 
-  --sidebar-accent-foreground: oklch(0.922 0.019 90.5);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
 
   --sidebar-border: oklch(1 0 0 / 10%);
 
-  --sidebar-ring: oklch(0.705 0.08 214.8);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* Gives a small control a tap area at least 44px tall on touch screens, without changing how it looks. */
+@utility touch-target {
+  position: relative;
+
+  @media (pointer: coarse) {
+    &::after {
+      position: absolute;
+      inset-inline: 0;
+      top: 50%;
+      height: max(100%, 2.75rem);
+      translate: 0 -50%;
+      content: "";
+    }
+  }
 }
 
 @layer base {
@@ -247,15 +253,9 @@
   html.dark {
     color-scheme: dark;
   }
-  h1,
-  h2,
-  h3 {
-    @apply font-heading;
-    font-synthesis-weight: none;
-  }
 }
 
-/* iOS zooms into any focused field under 16px; the shadcn inputs are 12px.
+/* iOS zooms into any focused field under 16px; the shadcn inputs are 14px.
    Unlayered, so it beats the `text-xs` utility on Input. */
 @media (pointer: coarse) {
   input,

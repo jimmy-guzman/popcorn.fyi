@@ -11,7 +11,7 @@ interface ListContentProps extends Omit<
 export const ListContent = ({ children, ...props }: ListContentProps) => (
   <ul
     {...props}
-    className="grid grid-cols-2 place-content-center content-start justify-center gap-4 md:grid-cols-3 md:gap-8 lg:grid-cols-5"
+    className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
   >
     {children}
   </ul>

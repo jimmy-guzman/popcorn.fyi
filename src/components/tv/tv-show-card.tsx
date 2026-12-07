@@ -4,31 +4,23 @@ import { isTruthy } from "remeda";
 
 import { buttonVariants } from "@/components/ui/button";
 import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import { year } from "@/lib/date";
-import { tmdbImageUrl } from "@/lib/tmdb-images";
 
-import { CardImageFallback } from "../media/card-image-fallback";
 import { MediaPreview } from "../media/media-preview";
 import { MediaRating } from "../media/media-rating";
-import { MediaType } from "../media/media-type";
+import { PosterFrame } from "../media/poster-frame";
 
 interface TVShowCardProps {
+  /** Names the type in a list that mixes movies, TV shows, and people. */
+  kind?: string;
   tvShow: {
     backdrop_path?: string;
     first_air_date?: string;
     id: number;
-    media_type?: string;
     name?: string;
     original_language?: string;
     original_name?: string;
@@ -39,47 +31,36 @@ interface TVShowCardProps {
   };
 }
 
-export const TVShowCard = ({ tvShow }: TVShowCardProps) => (
+export const TVShowCard = ({ kind, tvShow }: TVShowCardProps) => (
   <HoverCard>
-    <HoverCardTrigger render={<div className="h-full" />}>
+    <HoverCardTrigger render={<div />}>
       <Link
         aria-label={tvShow.name}
-        className="block h-full outline-none hover:ring-2 hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring"
+        className="group flex flex-col gap-2 outline-none"
         params={{ id: tvShow.id }}
         to="/tv-shows/$id"
       >
-        <Card className="h-full" size="sm">
-          {isTruthy(tvShow.poster_path) ? (
-            <img
-              alt={tvShow.name ?? ""}
-              className="aspect-2/3 w-full shrink-0 object-cover"
-              decoding="async"
-              loading="lazy"
-              src={tmdbImageUrl(tvShow.poster_path, "w500")}
+        <PosterFrame alt={tvShow.name ?? ""} path={tvShow.poster_path} />
+        <div className="flex flex-col gap-0.5 text-sm">
+          <span className="line-clamp-2 font-medium text-pretty">
+            {tvShow.name}
+          </span>
+          <span className="text-muted-foreground tabular-nums">
+            {isTruthy(kind) ? `${kind} · ` : null}
+            {isTruthy(tvShow.first_air_date)
+              ? year(tvShow.first_air_date)
+              : "N/A"}{" "}
+            ·{" "}
+            <MediaRating
+              average={tvShow.vote_average}
+              count={tvShow.vote_count}
             />
-          ) : (
-            <CardImageFallback />
-          )}
-          <CardHeader>
-            <CardTitle>{tvShow.name}</CardTitle>
-            <CardDescription>
-              {isTruthy(tvShow.first_air_date)
-                ? year(tvShow.first_air_date)
-                : "N/A"}{" "}
-              ·{" "}
-              <MediaRating
-                average={tvShow.vote_average}
-                count={tvShow.vote_count}
-              />
-            </CardDescription>
-            <CardAction>
-              <MediaType mediaType={tvShow.media_type} />
-            </CardAction>
-          </CardHeader>
-        </Card>
+          </span>
+        </div>
       </Link>
     </HoverCardTrigger>
-    <HoverCardContent align="start" className="w-96" side="right">
+    {/* The preview needs its full width beside a tile. A narrow window has no such room, so it stays closed there. */}
+    <HoverCardContent align="start" className="w-96 max-sm:hidden" side="right">
       <MediaPreview
         action={
           <Link

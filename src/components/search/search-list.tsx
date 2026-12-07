@@ -1,4 +1,4 @@
-import { SearchXIcon } from "lucide-react";
+import { SearchIcon, SearchXIcon } from "lucide-react";
 
 import {
   Empty,
@@ -10,9 +10,9 @@ import {
 
 import { MediaListItem } from "../media/media-list-item";
 import { ListContent } from "../shared/list-content";
-import { Prose } from "../shared/prose";
 
 interface SearchListProps {
+  /** The query the results answer. */
   query: string;
   results: {
     id: number;
@@ -21,33 +21,41 @@ interface SearchListProps {
   }[];
 }
 
-export const SearchList = ({ query, results }: SearchListProps) => (
-  <div className="grid grid-cols-1 gap-8">
-    <Prose>
-      <h1>Search results for &quot;{query}&quot;</h1>
-    </Prose>
-    {results.length > 0 ? (
-      <ListContent>
-        {results.map((result) => (
-          <MediaListItem
-            item={result}
-            key={`${result.media_type}-${result.id}`}
-          />
-        ))}
-      </ListContent>
-    ) : (
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <SearchXIcon />
-          </EmptyMedia>
-          <EmptyTitle>No matches</EmptyTitle>
-          <EmptyDescription>
-            Check the spelling, or search for a movie, TV show, or person by
-            name.
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    )}
-  </div>
-);
+const describeEmptyResults = (query: string) =>
+  query === ""
+    ? {
+        description: "Type the name of a movie, a TV show, or a person.",
+        icon: SearchIcon,
+        title: "Search the catalog",
+      }
+    : {
+        description:
+          "Check the spelling, or search for a movie, TV show, or person by name.",
+        icon: SearchXIcon,
+        title: `No matches for "${query}"`,
+      };
+
+export const SearchList = ({ query, results }: SearchListProps) => {
+  const empty = describeEmptyResults(query);
+
+  return results.length > 0 ? (
+    <ListContent>
+      {results.map((result) => (
+        <MediaListItem
+          item={result}
+          key={`${result.media_type}-${result.id}`}
+        />
+      ))}
+    </ListContent>
+  ) : (
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <empty.icon />
+        </EmptyMedia>
+        <EmptyTitle>{empty.title}</EmptyTitle>
+        <EmptyDescription>{empty.description}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
+};

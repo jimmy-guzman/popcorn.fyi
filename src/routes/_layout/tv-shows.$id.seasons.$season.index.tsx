@@ -48,7 +48,6 @@ const RouteComponent = () => {
         id={id}
         season={season}
         seasonName={seasonDetails.name}
-        showName={tvShow.name}
       />
       <Prose>
         <h2>{seasonDetails.name}</h2>
@@ -80,6 +79,7 @@ const RouteComponent = () => {
       <nav className="flex flex-wrap items-center justify-between gap-2">
         <Button
           disabled={previous === undefined}
+          nativeButton={previous === undefined}
           render={
             previous === undefined ? undefined : (
               <Link
@@ -96,6 +96,7 @@ const RouteComponent = () => {
         </Button>
         <Button
           disabled={next === undefined}
+          nativeButton={next === undefined}
           render={
             next === undefined ? undefined : (
               <Link

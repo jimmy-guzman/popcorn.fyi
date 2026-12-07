@@ -19,16 +19,18 @@ const parseStoredDate = (value: string | undefined) => {
 };
 
 interface DiscoverDateFieldProps {
-  id: string;
+  /** Names the bound the date sets, like "Released from". */
+  label: string;
   onChange: (value: string | undefined) => void;
-  placeholder?: string;
+  /** `sm` in the row above the results, `lg` in the phone panel. */
+  size: "lg" | "sm";
   value: string | undefined;
 }
 
 export const DiscoverDateField = ({
-  id,
+  label,
   onChange,
-  placeholder = "Pick a date",
+  size,
   value,
 }: DiscoverDateFieldProps) => {
   const [open, setOpen] = useState(false);
@@ -37,16 +39,22 @@ export const DiscoverDateField = ({
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <PopoverTrigger
-        className="w-full justify-between"
-        id={id}
-        render={<Button variant="outline" />}
+        className="touch-target justify-between"
+        render={
+          <Button size={size} variant={selected ? "secondary" : "outline"} />
+        }
       >
-        <span className="truncate">
-          {selected ? format(selected, "MMM d, yyyy") : placeholder}
-        </span>
-        <CalendarIcon className="shrink-0 text-muted-foreground" />
+        {selected ? (
+          <span>
+            <span className="text-muted-foreground">{label}</span>{" "}
+            {format(selected, "MMM d, yyyy")}
+          </span>
+        ) : (
+          label
+        )}
+        <CalendarIcon data-icon="inline-end" />
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-auto">
+      <PopoverContent align="start" className="w-auto">
         <Calendar
           captionLayout="dropdown"
           mode="single"
@@ -56,6 +64,18 @@ export const DiscoverDateField = ({
           }}
           selected={selected}
         />
+        {selected ? (
+          <Button
+            onClick={() => {
+              onChange(undefined);
+              setOpen(false);
+            }}
+            size="sm"
+            variant="ghost"
+          >
+            Clear date
+          </Button>
+        ) : null}
       </PopoverContent>
     </Popover>
   );

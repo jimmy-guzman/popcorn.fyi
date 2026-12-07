@@ -1,12 +1,14 @@
+import type { NavSection } from "@/config/nav";
+
 /**
- * True when `pathname` is exactly `sectionTo` or a nested path under it (segment boundary).
- * Case-insensitive, like the router's route matching; `sectionTo` is a lowercase route path.
+ * True when `pathname` is one of the section's lists or a page under its prefix (segment boundary).
+ * Case-insensitive, like the router's route matching.
  */
-export const isNavSectionActive = (pathname: string, sectionTo: string) => {
-  const path = pathname.toLowerCase();
+export const isNavSectionActive = (pathname: string, section: NavSection) => {
+  const path = pathname.toLowerCase().replace(/(?<=.)\/$/u, "");
 
   return (
-    path === sectionTo ||
-    (sectionTo !== "/" && path.startsWith(`${sectionTo}/`))
+    path.startsWith(`${section.prefix}/`) ||
+    section.lists.some((list) => list.to === path)
   );
 };

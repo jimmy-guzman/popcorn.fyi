@@ -14,28 +14,16 @@ const movieDetailTabs = [
     value: "overview",
   },
   {
-    label: "Providers",
-    pathname: (movieId: number) => `/movies/${movieId}/watch`,
-    to: "/movies/$id/watch" as const,
-    value: "providers",
-  },
-  {
     label: "Credits",
     pathname: (movieId: number) => `/movies/${movieId}/credits`,
     to: "/movies/$id/credits" as const,
     value: "credits",
   },
   {
-    label: "Recommendations",
+    label: "More like this",
     pathname: (movieId: number) => `/movies/${movieId}/recommendations`,
     to: "/movies/$id/recommendations" as const,
     value: "recommendations",
-  },
-  {
-    label: "Similar",
-    pathname: (movieId: number) => `/movies/${movieId}/similar`,
-    to: "/movies/$id/similar" as const,
-    value: "similar",
   },
   {
     label: "Images",
@@ -83,19 +71,25 @@ export const MovieDetailsTabs = ({ id }: MovieDetailsTabsProps) => {
 
   return (
     <Tabs value={tabValue ?? null}>
-      <TabsList className="w-full [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden md:w-auto md:justify-center [&::-webkit-scrollbar]:hidden">
-        {movieDetailTabs.map((tab) => (
-          <TabsTrigger
-            key={tab.value}
-            nativeButton={false}
-            ref={tab.value === tabValue ? scrollTabIntoStrip : undefined}
-            render={<Link params={{ id }} resetScroll={false} to={tab.to} />}
-            value={tab.value}
-          >
-            {tab.label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
+      <div className="max-sm:mask-r-from-90%">
+        <TabsList
+          className="no-scrollbar max-w-full justify-start overflow-x-auto overflow-y-hidden"
+          variant="line"
+        >
+          {movieDetailTabs.map((tab) => (
+            <TabsTrigger
+              key={tab.value}
+              nativeButton={false}
+              ref={tab.value === tabValue ? scrollTabIntoStrip : undefined}
+              render={<Link params={{ id }} to={tab.to} />}
+              value={tab.value}
+            >
+              {tab.label}
+            </TabsTrigger>
+          ))}
+          <span aria-hidden className="hidden w-12 shrink-0 max-sm:block" />
+        </TabsList>
+      </div>
     </Tabs>
   );
 };

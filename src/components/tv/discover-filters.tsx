@@ -3,14 +3,10 @@ import { useMemo } from "react";
 import { isTruthy } from "remeda";
 import type * as v from "valibot";
 
-import type { ActiveFilter } from "@/components/shared/discover-active-filters";
-import { DiscoverActiveFilters } from "@/components/shared/discover-active-filters";
 import { DiscoverCompanyCombobox } from "@/components/shared/discover-company-combobox";
-import { DiscoverCompanyLabel } from "@/components/shared/discover-company-label";
 import { DiscoverDateField } from "@/components/shared/discover-date-field";
+import { DiscoverFilterBar } from "@/components/shared/discover-filter-bar";
 import { DiscoverFilterCombobox } from "@/components/shared/discover-filter-combobox";
-import { DiscoverFiltersPanel } from "@/components/shared/discover-filters-panel";
-import { Field, FieldLabel } from "@/components/ui/field";
 import type { DiscoverSchema } from "@/data/tv/discover.list";
 
 type TvDiscoverPatch = Partial<v.InferInput<typeof DiscoverSchema>>;
@@ -31,11 +27,6 @@ const sortOptions: { label: string; value: TvSortBy }[] = [
   { label: "Vote count (low to high)", value: "vote_count.asc" },
   { label: "Vote count (high to low)", value: "vote_count.desc" },
 ];
-
-const labelFor = (
-  options: { label: string; value: string }[],
-  value: string | undefined,
-) => options.find((option) => option.value === value)?.label ?? value;
 
 interface TvDiscoverFiltersOptions {
   genres: {
@@ -119,185 +110,146 @@ export const TvDiscoverFilters = ({
     [regions],
   );
 
-  const activeFilters: ActiveFilter[] = [];
+  const hasFilters = [
+    search.with_genres,
+    search.with_original_language,
+    search.with_watch_providers,
+    search.with_companies,
+    search.first_air_date_gte,
+    search.first_air_date_lte,
+  ].some(isTruthy);
 
-  if (isTruthy(search.with_genres)) {
-    activeFilters.push({
-      key: "with_genres",
-      label: "Genre",
-      handleClear: () => {
-        setFilters({ with_genres: undefined });
-      },
-      value: labelFor(genreOptions, search.with_genres) ?? "",
+  const clearAll = () => {
+    setFilters({
+      first_air_date_gte: undefined,
+      first_air_date_lte: undefined,
+      with_companies: undefined,
+      with_genres: undefined,
+      with_original_language: undefined,
+      with_watch_providers: undefined,
     });
-  }
-
-  if (isTruthy(search.with_original_language)) {
-    activeFilters.push({
-      key: "with_original_language",
-      label: "Language",
-      handleClear: () => {
-        setFilters({ with_original_language: undefined });
-      },
-      value: labelFor(languageOptions, search.with_original_language) ?? "",
-    });
-  }
-
-  if (isTruthy(search.with_watch_providers)) {
-    activeFilters.push({
-      key: "with_watch_providers",
-      label: "Provider",
-      handleClear: () => {
-        setFilters({ with_watch_providers: undefined });
-      },
-      value: labelFor(providerOptions, search.with_watch_providers) ?? "",
-    });
-  }
-
-  if (isTruthy(search.with_companies)) {
-    const withCompanies = search.with_companies;
-
-    activeFilters.push({
-      key: "with_companies",
-      label: "Company",
-      handleClear: () => {
-        setFilters({ with_companies: undefined });
-      },
-      value: <DiscoverCompanyLabel id={withCompanies} />,
-    });
-  }
-
-  if (isTruthy(search.first_air_date_gte)) {
-    activeFilters.push({
-      key: "first_air_date_gte",
-      label: "From",
-      handleClear: () => {
-        setFilters({ first_air_date_gte: undefined });
-      },
-      value: search.first_air_date_gte,
-    });
-  }
-
-  if (isTruthy(search.first_air_date_lte)) {
-    activeFilters.push({
-      key: "first_air_date_lte",
-      label: "To",
-      handleClear: () => {
-        setFilters({ first_air_date_lte: undefined });
-      },
-      value: search.first_air_date_lte,
-    });
-  }
+  };
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <DiscoverFiltersPanel activeCount={activeFilters.length}>
-        <Field>
-          <FieldLabel htmlFor="discover-genre">Genre</FieldLabel>
-          <DiscoverFilterCombobox
-            id="discover-genre"
-            onChange={(next) => {
-              setFilters({ with_genres: next ?? undefined });
-            }}
-            options={genreOptions}
-            placeholder="Pick a genre"
-            value={search.with_genres ?? null}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="discover-language">Language</FieldLabel>
-          <DiscoverFilterCombobox
-            id="discover-language"
-            onChange={(next) => {
-              setFilters({ with_original_language: next ?? undefined });
-            }}
-            options={languageOptions}
-            placeholder="Pick a language"
-            value={search.with_original_language ?? null}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="discover-provider">Provider</FieldLabel>
-          <DiscoverFilterCombobox
-            id="discover-provider"
-            onChange={(next) => {
-              setFilters({ with_watch_providers: next ?? undefined });
-            }}
-            options={providerOptions}
-            placeholder="Pick a provider"
-            value={search.with_watch_providers ?? null}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="discover-company">Company</FieldLabel>
-          <DiscoverCompanyCombobox
-            id="discover-company"
-            onChange={(next) => {
-              setFilters({ with_companies: next ?? undefined });
-            }}
-            value={search.with_companies ?? null}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="discover-region">Region</FieldLabel>
-          <DiscoverFilterCombobox
-            id="discover-region"
-            onChange={(next) => {
-              setFilters({ watch_region: next ?? undefined });
-            }}
-            options={regionOptions}
-            placeholder="Region"
-            value={search.watch_region}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="discover-from">From</FieldLabel>
-          <DiscoverDateField
-            id="discover-from"
-            onChange={(next) => {
-              setFilters({ first_air_date_gte: next });
-            }}
-            placeholder="Pick a start date"
-            value={search.first_air_date_gte}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="discover-to">To</FieldLabel>
-          <DiscoverDateField
-            id="discover-to"
-            onChange={(next) => {
-              setFilters({ first_air_date_lte: next });
-            }}
-            placeholder="Pick an end date"
-            value={search.first_air_date_lte}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="discover-sort">Sort by</FieldLabel>
-          <DiscoverFilterCombobox
-            id="discover-sort"
-            onChange={(next) => {
-              setFilters({ sort_by: next ?? undefined });
-            }}
-            options={sortOptions}
-            placeholder="Sort by"
-            value={search.sort_by}
-          />
-        </Field>
-      </DiscoverFiltersPanel>
-      <DiscoverActiveFilters
-        filters={activeFilters}
-        onClearAll={() => {
-          setFilters({
-            first_air_date_gte: undefined,
-            first_air_date_lte: undefined,
-            with_companies: undefined,
-            with_genres: undefined,
-            with_original_language: undefined,
-            with_watch_providers: undefined,
-          });
-        }}
-      />
-    </div>
+    <DiscoverFilterBar
+      filters={(size) => [
+        {
+          control: (
+            <DiscoverFilterCombobox
+              label="Genre"
+              onChange={(next) => {
+                setFilters({ with_genres: next ?? undefined });
+              }}
+              options={genreOptions}
+              size={size}
+              value={search.with_genres ?? null}
+            />
+          ),
+          isSet: isTruthy(search.with_genres),
+          key: "genre",
+        },
+        {
+          control: (
+            <DiscoverFilterCombobox
+              label="Service"
+              onChange={(next) => {
+                setFilters({ with_watch_providers: next ?? undefined });
+              }}
+              options={providerOptions}
+              size={size}
+              value={search.with_watch_providers ?? null}
+            />
+          ),
+          isSet: isTruthy(search.with_watch_providers),
+          key: "service",
+        },
+        {
+          control: (
+            <DiscoverFilterCombobox
+              isRequired
+              label="Region"
+              onChange={(next) => {
+                setFilters({ watch_region: next ?? undefined });
+              }}
+              options={regionOptions}
+              size={size}
+              value={search.watch_region}
+            />
+          ),
+          // The region always has a value. It only narrows the list once a service is chosen.
+          isSet: isTruthy(search.with_watch_providers),
+          key: "region",
+        },
+        {
+          control: (
+            <DiscoverFilterCombobox
+              label="Language"
+              onChange={(next) => {
+                setFilters({ with_original_language: next ?? undefined });
+              }}
+              options={languageOptions}
+              size={size}
+              value={search.with_original_language ?? null}
+            />
+          ),
+          isSet: isTruthy(search.with_original_language),
+          key: "language",
+        },
+        {
+          control: (
+            <DiscoverCompanyCombobox
+              onChange={(next) => {
+                setFilters({ with_companies: next ?? undefined });
+              }}
+              size={size}
+              value={search.with_companies ?? null}
+            />
+          ),
+          isSet: isTruthy(search.with_companies),
+          key: "company",
+        },
+        {
+          control: (
+            <DiscoverDateField
+              label="Aired from"
+              onChange={(next) => {
+                setFilters({ first_air_date_gte: next });
+              }}
+              size={size}
+              value={search.first_air_date_gte}
+            />
+          ),
+          isSet: isTruthy(search.first_air_date_gte),
+          key: "from",
+        },
+        {
+          control: (
+            <DiscoverDateField
+              label="Aired until"
+              onChange={(next) => {
+                setFilters({ first_air_date_lte: next });
+              }}
+              size={size}
+              value={search.first_air_date_lte}
+            />
+          ),
+          isSet: isTruthy(search.first_air_date_lte),
+          key: "until",
+        },
+      ]}
+      onClearAll={hasFilters ? clearAll : undefined}
+      sort={
+        <DiscoverFilterCombobox
+          isRequired
+          label="Sort"
+          onChange={(next) => {
+            setFilters({ sort_by: next ?? undefined });
+          }}
+          options={sortOptions}
+          size="sm"
+          value={search.sort_by}
+        />
+      }
+    />
   );
 };

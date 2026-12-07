@@ -24,7 +24,11 @@ interface MediaGenresProps {
 export const MediaGenres = ({ genres, media }: MediaGenresProps) =>
   genres.map((genre) => (
     <Link
-      className={cn(badgeVariants({ variant: "secondary" }))}
+      className={cn(
+        badgeVariants({ variant: "secondary" }),
+        // A badge clips what overflows it, which would clip the tap area too.
+        "touch-target overflow-visible",
+      )}
       key={genre.id}
       search={{ with_genres: genre.id.toString() }}
       to={`/${media}/discover`}

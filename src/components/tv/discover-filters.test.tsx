@@ -8,7 +8,9 @@ import { TvDiscoverFilters } from "./discover-filters";
 
 const mockGenres = [{ id: 1, name: "Drama" }];
 const mockLanguages = [{ english_name: "English", iso_639_1: "en" }];
+
 const mockProviders = [{ provider_id: 2, provider_name: "Netflix" }];
+
 const mockRegions = [{ english_name: "United States", iso_3166_1: "US" }];
 
 const discoverRenderOptions = {
@@ -25,56 +27,90 @@ const filters = (
   />
 );
 
-/** Filters live behind a trigger, so every case opens the panel first. */
-const openFilters = async (user: { click: (el: Element) => Promise<void> }) => {
-  await user.click(screen.getByRole("button", { name: /filters/iu }));
-};
-
 describe(TvDiscoverFilters, () => {
-  it.each([
-    { label: "genre", name: /genre/iu },
-    { label: "language", name: /language/iu },
-    { label: "provider", name: /provider/iu },
-    { label: "region", name: /region/iu },
-    { label: "company", name: /company/iu },
-    { label: "sort by", name: /sort by/iu },
-  ])("should render the $label filter", async ({ name }) => {
-    const { user } = await render(filters, discoverRenderOptions);
+  it.each(["Genre", "Service", "Region", "Language", "Company", "Sort"])(
+    "should show the %s filter without opening a panel",
+    async (name) => {
+      await render(filters, discoverRenderOptions);
 
-    await openFilters(user);
+      await expect(
+        screen.findByRole("combobox", { name }),
+      ).resolves.toBeInTheDocument();
+    },
+  );
+
+  it("should show both ends of the date range", async () => {
+    await render(filters, discoverRenderOptions);
 
     await expect(
-      screen.findByRole("combobox", { name }),
+      screen.findByRole("button", { name: "Aired from" }),
     ).resolves.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Aired until" }),
+    ).toBeInTheDocument();
   });
 
-  it("should render the date range filters", async () => {
+  it("should show the chosen genre on its filter", async () => {
     const { user } = await render(filters, discoverRenderOptions);
 
-    await openFilters(user);
+    const genre = await screen.findByRole("combobox", { name: "Genre" });
 
-    await expect(screen.findByLabelText("From")).resolves.toBeInTheDocument();
-    expect(screen.getByLabelText("To")).toBeInTheDocument();
-  });
-
-  it("should allow selecting a genre", async () => {
-    const { user } = await render(filters, discoverRenderOptions);
-
-    await openFilters(user);
-
-    const genreSelect = await screen.findByRole("combobox", {
-      name: /genre/iu,
-    });
-
-    await user.click(genreSelect);
+    await user.click(genre);
     await user.click(await screen.findByRole("option", { name: "Drama" }));
 
     await waitFor(() => {
-      expect(genreSelect).toHaveValue("Drama");
+      expect(genre).toHaveTextContent("Drama");
     });
   });
 
-  it("should clear a filter from its active chip", async () => {
+  it("should show the chosen language on its filter", async () => {
+    const { user } = await render(filters, discoverRenderOptions);
+
+    const language = await screen.findByRole("combobox", { name: "Language" });
+
+    await user.click(language);
+    await user.click(await screen.findByRole("option", { name: "English" }));
+
+    await waitFor(() => {
+      expect(language).toHaveTextContent("English");
+    });
+  });
+
+  it("should show the chosen sort order", async () => {
+    const { user } = await render(filters, discoverRenderOptions);
+
+    const sort = await screen.findByRole("combobox", { name: "Sort" });
+
+    await user.click(sort);
+    await user.click(
+      await screen.findByRole("option", { name: "Popularity (low to high)" }),
+    );
+
+    await waitFor(() => {
+      expect(sort).toHaveTextContent("Popularity (low to high)");
+    });
+  });
+
+  it("should show the choices a link arrives with", async () => {
+    await render(filters, {
+      ...discoverRenderOptions,
+      initialEntries: [
+        '/_layout/tv-shows/discover/_layout?sort_by=popularity.asc&with_genres="1"&watch_region=US',
+      ],
+    });
+
+    await expect(
+      screen.findByRole("combobox", { name: "Genre" }),
+    ).resolves.toHaveTextContent("Drama");
+    expect(screen.getByRole("combobox", { name: "Sort" })).toHaveTextContent(
+      "Popularity (low to high)",
+    );
+    expect(screen.getByRole("combobox", { name: "Region" })).toHaveTextContent(
+      "United States",
+    );
+  });
+
+  it("should clear one filter from its own menu", async () => {
     const { user } = await render(filters, {
       ...discoverRenderOptions,
       initialEntries: [
@@ -82,44 +118,77 @@ describe(TvDiscoverFilters, () => {
       ],
     });
 
+    const genre = await screen.findByRole("combobox", { name: "Genre" });
+
+    await user.click(genre);
     await user.click(
-      await screen.findByRole("button", { name: /clear genre/iu }),
+      await screen.findByRole("button", { name: "Clear genre" }),
     );
 
     await waitFor(() => {
-      expect(
-        screen.queryByRole("button", { name: /clear genre/iu }),
-      ).not.toBeInTheDocument();
+      expect(genre).not.toHaveTextContent("Drama");
     });
   });
 
-  it("should hydrate and keep selected values visible from URL search", async () => {
+  it("should clear every filter at once", async () => {
     const { user } = await render(filters, {
       ...discoverRenderOptions,
       initialEntries: [
-        '/_layout/tv-shows/discover/_layout?sort_by=popularity.asc&with_genres="1"&watch_region=US',
+        '/_layout/tv-shows/discover/_layout?with_genres="1"&with_original_language=en&watch_region=US',
       ],
     });
 
-    await openFilters(user);
+    await user.click(await screen.findByRole("button", { name: "Clear all" }));
 
-    await waitFor(async () => {
-      await expect(
-        screen.findByRole("combobox", { name: /genre/iu }),
-      ).resolves.toHaveValue("Drama");
-      expect(screen.getByRole("combobox", { name: /sort by/iu })).toHaveValue(
-        "Popularity (low to high)",
-      );
-      expect(screen.getByRole("combobox", { name: /region/iu })).toHaveValue(
-        "United States",
-      );
+    await waitFor(() => {
+      expect(
+        screen.getByRole("combobox", { name: "Genre" }),
+      ).not.toHaveTextContent("Drama");
+    });
+    expect(
+      screen.getByRole("combobox", { name: "Language" }),
+    ).not.toHaveTextContent("English");
+  });
+
+  it("should offer nothing to clear when no filter is set", async () => {
+    await render(filters, discoverRenderOptions);
+
+    await expect(
+      screen.findByRole("combobox", { name: "Genre" }),
+    ).resolves.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Clear all" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("should offer every filter in a panel on a phone", async () => {
+    const { user } = await render(filters, discoverRenderOptions);
+
+    await user.click(await screen.findByRole("button", { name: "Filters" }));
+
+    const panel = await screen.findByRole("dialog", { name: "Filters" });
+
+    expect(panel).toHaveTextContent("Genre");
+    expect(panel).toHaveTextContent("Service");
+    expect(panel).toHaveTextContent("Language");
+    expect(panel).toHaveTextContent("Company");
+  });
+
+  it("should close the panel when the visitor is done", async () => {
+    const { user } = await render(filters, discoverRenderOptions);
+
+    await user.click(await screen.findByRole("button", { name: "Filters" }));
+    await user.click(await screen.findByRole("button", { name: "Done" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
   });
 
-  it("should name the company chip from a deep link", async () => {
+  it("should name the company a link arrives with", async () => {
     server.use(
       http.get("*/_serverFn/*", () =>
-        HttpResponse.json({ result: { name: "Marvel Studios" } }),
+        HttpResponse.json({ result: { name: "HBO" } }),
       ),
     );
 
@@ -131,14 +200,14 @@ describe(TvDiscoverFilters, () => {
     });
 
     await expect(
-      screen.findByText("Marvel Studios"),
-    ).resolves.toBeInTheDocument();
+      screen.findByRole("combobox", { name: "Company" }),
+    ).resolves.toHaveTextContent("HBO");
   });
 
-  it("should clear the company filter from its active chip", async () => {
+  it("should clear the company from its own menu", async () => {
     server.use(
       http.get("*/_serverFn/*", () =>
-        HttpResponse.json({ result: { name: "Marvel Studios" } }),
+        HttpResponse.json({ result: { name: "HBO" } }),
       ),
     );
 
@@ -149,14 +218,19 @@ describe(TvDiscoverFilters, () => {
       ],
     });
 
+    const company = await screen.findByRole("combobox", { name: "Company" });
+
+    await waitFor(() => {
+      expect(company).toHaveTextContent("HBO");
+    });
+
+    await user.click(company);
     await user.click(
-      await screen.findByRole("button", { name: /clear company/iu }),
+      await screen.findByRole("button", { name: "Clear company" }),
     );
 
     await waitFor(() => {
-      expect(
-        screen.queryByRole("button", { name: /clear company/iu }),
-      ).not.toBeInTheDocument();
+      expect(company).not.toHaveTextContent("HBO");
     });
   });
 });

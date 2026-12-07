@@ -6,16 +6,11 @@ interface MediaOverviewListProps {
 }
 
 export const MediaOverviewList = ({ items }: MediaOverviewListProps) => (
-  <dl className="divide-y divide-border overflow-hidden rounded border border-border">
+  <dl className="grid grid-cols-2 gap-x-8 gap-y-6 border-t pt-6 text-sm sm:grid-cols-3 lg:grid-cols-4">
     {items.map(({ title, value }) => (
-      <div
-        className="flex flex-col gap-1 px-4 py-3 even:bg-muted sm:grid sm:grid-cols-12 sm:gap-x-4"
-        key={title}
-      >
-        <dt className="text-sm font-semibold text-foreground sm:col-span-2">
-          {title}
-        </dt>
-        <dd className="min-w-0 text-sm font-medium wrap-break-word text-foreground tabular-nums sm:col-span-10">
+      <div className="flex min-w-0 flex-col gap-1" key={title}>
+        <dt className="text-muted-foreground">{title}</dt>
+        <dd className="font-medium text-pretty wrap-break-word tabular-nums">
           {value ?? "—"}
         </dd>
       </div>
