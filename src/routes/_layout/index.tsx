@@ -80,7 +80,7 @@ const FeaturedTitle = ({ featured }: FeaturedTitleProps) => {
     <MediaFeature
       action={
         <Link
-          className={cn(buttonVariants(), "touch-target")}
+          className={cn(buttonVariants(), "touch-target pointer-coarse:mt-1")}
           params={{ id: featured.id }}
           to={isMovie ? "/movies/$id" : "/tv-shows/$id"}
         >
