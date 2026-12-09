@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutSearchRouteImport } from './routes/_layout/search'
+import { Route as ApiChatRouteImport } from './routes/api.chat'
 import { Route as LayoutCollectionsIdRouteImport } from './routes/_layout/collections.$id'
 import { Route as LayoutMoviesIdRouteImport } from './routes/_layout/movies.$id'
 import { Route as LayoutMoviesNowPlayingRouteImport } from './routes/_layout/movies.now-playing'
@@ -68,6 +69,11 @@ const LayoutSearchRoute = LayoutSearchRouteImport.update({
   id: '/search',
   path: '/search',
   getParentRoute: () => LayoutRoute,
+} as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const LayoutCollectionsIdRoute = LayoutCollectionsIdRouteImport.update({
   id: '/collections/$id',
@@ -293,6 +299,7 @@ const LayoutTvShowsIdSeasonsSeasonEpisodesEpisodeRoute =
 export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
   '/search': typeof LayoutSearchRoute
+  '/api/chat': typeof ApiChatRoute
   '/collections/$id': typeof LayoutCollectionsIdRoute
   '/movies/$id': typeof LayoutMoviesIdRouteWithChildren
   '/movies/now-playing': typeof LayoutMoviesNowPlayingRoute
@@ -338,6 +345,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/search': typeof LayoutSearchRoute
+  '/api/chat': typeof ApiChatRoute
   '/': typeof LayoutIndexRoute
   '/collections/$id': typeof LayoutCollectionsIdRoute
   '/movies/now-playing': typeof LayoutMoviesNowPlayingRoute
@@ -381,6 +389,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_layout': typeof LayoutRouteWithChildren
   '/_layout/search': typeof LayoutSearchRoute
+  '/api/chat': typeof ApiChatRoute
   '/_layout/': typeof LayoutIndexRoute
   '/_layout/collections/$id': typeof LayoutCollectionsIdRoute
   '/_layout/movies/$id': typeof LayoutMoviesIdRouteWithChildren
@@ -430,6 +439,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/search'
+    | '/api/chat'
     | '/collections/$id'
     | '/movies/$id'
     | '/movies/now-playing'
@@ -475,6 +485,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/search'
+    | '/api/chat'
     | '/'
     | '/collections/$id'
     | '/movies/now-playing'
@@ -517,6 +528,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_layout'
     | '/_layout/search'
+    | '/api/chat'
     | '/_layout/'
     | '/_layout/collections/$id'
     | '/_layout/movies/$id'
@@ -564,6 +576,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   LayoutRoute: typeof LayoutRouteWithChildren
+  ApiChatRoute: typeof ApiChatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -588,6 +601,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/search'
       preLoaderRoute: typeof LayoutSearchRouteImport
       parentRoute: typeof LayoutRoute
+    }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_layout/collections/$id': {
       id: '/_layout/collections/$id'
@@ -1043,6 +1063,7 @@ const LayoutRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   LayoutRoute: LayoutRouteWithChildren,
+  ApiChatRoute: ApiChatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

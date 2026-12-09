@@ -1,9 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import * as v from "valibot";
 
 import tmdbClient from "@/integrations/tmdb/client";
 import { discoverMovie } from "@/integrations/tmdb/gen/sdk.gen";
+import type { DiscoverMovieData } from "@/integrations/tmdb/gen/types.gen";
 import { PaginationSchema } from "@/schemas/pagination";
 import { Filter } from "@/schemas/utils";
 
@@ -44,21 +45,31 @@ export const DiscoverSchema = v.intersect([
   }),
 ]);
 
-const discoverMoviesFn = createServerFn({ method: "GET" })
-  .validator(DiscoverSchema)
-  .handler(async (context) => {
+/** Lists the movies that match a TMDB discover query. Throws when TMDB fails. */
+export const discoverMovies = createServerOnlyFn(
+  async (query: NonNullable<DiscoverMovieData["query"]>) => {
     const { data } = await discoverMovie({
       client: tmdbClient,
-      query: {
-        ...context.data,
-        "primary_release_date.gte": context.data.primary_release_date_gte,
-        "primary_release_date.lte": context.data.primary_release_date_lte,
-      },
+      query,
       throwOnError: true,
     });
 
     return data;
-  });
+  },
+);
+
+const discoverMoviesFn = createServerFn({ method: "GET" })
+  .validator(DiscoverSchema)
+  .handler(
+    async ({
+      data: { primary_release_date_gte, primary_release_date_lte, ...filters },
+    }) =>
+      await discoverMovies({
+        ...filters,
+        "primary_release_date.gte": primary_release_date_gte,
+        "primary_release_date.lte": primary_release_date_lte,
+      }),
+  );
 
 export const discoverMoviesOptions = (
   query: v.InferInput<typeof DiscoverSchema>,

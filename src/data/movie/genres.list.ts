@@ -1,20 +1,22 @@
 import { queryOptions } from "@tanstack/react-query";
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 
 import tmdbClient from "@/integrations/tmdb/client";
 import { genreMovieList } from "@/integrations/tmdb/gen/sdk.gen";
 import { orEmpty } from "@/lib/array";
 
-const movieGenresFn = createServerFn({ method: "GET" }).handler(
-  async (context) => {
-    const { data } = await genreMovieList({
-      client: tmdbClient,
-      query: context.data,
-      throwOnError: true,
-    });
+/** Lists TMDB's movie genres. Throws when TMDB fails. */
+export const getMovieGenres = createServerOnlyFn(async () => {
+  const { data } = await genreMovieList({
+    client: tmdbClient,
+    throwOnError: true,
+  });
 
-    return orEmpty(data.genres);
-  },
+  return orEmpty(data.genres);
+});
+
+const movieGenresFn = createServerFn({ method: "GET" }).handler(
+  async () => await getMovieGenres(),
 );
 
 export const movieGenresOptions = () =>

@@ -30,8 +30,11 @@ const cdnCacheMiddleware = createMiddleware({ type: "function" }).server(
 
 export const startInstance = createStart(() => ({
   functionMiddleware: [cdnCacheMiddleware],
-  // Start installs this CSRF check by default only when src/start.ts does not exist.
+  // Start installs this CSRF check by default only when src/start.ts does not exist. A POST route gets it too, so another site cannot spend the chat budget from its visitors' browsers.
   requestMiddleware: [
-    createCsrfMiddleware({ filter: (ctx) => ctx.handlerType === "serverFn" }),
+    createCsrfMiddleware({
+      filter: (ctx) =>
+        ctx.handlerType === "serverFn" || ctx.request.method === "POST",
+    }),
   ],
 }));

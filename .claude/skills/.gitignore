@@ -1,4 +1,5 @@
 # pnpm
+/ai-core
 /devtools-vite-plugin
 /migrate-from-nextjs
 /migrate-from-react-router

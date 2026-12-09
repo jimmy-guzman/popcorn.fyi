@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import * as v from "valibot";
 
 import tmdbClient from "@/integrations/tmdb/client";
@@ -32,17 +32,20 @@ const RecommendationsSchema = v.object({
   ),
 });
 
+/** Lists the TV shows TMDB recommends for a TV show. Throws when TMDB fails or has no such show. */
+export const getTvRecommendations = createServerOnlyFn(async (id: number) => {
+  const { data } = await tvSeriesRecommendations({
+    client: tmdbClient,
+    path: { series_id: id },
+    throwOnError: true,
+  });
+
+  return v.parse(RecommendationsSchema, data);
+});
+
 const tvRecommendationsFn = createServerFn({ method: "GET" })
   .validator(IdSchema)
-  .handler(async (context) => {
-    const { data } = await tvSeriesRecommendations({
-      client: tmdbClient,
-      path: { series_id: context.data },
-      throwOnError: true,
-    });
-
-    return v.parse(RecommendationsSchema, data);
-  });
+  .handler(async ({ data }) => await getTvRecommendations(data));
 
 export const tvRecommendationsOptions = (id: Id) =>
   queryOptions({
