@@ -727,6 +727,29 @@ describe(answerChat, () => {
     expect(response.status).toBe(413);
   });
 
+  it("should answer 413 and stop reading a body that arrives in chunks once it passes 4.5 MB", async () => {
+    const megabyte = new Uint8Array(1_000_000);
+    const cancel = vi.fn<() => void>();
+
+    // The body never ends, so only a reader that stops can answer.
+    const endless = new ReadableStream<Uint8Array>({
+      cancel,
+      pull: (controller) => {
+        controller.enqueue(megabyte);
+      },
+    });
+
+    // Node refuses a streamed body without `duplex`, which the DOM's request types leave out.
+    const streamed = { body: endless, duplex: "half", method: "POST" };
+
+    const response = await answerChat(
+      new Request("http://localhost:3000/api/chat", streamed),
+    );
+
+    expect(response.status).toBe(413);
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
   it("should answer 413 for a conversation over 400,000 characters", async () => {
     const response = await answerChat(
       new Request("http://localhost:3000/api/chat", {
