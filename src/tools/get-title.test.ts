@@ -163,6 +163,31 @@ describe("get_title tool", () => {
     ).resolves.toHaveProperty("whereToWatch", undefined);
   });
 
+  it("should leave out where to watch when the United States entry lists no services", async () => {
+    server.use(
+      http.get("https://api.themoviedb.org/3/movie/550", () =>
+        HttpResponse.json({ id: 550, title: "Fight Club" }),
+      ),
+      http.get("https://api.themoviedb.org/3/movie/550/credits", () =>
+        HttpResponse.json({ cast: [], crew: [] }),
+      ),
+      http.get("https://api.themoviedb.org/3/movie/550/watch/providers", () =>
+        HttpResponse.json({
+          results: {
+            US: {
+              flatrate: [],
+              link: "https://www.themoviedb.org/movie/550/watch",
+            },
+          },
+        }),
+      ),
+    );
+
+    await expect(
+      getTitle.execute?.({ id: 550, mediaType: "movie" }),
+    ).resolves.toHaveProperty("whereToWatch", undefined);
+  });
+
   it("should give the full overview and at most 10 cast members", async () => {
     server.use(
       http.get("https://api.themoviedb.org/3/movie/550", () =>

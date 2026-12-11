@@ -37,6 +37,9 @@ import { recommendTitles } from "@/tools/recommend-titles";
 // The endpoint is public, so each request's spend is bounded here: the turns the model may take, and the tokens of each turn. A discovery request can need a lookup turn per filter before it searches.
 const MAX_MODEL_TURNS = 6;
 
+// Vercel refuses a request past 4.5 MB before this code runs. The same limit here holds on any other host, where the body would otherwise be read into memory whatever its size.
+const MAX_BODY_BYTES = 4_500_000;
+
 // The model thinks before it writes, and its thinking counts against this limit and cannot be turned off. A turn of a hard question measured up to 927 tokens, so the limit leaves about four times that.
 const MAX_TURN_TOKENS = 4000;
 
@@ -57,7 +60,7 @@ const answerOnLastTurn: ChatMiddleware = {
 
 const failWithoutAnswer: ChatMiddleware = {
   name: "fail-without-answer",
-  // A turn can end with no reply: cut off at the token limit, which thinking alone can use up, stopped with nothing written, or still calling tools on the last turn. The throw fails the stream, so the visitor sees an error they can retry where the reply would be blank or half a sentence.
+  // A turn can end with no reply: cut off at the token limit, which thinking alone can use up, cut off by the provider, stopped with nothing written, or still calling tools on the last turn. The throw fails the stream, so the visitor sees an error they can retry where the reply would be blank or half a sentence.
   onChunk: ({ accumulatedContent, iteration }, chunk) => {
     if (chunk.type !== EventType.RUN_FINISHED) {
       return;
@@ -65,6 +68,11 @@ const failWithoutAnswer: ChatMiddleware = {
 
     if (chunk.finishReason === "length") {
       throw new Error("The model reached the token limit before it finished");
+    }
+
+    // The adapter reports a failure upstream of OpenRouter under this reason too.
+    if (chunk.finishReason === "content_filter") {
+      throw new Error("The provider cut the reply off before it finished");
     }
 
     if (chunk.finishReason === "stop" && accumulatedContent.trim() === "") {
@@ -166,15 +174,45 @@ const describePage = async (page: ChatPage) => {
   return `The visitor is asking from the page of the ${label} ${name}${released}, whose id is ${id}. When they say "this", "it", "he", "she", or "they" without naming anyone, they mean that ${label}. You can name it and pass its id to a tool without looking it up.`;
 };
 
+/** Reads a request's body as text, or returns nothing once the body passes the byte limit. */
+const readBodyWithinLimit = async (request: Request) => {
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+
+  for await (const chunk of request.body ?? []) {
+    size += chunk.byteLength;
+
+    // Leaving the loop cancels the stream, so the rest of an oversized body is never read.
+    if (size > MAX_BODY_BYTES) {
+      break;
+    }
+
+    text += decoder.decode(chunk, { stream: true });
+  }
+
+  return size > MAX_BODY_BYTES ? undefined : text + decoder.decode();
+};
+
 /**
  * Answers a chat request with a stream of the model's reply and the tool
  * results it used. Responds 400 for a message or a page the browser client
- * never sends and 413 for a conversation past the length limit. Throws a 400 response,
- * which Start sends as the answer, for a body that is not a chat request.
+ * never sends, and 413 for a conversation past the length limit or a body past
+ * the byte limit. Throws a 400 response, which Start sends as the answer, for a
+ * body that is not a chat request.
  */
 export const answerChat = createServerOnlyFn(async (request: Request) => {
+  const body = await readBodyWithinLimit(request);
+
+  if (body === undefined) {
+    return new Response("Conversation too long", { status: 413 });
+  }
+
+  // The library reads a request's whole body itself, so it gets one that is already within the limit.
   const { forwardedProps, messages, runId, threadId } =
-    await chatParamsFromRequest(request);
+    await chatParamsFromRequest(
+      new Request(request.url, { body, method: "POST" }),
+    );
 
   const parsed = v.safeParse(ChatMessagesSchema, messages);
 

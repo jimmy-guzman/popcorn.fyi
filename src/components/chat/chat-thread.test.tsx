@@ -260,6 +260,18 @@ describe(ChatThread, () => {
     expect(screen.getByText('Failed to look up "Ronin"')).toBeVisible();
   });
 
+  it("should credit JustWatch for where to watch data", async () => {
+    await render(
+      <ChatProvider>
+        <ChatThread />
+      </ChatProvider>,
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Where to watch data from JustWatch" }),
+    ).toHaveAttribute("href", "https://www.justwatch.com");
+  });
+
   it("should put the visitor in the field when they click the subject above it", async () => {
     const { user } = await render(
       <ChatProvider>

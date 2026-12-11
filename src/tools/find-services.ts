@@ -14,7 +14,7 @@ const toWords = (text: string) =>
   text
     .toLowerCase()
     .replaceAll("+", " plus ")
-    .split(/[^a-z0-9]+/u)
+    .split(/[^\p{L}\p{N}]+/u)
     .filter(isTruthy);
 
 export const findServices = toolDefinition({
@@ -29,6 +29,13 @@ export const findServices = toolDefinition({
     v.array(v.object({ id: v.number(), name: v.string() })),
   ),
 }).server(async ({ name }) => {
+  const wanted = toWords(name);
+
+  // A name of punctuation alone has no words, and every service has all of none.
+  if (wanted.length === 0) {
+    return [];
+  }
+
   const [movieServices, tvServices] = await Promise.all([
     getMovieProviders(),
     getTvProviders(),
@@ -44,7 +51,6 @@ export const findServices = toolDefinition({
       : [];
   });
 
-  const wanted = toWords(name);
   const services = uniqueBy(inRegion, (service) => service.id);
 
   return sortBy(services, (service) => service.rank)

@@ -1,6 +1,6 @@
 import { ArrowUpIcon, SquareIcon } from "lucide-react";
 import type { MouseEvent, ReactNode, RefObject } from "react";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
 import {
   InputGroup,
@@ -18,6 +18,9 @@ interface ChatComposerProps {
   isReplying: boolean;
   onSend: (question: string) => void;
   onStop: () => void;
+  onTextChange: (text: string) => void;
+  /** What the visitor has typed and not sent. */
+  text: string;
 }
 
 export const ChatComposer = ({
@@ -26,10 +29,11 @@ export const ChatComposer = ({
   isReplying,
   onSend,
   onStop,
+  onTextChange,
+  text,
 }: ChatComposerProps) => {
   const ownRef = useRef<HTMLTextAreaElement>(null);
   const field = fieldRef ?? ownRef;
-  const [text, setText] = useState("");
   const question = text.trim();
   const canSend = question !== "" && !isReplying;
 
@@ -47,7 +51,7 @@ export const ChatComposer = ({
 
         if (canSend) {
           onSend(question);
-          setText("");
+          onTextChange("");
           // Stop takes the place of Send, so focus left on the button would let a held Enter stop the reply it just asked for.
           field.current?.focus();
         }
@@ -59,7 +63,7 @@ export const ChatComposer = ({
           // The field grows with its text, and past this height it scrolls instead of pushing the conversation away.
           className="max-h-40"
           onChange={(event) => {
-            setText(event.target.value);
+            onTextChange(event.target.value);
           }}
           onKeyDown={(event) => {
             // Enter also confirms a word in an input method editor, and that Enter must not send.

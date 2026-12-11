@@ -120,7 +120,9 @@ export const discoverTitles = toolDefinition({
       serviceIds: v.optional(
         v.pipe(
           Ids,
-          v.description("A title must stream on at least one of these"),
+          v.description(
+            "A title must be on at least one of these, to stream, rent, or buy",
+          ),
         ),
       ),
       serviceRegion: v.optional(

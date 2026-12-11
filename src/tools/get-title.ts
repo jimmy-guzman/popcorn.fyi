@@ -1,6 +1,6 @@
 import { toolDefinition } from "@tanstack/ai";
 import { toStandardJsonSchema } from "@valibot/to-json-schema";
-import { isNonNullish, isTruthy } from "remeda";
+import { isTruthy } from "remeda";
 import * as v from "valibot";
 
 import { region } from "@/config/region";
@@ -57,16 +57,20 @@ const listCast = (
     }));
 
 /** Groups a title's offers in the site's country by how a visitor pays, or returns nothing when it has none there. */
-const listOffers = (offers: Offers | undefined) =>
-  isNonNullish(offers)
-    ? {
-        buy: listServices(offers.buy),
-        free: listServices(offers.free),
-        freeWithAds: listServices(offers.ads),
-        rent: listServices(offers.rent),
-        stream: listServices(offers.flatrate),
-      }
+const listOffers = (offers: Offers | undefined) => {
+  const byPayment = {
+    buy: listServices(offers?.buy),
+    free: listServices(offers?.free),
+    freeWithAds: listServices(offers?.ads),
+    rent: listServices(offers?.rent),
+    stream: listServices(offers?.flatrate),
+  };
+
+  // TMDB's response type allows a country with a link and no services under it.
+  return Object.values(byPayment).some((services) => services.length > 0)
+    ? byPayment
     : undefined;
+};
 
 const describeMovie = async (id: number) => {
   const [movie, credits, providers] = await Promise.all([

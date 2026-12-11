@@ -75,6 +75,57 @@ describe("find_services tool", () => {
     ).resolves.toStrictEqual([{ id: 337, name: "Disney Plus" }]);
   });
 
+  it("should match a name written outside the Latin alphabet", async () => {
+    server.use(
+      http.get("https://api.themoviedb.org/3/watch/providers/movie", () =>
+        HttpResponse.json({
+          results: [
+            {
+              display_priorities: { US: 4 },
+              provider_id: 8,
+              provider_name: "Netflix",
+            },
+            {
+              display_priorities: { US: 9 },
+              provider_id: 117,
+              provider_name: "Кинопоиск",
+            },
+          ],
+        }),
+      ),
+      http.get("https://api.themoviedb.org/3/watch/providers/tv", () =>
+        HttpResponse.json({ results: [] }),
+      ),
+    );
+
+    await expect(
+      findServices.execute?.({ name: "Кинопоиск" }),
+    ).resolves.toStrictEqual([{ id: 117, name: "Кинопоиск" }]);
+  });
+
+  it("should return nothing for a name with no words in it", async () => {
+    server.use(
+      http.get("https://api.themoviedb.org/3/watch/providers/movie", () =>
+        HttpResponse.json({
+          results: [
+            {
+              display_priorities: { US: 4 },
+              provider_id: 8,
+              provider_name: "Netflix",
+            },
+          ],
+        }),
+      ),
+      http.get("https://api.themoviedb.org/3/watch/providers/tv", () =>
+        HttpResponse.json({ results: [] }),
+      ),
+    );
+
+    await expect(
+      findServices.execute?.({ name: "..." }),
+    ).resolves.toStrictEqual([]);
+  });
+
   it("should find a service that only TV shows are on", async () => {
     server.use(
       http.get("https://api.themoviedb.org/3/watch/providers/movie", () =>

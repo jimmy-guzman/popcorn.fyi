@@ -663,6 +663,70 @@ describe(answerChat, () => {
     expect(searches).toBe(0);
   });
 
+  it("should end the stream with an error when the provider cuts a reply off", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-key");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    server.use(
+      http.get("https://api.themoviedb.org/3/genre/movie/list", () =>
+        HttpResponse.json({ genres: [] }),
+      ),
+      http.get("https://api.themoviedb.org/3/genre/tv/list", () =>
+        HttpResponse.json({ genres: [] }),
+      ),
+      http.post(
+        "https://openrouter.ai/api/v1/chat/completions",
+        () =>
+          new HttpResponse(
+            `${modelChunk({ content: "That is He", role: "assistant" }, null)}${modelChunk({ content: "", role: "assistant" }, "content_filter")}data: [DONE]\n\n`,
+            { headers: { "Content-Type": "text/event-stream" } },
+          ),
+      ),
+    );
+
+    const response = await answerChat(
+      new Request("http://localhost:3000/api/chat", {
+        body: JSON.stringify({
+          context: [],
+          messages: [{ content: "Find Heat", id: "1", role: "user" }],
+          runId: "run-1",
+          threadId: "thread-1",
+          tools: [],
+        }),
+        method: "POST",
+      }),
+    );
+
+    const body = await response.text();
+
+    const events = body
+      .split("\n\n")
+      .filter((line) => line.startsWith("data: {"))
+      .map((line) => v.parse(StreamEventSchema, JSON.parse(line.slice(6))));
+
+    expect(events.at(-1)).toMatchObject({ type: "RUN_ERROR" });
+  });
+
+  it("should answer 413 for a body over 4.5 MB, whatever its messages hold", async () => {
+    const response = await answerChat(
+      new Request("http://localhost:3000/api/chat", {
+        body: JSON.stringify({
+          context: [],
+          forwardedProps: { padding: "a".repeat(4_500_000) },
+          messages: [{ content: "Find Heat", id: "1", role: "user" }],
+          runId: "run-1",
+          threadId: "thread-1",
+          tools: [],
+        }),
+        method: "POST",
+      }),
+    );
+
+    expect(response.status).toBe(413);
+  });
+
   it("should answer 413 for a conversation over 400,000 characters", async () => {
     const response = await answerChat(
       new Request("http://localhost:3000/api/chat", {

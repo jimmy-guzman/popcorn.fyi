@@ -4,7 +4,7 @@ import {
   useChat,
 } from "@tanstack/ai-react";
 import type { ReactNode } from "react";
-import { createContext, use } from "react";
+import { createContext, use, useMemo, useState } from "react";
 
 const connection = fetchServerSentEvents("/api/chat");
 
@@ -23,13 +23,35 @@ export const isTooLong = (error: Error) =>
   // The client reports the status only inside its message.
   error.message.startsWith("HTTP error! status: 413");
 
-/** Holds one conversation for everything below it. */
+const DraftContext = createContext<
+  { draft: string; setDraft: (draft: string) => void } | undefined
+>(undefined);
+
+/** Holds one conversation, and the question being typed for it, for everything below it. */
 export const ChatProvider = ({
   children,
 }: Readonly<{ children: ReactNode }>) => {
   const chat = useChat({ connection, persistence, threadId });
+  // The field that shows the draft can be swapped for another one, as when a window resizes between the docked panel and the sheet.
+  const [draft, setDraft] = useState("");
+  const drafting = useMemo(() => ({ draft, setDraft }), [draft]);
 
-  return <ChatContext value={chat}>{children}</ChatContext>;
+  return (
+    <ChatContext value={chat}>
+      <DraftContext value={drafting}>{children}</DraftContext>
+    </ChatContext>
+  );
+};
+
+/** Reads the question being typed. Throws outside a `ChatProvider`. */
+export const useDraft = () => {
+  const drafting = use(DraftContext);
+
+  if (drafting === undefined) {
+    throw new Error("useDraft needs a ChatProvider above it");
+  }
+
+  return drafting;
 };
 
 /** Reads the conversation. Throws outside a `ChatProvider`. */

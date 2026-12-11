@@ -29,11 +29,12 @@ import {
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller";
 import { region } from "@/config/region";
+import { urls } from "@/config/urls";
 import type { ChatPage } from "@/schemas/chat";
 import { ChatPageSchema } from "@/schemas/chat";
 
 import { ChatComposer } from "./chat-composer";
-import { isTooLong, useConversation } from "./chat-provider";
+import { isTooLong, useConversation, useDraft } from "./chat-provider";
 import { ChatReply, pickLinkedTitles } from "./chat-reply";
 import { ChatSteps } from "./chat-steps";
 import { ChatSubject } from "./chat-subject";
@@ -102,6 +103,8 @@ interface ChatThreadProps {
 export const ChatThread = ({ fieldRef, page }: ChatThreadProps) => {
   const { clear, error, isLoading, messages, sendMessage, setMessages, stop } =
     useConversation();
+
+  const { draft, setDraft } = useDraft();
 
   const turns = messages.flatMap((message, index) =>
     message.role === "user"
@@ -328,11 +331,34 @@ export const ChatThread = ({ fieldRef, page }: ChatThreadProps) => {
         isReplying={isLoading}
         onSend={ask}
         onStop={stop}
+        onTextChange={setDraft}
+        text={draft}
       >
         {subject ? (
           <ChatSubject image={subject.image} label={subject.label} />
         ) : undefined}
       </ChatComposer>
+      {/* TMDB asks every use of its where to watch data to credit JustWatch, and a reply can name a service at any point. The margin keeps the link's 44px tap area on a touch screen clear of the field above it. */}
+      <a
+        className="touch-target mt-0.5 flex items-center gap-1.5 self-start text-xs whitespace-nowrap text-muted-foreground"
+        href={urls.JustWatch}
+        rel="noreferrer"
+        target="_blank"
+      >
+        Where to watch data from
+        <span className="sr-only">JustWatch</span>
+        {/* The yellow logo is unreadable on a light panel, so light mode shows the black one. Both files size themselves 300px wide, so the width is set here. */}
+        <img
+          alt=""
+          className="h-2.5 w-16.5 dark:hidden"
+          src={urls.JustWatchLogoBlack}
+        />
+        <img
+          alt=""
+          className="hidden h-2.5 w-16.5 dark:block"
+          src={urls.JustWatchLogo}
+        />
+      </a>
     </div>
   );
 };

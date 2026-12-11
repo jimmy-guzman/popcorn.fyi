@@ -349,6 +349,33 @@ describe(SiteAsk, () => {
     expect(screen.getByRole("button", { name: "Ask" })).toHaveFocus();
   });
 
+  it("should keep a question the visitor has typed when the window widens into the docked panel", async () => {
+    const { user } = await render(
+      <SiteAskProvider>
+        <SiteAsk />
+        <SiteAskPanel />
+      </SiteAskProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Ask" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Ask about movies and TV shows" }),
+      "Something with heists",
+    );
+
+    window.happyDOM.setViewport({ height: 900, width: 1440 });
+    onTestFinished(() => {
+      window.happyDOM.setViewport({ height: 768, width: 1024 });
+    });
+
+    await screen.findByRole("complementary", { name: "Ask" });
+    await user.click(screen.getByRole("button", { name: "Ask" }));
+
+    expect(
+      screen.getByRole("textbox", { name: "Ask about movies and TV shows" }),
+    ).toHaveValue("Something with heists");
+  });
+
   it("should open the docked conversation in its field when the visitor presses Ctrl+B", async () => {
     window.happyDOM.setViewport({ height: 900, width: 1440 });
     onTestFinished(() => {
