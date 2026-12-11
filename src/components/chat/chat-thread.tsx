@@ -1,0 +1,318 @@
+import type { UIMessage } from "@tanstack/ai-react";
+import type { RefObject } from "react";
+import { Fragment } from "react";
+import { takeWhile } from "remeda";
+import * as v from "valibot";
+
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
+import { Bubble, BubbleContent } from "@/components/ui/bubble";
+import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Marker, MarkerContent } from "@/components/ui/marker";
+import { Message, MessageContent } from "@/components/ui/message";
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from "@/components/ui/message-scroller";
+import { region } from "@/config/region";
+import type { ChatPage } from "@/schemas/chat";
+import { ChatPageSchema } from "@/schemas/chat";
+
+import { ChatComposer } from "./chat-composer";
+import { isTooLong, useConversation } from "./chat-provider";
+import { ChatReply, pickLinkedTitles } from "./chat-reply";
+import { ChatSteps } from "./chat-steps";
+import { ChatSubject } from "./chat-subject";
+import { ChatTitles, collectTitles } from "./chat-titles";
+import { useChatSubject } from "./use-chat-subject";
+
+const aboutTitle = [
+  "Where can I watch this?",
+  "Who is in it?",
+  "More like this",
+];
+
+const suggestions = {
+  anywhere: [
+    "A thriller from the 90s under two hours",
+    "The best comedies on Netflix",
+    "Shows like Severance",
+  ],
+  collection: ["What order should I watch these in?", "Which is rated best?"],
+  discover: ["Which of these are rated best?", "Which of these are newest?"],
+  movie: aboutTitle,
+  person: ["What are they best known for?", "What have they made lately?"],
+  tv: aboutTitle,
+};
+
+const readText = (message: UIMessage) =>
+  message.parts
+    .map((part) => (part.type === "text" ? part.content : ""))
+    .join("")
+    .trim();
+
+// A stopped or failed reply can leave a tool call without its result, and the endpoint refuses a conversation that holds one.
+const dropUnfinishedCalls = (messages: readonly UIMessage[]) =>
+  messages.flatMap((message) => {
+    const parts = message.parts.filter(
+      (part) =>
+        part.type !== "tool-call" ||
+        part.output !== undefined ||
+        message.parts.some(
+          (other) =>
+            other.type === "tool-result" && other.toolCallId === part.id,
+        ),
+    );
+
+    return parts.length > 0 ? [{ ...message, parts }] : [];
+  });
+
+/** The page a question was asked from, or nothing when it was asked from one the assistant is not told about. */
+const readAskedFrom = (question: UIMessage) => {
+  const page = v.safeParse(ChatPageSchema, question.metadata?.page);
+
+  return page.success ? page.output : undefined;
+};
+
+interface ChatThreadProps {
+  /** The question field, for a container that decides when to focus it. */
+  fieldRef?: RefObject<HTMLTextAreaElement | null>;
+  /** The page the visitor asks from, which the server describes for the model. */
+  page?: ChatPage;
+}
+
+/** The conversation and the field that continues it. Fills the height of its container. */
+export const ChatThread = ({ fieldRef, page }: ChatThreadProps) => {
+  const { clear, error, isLoading, messages, sendMessage, setMessages, stop } =
+    useConversation();
+
+  const turns = messages.flatMap((message, index) =>
+    message.role === "user"
+      ? [
+          {
+            question: message,
+            replies: takeWhile(
+              messages.slice(index + 1),
+              (reply) => reply.role !== "user",
+            ),
+          },
+        ]
+      : [],
+  );
+
+  const found = collectTitles(messages);
+
+  const subject = useChatSubject(page);
+
+  const send = (
+    question: string,
+    from: ChatPage | undefined,
+    history: readonly UIMessage[],
+  ) => {
+    setMessages(dropUnfinishedCalls(history));
+    // The question keeps its page, since the visitor can be on another one by the time they retry it.
+    void sendMessage(
+      { content: question, metadata: { page: from } },
+      { body: { page: from } },
+    );
+  };
+
+  const ask = (question: string) => {
+    send(question, page, messages);
+  };
+
+  // The client's own reload sends the conversation without the page, so a retry drops the unanswered question and asks it again.
+  const askAgain = () => {
+    const unanswered = turns.at(-1)?.question;
+
+    if (unanswered) {
+      send(
+        readText(unanswered),
+        readAskedFrom(unanswered),
+        messages.slice(0, messages.indexOf(unanswered)),
+      );
+    }
+  };
+
+  return (
+    <div className="flex h-full min-h-0 flex-col gap-3">
+      <div className="min-h-0 flex-1">
+        {turns.length === 0 ? (
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>Find something to watch</EmptyTitle>
+              <EmptyDescription>
+                Ask by genre, cast, or streaming service. Answers come from
+                TMDB. Where to watch: {region.name}.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        ) : (
+          <MessageScrollerProvider autoScroll defaultScrollPosition="end">
+            <MessageScroller>
+              <MessageScrollerViewport>
+                {/* A screen reader announces what is added to a log, and waits while the log is busy, so it reads a reply once it is whole. */}
+                <MessageScrollerContent
+                  aria-busy={isLoading}
+                  aria-label="Conversation"
+                  role="log"
+                >
+                  {turns.map(({ question, replies }, index) => {
+                    const parts = replies.flatMap((reply) => reply.parts);
+
+                    const titles = pickLinkedTitles(
+                      replies.map(readText).join("\n"),
+                      found,
+                    ).filter(
+                      // The visitor is already looking at the page's own title.
+                      (title) =>
+                        !(
+                          page &&
+                          "id" in page &&
+                          page.id === title.id &&
+                          page.kind === title.mediaType
+                        ),
+                    );
+
+                    const isWaiting =
+                      isLoading &&
+                      index === turns.length - 1 &&
+                      parts.at(-1)?.type !== "text";
+
+                    // A stopped reply, or one a reload cut off, leaves no error behind.
+                    const isUnanswered =
+                      !isLoading &&
+                      !error &&
+                      index === turns.length - 1 &&
+                      replies.every((reply) => readText(reply) === "");
+
+                    return (
+                      <Fragment key={question.id}>
+                        <MessageScrollerItem
+                          messageId={question.id}
+                          scrollAnchor
+                        >
+                          <Message align="end">
+                            <MessageContent>
+                              <Bubble align="end" variant="muted">
+                                <BubbleContent>
+                                  {readText(question)}
+                                </BubbleContent>
+                              </Bubble>
+                            </MessageContent>
+                          </Message>
+                        </MessageScrollerItem>
+                        <MessageScrollerItem messageId={`${question.id}-reply`}>
+                          <Message>
+                            <MessageContent>
+                              <ChatSteps isWaiting={isWaiting} parts={parts} />
+                              {replies.map((reply) => {
+                                const text = readText(reply);
+
+                                return text === "" ? null : (
+                                  <ChatReply
+                                    key={reply.id}
+                                    text={text}
+                                    titles={found}
+                                  />
+                                );
+                              })}
+                              {titles.length > 0 ? (
+                                <ChatTitles titles={titles} />
+                              ) : null}
+                              {isUnanswered ? (
+                                <Marker>
+                                  <MarkerContent>No answer yet.</MarkerContent>
+                                  <Button
+                                    onClick={askAgain}
+                                    size="sm"
+                                    variant="outline"
+                                  >
+                                    Try again
+                                  </Button>
+                                </Marker>
+                              ) : null}
+                            </MessageContent>
+                          </Message>
+                        </MessageScrollerItem>
+                      </Fragment>
+                    );
+                  })}
+                </MessageScrollerContent>
+              </MessageScrollerViewport>
+              {/* Widens the tap area on a touch screen. The button is already positioned, which the touch-target utilities would undo. */}
+              <MessageScrollerButton className="pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5" />
+            </MessageScroller>
+          </MessageScrollerProvider>
+        )}
+      </div>
+      {error ? (
+        <Alert variant="destructive">
+          <AlertTitle>
+            {isTooLong(error)
+              ? "This conversation is too long to continue"
+              : "The answer did not arrive"}
+          </AlertTitle>
+          <AlertDescription>
+            {isTooLong(error)
+              ? "Start a new chat to keep asking."
+              : "Chat may be unavailable right now."}
+          </AlertDescription>
+          <AlertAction>
+            {isTooLong(error) ? (
+              <Button onClick={clear} size="sm" variant="outline">
+                New chat
+              </Button>
+            ) : (
+              <Button onClick={askAgain} size="sm" variant="outline">
+                Try again
+              </Button>
+            )}
+          </AlertAction>
+        </Alert>
+      ) : null}
+      {turns.length === 0 ? (
+        // The padding leaves room for a suggestion's tap area on a touch screen, which the scroller would clip.
+        <div className="-my-2 flex scroll-fade-x scrollbar-none gap-2 overflow-x-auto overscroll-x-contain py-2">
+          {suggestions[page?.kind ?? "anywhere"].map((suggestion) => (
+            <Button
+              className="touch-target shrink-0"
+              key={suggestion}
+              onClick={() => {
+                ask(suggestion);
+              }}
+              size="sm"
+              variant="outline"
+            >
+              {suggestion}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+      <ChatComposer
+        fieldRef={fieldRef}
+        isReplying={isLoading}
+        onSend={ask}
+        onStop={stop}
+      >
+        {subject ? (
+          <ChatSubject image={subject.image} label={subject.label} />
+        ) : undefined}
+      </ChatComposer>
+    </div>
+  );
+};

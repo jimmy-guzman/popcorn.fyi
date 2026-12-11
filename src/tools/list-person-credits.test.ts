@@ -60,7 +60,7 @@ describe("list_person_credits tool", () => {
         posterPath: "/pulp.jpg",
         rating: 8.5,
         roles: ["Jimmie Dimmick", "Director"],
-        year: 1994,
+        releaseDate: "1994-09-10",
       },
       {
         id: 500,
@@ -70,7 +70,7 @@ describe("list_person_credits tool", () => {
         posterPath: undefined,
         rating: 8.1,
         roles: ["Mr. Brown"],
-        year: 1992,
+        releaseDate: "1992-09-02",
       },
     ]);
   });
@@ -115,7 +115,7 @@ describe("list_person_credits tool", () => {
         posterPath: undefined,
         rating: undefined,
         roles: ["Maxine"],
-        year: 2019,
+        releaseDate: "2019-02-01",
       },
     ]);
   });

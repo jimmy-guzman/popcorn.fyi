@@ -136,8 +136,8 @@ describe("chat messages schema", () => {
 });
 
 describe("chat length schema", () => {
-  it("should accept 40 short messages", () => {
-    const messages = Array.from({ length: 40 }, (_, index) => ({
+  it("should accept 200 short messages", () => {
+    const messages = Array.from({ length: 200 }, (_, index) => ({
       content: "More like Heat",
       id: String(index),
       role: "user",
@@ -146,20 +146,10 @@ describe("chat length schema", () => {
     expect(v.is(ChatLengthSchema, messages)).toBeTruthy();
   });
 
-  it("should reject 41 messages", () => {
-    const messages = Array.from({ length: 41 }, (_, index) => ({
-      content: "More like Heat",
-      id: String(index),
-      role: "user",
-    }));
-
-    expect(v.is(ChatLengthSchema, messages)).toBeFalsy();
-  });
-
-  it("should reject a conversation over 60,000 characters", () => {
+  it("should reject a conversation over 400,000 characters", () => {
     expect(
       v.is(ChatLengthSchema, [
-        { content: "a".repeat(60_000), id: "1", role: "user" },
+        { content: "a".repeat(400_000), id: "1", role: "user" },
       ]),
     ).toBeFalsy();
   });

@@ -1,0 +1,108 @@
+import { ArrowUpIcon, SquareIcon } from "lucide-react";
+import type { ReactNode, RefObject } from "react";
+import { useRef, useState } from "react";
+
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+} from "@/components/ui/input-group";
+
+interface ChatComposerProps {
+  /** What the question is about, shown above the field. */
+  children?: ReactNode;
+  /** The question field, for a container that decides when to focus it. */
+  fieldRef?: RefObject<HTMLTextAreaElement | null>;
+  /** Whether a reply is on its way. The visitor can stop it, and cannot send until it ends. */
+  isReplying: boolean;
+  onSend: (question: string) => void;
+  onStop: () => void;
+}
+
+export const ChatComposer = ({
+  children,
+  fieldRef,
+  isReplying,
+  onSend,
+  onStop,
+}: ChatComposerProps) => {
+  const ownRef = useRef<HTMLTextAreaElement>(null);
+  const field = fieldRef ?? ownRef;
+  const [text, setText] = useState("");
+  const question = text.trim();
+  const canSend = question !== "" && !isReplying;
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+
+        if (canSend) {
+          onSend(question);
+          setText("");
+          // Stop takes the place of Send, so focus left on the button would let a held Enter stop the reply it just asked for.
+          field.current?.focus();
+        }
+      }}
+    >
+      <InputGroup>
+        {children === undefined ? null : (
+          <InputGroupAddon align="block-start">{children}</InputGroupAddon>
+        )}
+        <InputGroupTextarea
+          aria-label="Ask about movies and TV shows"
+          // The field grows with its text, and past this height it scrolls instead of pushing the conversation away.
+          className="max-h-40"
+          onChange={(event) => {
+            setText(event.target.value);
+          }}
+          onKeyDown={(event) => {
+            // Enter also confirms a word in an input method editor, and that Enter must not send.
+            if (
+              event.key === "Enter" &&
+              !event.shiftKey &&
+              !event.nativeEvent.isComposing
+            ) {
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }
+          }}
+          placeholder="Ask about movies and TV shows"
+          ref={field}
+          rows={1}
+          value={text}
+        />
+        <InputGroupAddon align="block-end">
+          {isReplying ? (
+            <InputGroupButton
+              aria-label="Stop"
+              className="touch-target-square ml-auto"
+              onClick={(event) => {
+                // Stop takes the place of Send, so the second click of a double click on Send lands here. The browser counts that click as 2.
+                if (event.detail < 2) {
+                  onStop();
+                }
+              }}
+              size="icon-sm"
+              variant="default"
+            >
+              <SquareIcon aria-hidden />
+            </InputGroupButton>
+          ) : (
+            <InputGroupButton
+              aria-label="Send"
+              className="touch-target-square ml-auto"
+              disabled={!canSend}
+              size="icon-sm"
+              type="submit"
+              variant="default"
+            >
+              <ArrowUpIcon aria-hidden />
+            </InputGroupButton>
+          )}
+        </InputGroupAddon>
+      </InputGroup>
+    </form>
+  );
+};

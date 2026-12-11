@@ -5,6 +5,7 @@ import * as v from "valibot";
 import tmdbClient from "@/integrations/tmdb/client";
 import { discoverTv } from "@/integrations/tmdb/gen/sdk.gen";
 import type { DiscoverTvData } from "@/integrations/tmdb/gen/types.gen";
+import { TvOrderSchema } from "@/schemas/discover-order";
 import { PaginationSchema } from "@/schemas/pagination";
 import { Filter } from "@/schemas/utils";
 
@@ -14,23 +15,7 @@ export const DiscoverSchema = v.intersect([
     first_air_date_gte: Filter,
     first_air_date_lte: Filter,
     sort_by: v.optional(
-      v.fallback(
-        v.union([
-          v.literal("first_air_date.asc"),
-          v.literal("first_air_date.desc"),
-          v.literal("name.asc"),
-          v.literal("name.desc"),
-          v.literal("original_name.asc"),
-          v.literal("original_name.desc"),
-          v.literal("popularity.asc"),
-          v.literal("popularity.desc"),
-          v.literal("vote_average.asc"),
-          v.literal("vote_average.desc"),
-          v.literal("vote_count.asc"),
-          v.literal("vote_count.desc"),
-        ]),
-        "popularity.desc",
-      ),
+      v.fallback(TvOrderSchema, "popularity.desc"),
       "popularity.desc",
     ),
     watch_region: v.optional(v.fallback(v.string(), "US"), "US"),

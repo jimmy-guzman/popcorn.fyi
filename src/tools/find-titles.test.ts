@@ -50,7 +50,7 @@ describe("find_titles tool", () => {
         overview: "Obsessive master thief Neil McCauley leads a crew.",
         posterPath: "/heat.jpg",
         rating: 7.9,
-        year: 1995,
+        releaseDate: "1995-12-15",
       },
       {
         id: 4605,
@@ -59,7 +59,7 @@ describe("find_titles tool", () => {
         overview: undefined,
         posterPath: undefined,
         rating: undefined,
-        year: 1985,
+        releaseDate: "1985-01-31",
       },
     ]);
   });
@@ -103,7 +103,7 @@ describe("find_titles tool", () => {
         overview: undefined,
         posterPath: undefined,
         rating: undefined,
-        year: undefined,
+        releaseDate: undefined,
       },
     ]);
   });

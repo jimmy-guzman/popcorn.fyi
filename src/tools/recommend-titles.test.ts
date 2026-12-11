@@ -36,7 +36,7 @@ describe("recommend_titles tool", () => {
         overview: "A Cuban refugee builds a drug empire in Miami.",
         posterPath: "/scarface.jpg",
         rating: 8.2,
-        year: 1983,
+        releaseDate: "1983-12-09",
       },
     ]);
   });
@@ -69,7 +69,7 @@ describe("recommend_titles tool", () => {
         overview: "Terrifying creatures and wicked surprises.",
         posterPath: "/ldr.jpg",
         rating: 8.1,
-        year: 2019,
+        releaseDate: "2019-04-05",
       },
     ]);
   });

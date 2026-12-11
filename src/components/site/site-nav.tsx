@@ -7,6 +7,7 @@ import { sections } from "@/config/nav";
 import { site } from "@/config/site";
 import { isNavSectionActive } from "@/lib/is-nav-section-active";
 
+import { SiteAsk } from "./site-ask";
 import { SiteSearch } from "./site-search";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -35,7 +36,8 @@ export const SiteNav = () => {
                 aria-current={isActive ? "true" : undefined}
                 className={cn(
                   buttonVariants({ variant: "ghost" }),
-                  "touch-target",
+                  // Tighter on a phone, so the header's three controls fit beside the links at 360px.
+                  "touch-target max-md:px-1.5",
                   !isActive && "text-muted-foreground",
                 )}
                 key={section.prefix}
@@ -46,8 +48,9 @@ export const SiteNav = () => {
             );
           })}
         </nav>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-0.5 md:gap-1">
           <SiteSearch />
+          <SiteAsk />
           <ThemeToggle />
         </div>
       </div>

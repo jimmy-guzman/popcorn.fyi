@@ -7,7 +7,7 @@ import { getPersonCredits } from "@/data/people/details.credits";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 
-import { summarizeTitle } from "./title-summary";
+import { summarizeTitle, TitleSummarySchema } from "./title-summary";
 
 // A long career runs to hundreds of credits, and the model reads every one it is given.
 const RESULT_LIMIT = 20;
@@ -39,14 +39,8 @@ export const listPersonCredits = toolDefinition({
   outputSchema: toStandardJsonSchema(
     v.array(
       v.object({
-        id: v.number(),
-        mediaType: v.picklist(["movie", "tv"]),
-        name: v.optional(v.string()),
-        overview: v.optional(v.string()),
-        posterPath: v.optional(v.string()),
-        rating: v.optional(v.number()),
+        ...TitleSummarySchema.entries,
         roles: v.array(v.string()),
-        year: v.optional(v.number()),
       }),
     ),
   ),

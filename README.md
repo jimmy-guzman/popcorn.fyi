@@ -16,6 +16,7 @@ A fast way to explore movies and TV shows, powered by [TMDB](https://developer.t
 - People, with photos and credits you can filter by department, type, or text
 - A home page led by the day's top trending title, with rows of what is trending and playing now
 - Search movies, TV shows, and people from any page with `/` or `Cmd+K`
+- Ask for something to watch in plain words, from any page, with answers looked up on TMDB
 - Share a page, or jump to Wikipedia or IMDb
 
 ## Contributing

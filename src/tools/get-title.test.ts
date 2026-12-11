@@ -79,7 +79,7 @@ describe("get_title tool", () => {
         rent: ["Apple TV Store"],
         stream: ["Netflix"],
       },
-      year: 1995,
+      releaseDate: "1995-12-15",
     });
   });
 
@@ -137,7 +137,7 @@ describe("get_title tool", () => {
         rent: [],
         stream: ["Apple TV"],
       },
-      year: 2022,
+      releaseDate: "2022-02-17",
     });
   });
 

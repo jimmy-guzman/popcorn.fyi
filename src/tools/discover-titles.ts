@@ -1,6 +1,6 @@
 import { toolDefinition } from "@tanstack/ai";
 import { toStandardJsonSchema } from "@valibot/to-json-schema";
-import { isNonNullish } from "remeda";
+import { isNonNullish, unique } from "remeda";
 import * as v from "valibot";
 
 import { region } from "@/config/region";
@@ -10,6 +10,8 @@ import { discoverTvShows } from "@/data/tv/discover.list";
 import { getTvGenres } from "@/data/tv/genres.list";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
+import { MovieOrderSchema, TvOrderSchema } from "@/schemas/discover-order";
+import { PageSchema } from "@/schemas/pagination";
 
 import {
   RESULT_LIMIT,
@@ -20,6 +22,7 @@ import {
 // TMDB's own top rated lists use this floor. Without one, the rating sort leads with titles a handful of people scored 10.
 const RATING_VOTE_FLOOR = 200;
 
+// The orders the model picks first. Rating and newest come with a limit that keeps titles nobody has seen out of an answer, which a discover page does not have.
 const sorts = {
   movie: {
     newest: "primary_release_date.desc",
@@ -39,6 +42,8 @@ const listGenres = (genres: { id?: number; name?: string }[]) =>
 // The model sends an empty list to mean no filter, and an empty parameter is not the same request as a missing one.
 const joinIds = (ids: number[] | undefined, separator: string) =>
   isNonNullish(ids) && ids.length > 0 ? ids.join(separator) : undefined;
+
+const NamedOrderSchema = v.picklist(["popularity", "rating", "newest"]);
 
 const Ids = v.array(v.pipe(v.number(), v.integer()));
 const IsoDate = v.pipe(v.string(), v.isoDate());
@@ -62,6 +67,14 @@ export const discoverTitles = toolDefinition({
     "List movies or TV shows that match filters. Every filter is optional and they combine. Genre ids are in your instructions. Get keyword ids from find_keywords, person ids from find_people, and service ids from find_services.",
   inputSchema: toStandardJsonSchema(
     v.object({
+      companyIds: v.optional(
+        v.pipe(
+          Ids,
+          v.description(
+            "A title must come from at least one of these production companies. No tool finds a company, so an id comes only from the page the visitor is on",
+          ),
+        ),
+      ),
       genreIds: v.optional(
         v.pipe(Ids, v.description("A title must have every one of these")),
       ),
@@ -80,6 +93,14 @@ export const discoverTitles = toolDefinition({
           v.string(),
           v.length(2),
           v.description("ISO 639-1 code, such as ko for Korean"),
+        ),
+      ),
+      page: v.optional(
+        v.pipe(
+          PageSchema,
+          v.description(
+            `Which page of the list to return, with all 20 titles on it. Pass it only for the page the visitor is on, or one after it when they ask for more of that list. Without it you get the first ${RESULT_LIMIT} titles`,
+          ),
         ),
       ),
       personIds: v.optional(
@@ -102,11 +123,26 @@ export const discoverTitles = toolDefinition({
           v.description("A title must stream on at least one of these"),
         ),
       ),
+      serviceRegion: v.optional(
+        v.pipe(
+          v.string(),
+          v.length(2),
+          v.description(
+            `The country to look for serviceIds in, as an ISO 3166-1 code such as GB. ${region.code} is the default. Pass another only when the page the visitor is on names it`,
+          ),
+        ),
+      ),
       sortBy: v.optional(
         v.pipe(
-          v.picklist(["popularity", "rating", "newest"]),
+          v.picklist(
+            unique([
+              ...NamedOrderSchema.options,
+              ...MovieOrderSchema.options,
+              ...TvOrderSchema.options,
+            ]),
+          ),
           v.description(
-            "popularity is the default. rating lists the best rated first, for requests like 'the best'. newest lists the latest released first.",
+            "popularity is the default. rating lists the best rated first, for requests like 'the best'. newest lists the latest released first. An order with a direction, such as popularity.asc for the least popular first, lists titles exactly as the discover page does. Use one when the page the visitor is on names it, or when they ask for an order the first three do not cover, such as the highest grossing. Use vote_average only when the page names it, since it leads with titles almost nobody has rated. Movies have no first_air_date, name, or original_name order, and TV shows have no primary_release_date, title, original_title, or revenue order",
           ),
         ),
       ),
@@ -117,16 +153,25 @@ export const discoverTitles = toolDefinition({
 }).server(async (input) => {
   const sortBy = input.sortBy ?? "popularity";
 
-  // Sorted by date with no end, TMDB leads with titles announced for years from now.
+  const today = new Date().toISOString().slice(0, 10);
+
+  const startsLater =
+    isNonNullish(input.releasedFrom) && input.releasedFrom > today;
+
+  // Sorted by date with no end, TMDB leads with titles announced for years from now. A request that starts after today asks for those.
   const releasedTo =
-    sortBy === "newest"
-      ? (input.releasedTo ?? new Date().toISOString().slice(0, 10))
+    sortBy === "newest" && !startsLater
+      ? (input.releasedTo ?? today)
       : input.releasedTo;
 
+  // A visitor asking about a page can see every title on it.
+  const limit = isNonNullish(input.page) ? undefined : RESULT_LIMIT;
+
   const filters = {
-    "page": 1,
+    "page": input.page ?? 1,
     "vote_count.gte": sortBy === "rating" ? RATING_VOTE_FLOOR : undefined,
-    "watch_region": region.code,
+    "watch_region": input.serviceRegion ?? region.code,
+    "with_companies": joinIds(input.companyIds, "|"),
     "with_genres": joinIds(input.genreIds, ","),
     "with_keywords": joinIds(input.keywordIds, "|"),
     "with_original_language": input.originalLanguage,
@@ -140,13 +185,15 @@ export const discoverTitles = toolDefinition({
       ...filters,
       "primary_release_date.gte": input.releasedFrom,
       "primary_release_date.lte": releasedTo,
-      "sort_by": sorts.movie[sortBy],
+      "sort_by": v.is(NamedOrderSchema, sortBy)
+        ? sorts.movie[sortBy]
+        : v.parse(MovieOrderSchema, sortBy),
       "with_people": joinIds(input.personIds, ","),
     });
 
     return orEmpty(results)
       .filter(hasId)
-      .slice(0, RESULT_LIMIT)
+      .slice(0, limit)
       .map((movie) => summarizeTitle("movie", movie));
   }
 
@@ -160,11 +207,13 @@ export const discoverTitles = toolDefinition({
     ...filters,
     "first_air_date.gte": input.releasedFrom,
     "first_air_date.lte": releasedTo,
-    "sort_by": sorts.tv[sortBy],
+    "sort_by": v.is(NamedOrderSchema, sortBy)
+      ? sorts.tv[sortBy]
+      : v.parse(TvOrderSchema, sortBy),
   });
 
   return orEmpty(results)
     .filter(hasId)
-    .slice(0, RESULT_LIMIT)
+    .slice(0, limit)
     .map((show) => summarizeTitle("tv", show));
 });

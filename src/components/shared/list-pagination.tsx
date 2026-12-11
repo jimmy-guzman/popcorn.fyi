@@ -12,8 +12,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { composePageNumbers } from "@/lib/pagination";
-
-const MAX_TOTAL_PAGES = 500;
+import { MAX_PAGE } from "@/schemas/pagination";
 
 const PaginationRouterLink = createLink(PaginationLink);
 const PaginationRouterPrevious = createLink(PaginationPrevious);
@@ -29,7 +28,7 @@ interface ListPaginationProps {
 }
 
 export const ListPagination = ({ page, totalPages }: ListPaginationProps) => {
-  const cappedTotalPages = Math.min(totalPages, MAX_TOTAL_PAGES);
+  const cappedTotalPages = Math.min(totalPages, MAX_PAGE);
   const pageNumbers = composePageNumbers(page, cappedTotalPages);
   const isFirstPage = page === 1;
   const isLastPage = page >= cappedTotalPages;

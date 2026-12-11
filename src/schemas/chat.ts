@@ -1,9 +1,10 @@
 import * as v from "valibot";
 
-const MAX_MESSAGES = 40;
+import { MovieOrderSchema, TvOrderSchema } from "./discover-order";
+import { PageSchema } from "./pagination";
 
-// About 15,000 tokens, which bounds what one request can spend on input however long the conversation runs.
-const MAX_CHARACTERS = 60_000;
+// About 100,000 tokens, where the model starts to bill input at five times the rate. The instructions, the tools, and the results a run adds come on top, so a conversation near the limit can still cross it.
+const MAX_CHARACTERS = 400_000;
 
 // The result @tanstack/ai writes for an approved call it has yet to run. The chat loop runs a call answered this way before the first model turn.
 const PendingResultSchema = v.pipe(
@@ -70,9 +71,49 @@ export const ChatMessagesSchema = v.pipe(
   }),
 );
 
+const Id = v.pipe(v.number(), v.integer(), v.minValue(1));
+
+const IsoDate = v.pipe(v.string(), v.isoDate());
+
+/**
+ * The page a visitor asks from: a title, a person, a collection, or the
+ * filters, order, and page number of a discover page. Every field is a number,
+ * a date, a code, or one of a fixed set of names, so no words from the browser
+ * reach the model's instructions.
+ */
+export const ChatPageSchema = v.variant("kind", [
+  v.object({
+    id: Id,
+    kind: v.picklist(["collection", "movie", "person", "tv"]),
+  }),
+  v.pipe(
+    v.object({
+      companyId: v.optional(Id),
+      genreId: v.optional(Id),
+      kind: v.literal("discover"),
+      language: v.optional(v.pipe(v.string(), v.regex(/^[a-z]{2}$/u))),
+      mediaType: v.picklist(["movie", "tv"]),
+      page: v.optional(PageSchema),
+      releasedFrom: v.optional(IsoDate),
+      releasedTo: v.optional(IsoDate),
+      serviceId: v.optional(Id),
+      sortBy: v.optional(v.union([MovieOrderSchema, TvOrderSchema])),
+      // The country the page looks for the service in, which a visitor can change.
+      watchRegion: v.optional(v.pipe(v.string(), v.regex(/^[A-Z]{2}$/u))),
+    }),
+    // Movies and TV shows have orders of their own, and the tool refuses the other kind's.
+    v.check(
+      ({ mediaType, sortBy }) =>
+        sortBy === undefined ||
+        v.is(mediaType === "movie" ? MovieOrderSchema : TvOrderSchema, sortBy),
+    ),
+  ),
+]);
+
+export type ChatPage = v.InferOutput<typeof ChatPageSchema>;
+
 /** A conversation short enough to send to the model. */
 export const ChatLengthSchema = v.pipe(
   v.array(v.unknown()),
-  v.maxLength(MAX_MESSAGES),
   v.check((messages) => JSON.stringify(messages).length <= MAX_CHARACTERS),
 );

@@ -52,6 +52,8 @@ permissions:
     skills: true
   "@tanstack/devtools-vite":
     skills: true
+  "@tanstack/markdown":
+    skills: true
   "@tanstack/match-sorter-utils":
     skills: true
   "@tanstack/react-router":

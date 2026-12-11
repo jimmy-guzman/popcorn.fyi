@@ -1,8 +1,6 @@
 import { isTruthy } from "remeda";
 import * as v from "valibot";
 
-import { year } from "@/lib/date";
-
 // A longer overview costs tokens on every later turn, since the client sends tool results back with the conversation.
 const OVERVIEW_LIMIT = 240;
 
@@ -19,18 +17,18 @@ interface TmdbTitle {
   vote_average?: number | undefined;
 }
 
-/** The titles a tool returns to the model. */
-export const TitleSummariesSchema = v.array(
-  v.object({
-    id: v.number(),
-    mediaType: v.picklist(["movie", "tv"]),
-    name: v.optional(v.string()),
-    overview: v.optional(v.string()),
-    posterPath: v.optional(v.string()),
-    rating: v.optional(v.number()),
-    year: v.optional(v.number()),
-  }),
-);
+/** A title as a tool returns it to the model. */
+export const TitleSummarySchema = v.object({
+  id: v.number(),
+  mediaType: v.picklist(["movie", "tv"]),
+  name: v.optional(v.string()),
+  overview: v.optional(v.string()),
+  posterPath: v.optional(v.string()),
+  rating: v.optional(v.number()),
+  releaseDate: v.optional(v.string()),
+});
+
+export const TitleSummariesSchema = v.array(TitleSummarySchema);
 
 /** Trims a TMDB movie or TV show to the fields a tool returns. */
 export const summarizeTitle = (mediaType: "movie" | "tv", title: TmdbTitle) => {
@@ -50,6 +48,6 @@ export const summarizeTitle = (mediaType: "movie" | "tv", title: TmdbTitle) => {
     rating: isTruthy(title.vote_average)
       ? Math.round(title.vote_average * 10) / 10
       : undefined,
-    year: isTruthy(released) ? year(released) : undefined,
+    releaseDate: isTruthy(released) ? released : undefined,
   };
 };

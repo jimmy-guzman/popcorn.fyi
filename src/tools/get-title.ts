@@ -13,7 +13,7 @@ import { getTvWatchProviders } from "@/data/tv/details.providers";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 
-import { summarizeTitle } from "./title-summary";
+import { summarizeTitle, TitleSummarySchema } from "./title-summary";
 
 const CAST_LIMIT = 10;
 
@@ -130,6 +130,7 @@ export const getTitle = toolDefinition({
   name: "get_title",
   outputSchema: toStandardJsonSchema(
     v.object({
+      ...TitleSummarySchema.entries,
       cast: v.array(
         v.object({
           character: v.optional(v.string()),
@@ -141,12 +142,6 @@ export const getTitle = toolDefinition({
       directors: v.optional(Names),
       episodes: v.optional(v.number()),
       genres: Names,
-      id: v.number(),
-      mediaType: v.picklist(["movie", "tv"]),
-      name: v.optional(v.string()),
-      overview: v.optional(v.string()),
-      posterPath: v.optional(v.string()),
-      rating: v.optional(v.number()),
       runtimeMinutes: v.optional(v.number()),
       seasons: v.optional(v.number()),
       status: v.optional(v.string()),
@@ -159,7 +154,6 @@ export const getTitle = toolDefinition({
           stream: Names,
         }),
       ),
-      year: v.optional(v.number()),
     }),
   ),
 }).server(async ({ id, mediaType }) =>
