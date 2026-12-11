@@ -57,6 +57,22 @@ const describeStep = (step: Step, status: ReturnType<typeof readStatus>) => {
   return isNonNullish(lookup) ? `Looked up "${lookup}"` : "Browsed TMDB";
 };
 
+// The summary speaks for its steps, since they stay closed until the visitor opens them.
+const readSummaryStatus = (isWaiting: boolean, failed: number) => {
+  if (isWaiting) {
+    return "running";
+  }
+
+  return failed > 0 ? "error" : undefined;
+};
+
+const describeSummary = (count: number, failed: number) => {
+  const searched = `Searched TMDB in ${count} ${count === 1 ? "step" : "steps"}`;
+
+  // The failure shows as a color, which the words have to carry too.
+  return failed > 0 ? `${searched}, ${failed} failed` : searched;
+};
+
 // Between two lookups nothing runs, while the model reads a result.
 const describeRunning = (step: Step | undefined) =>
   step ? describeStep(step, "running") : "Searching TMDB";
@@ -90,19 +106,23 @@ export const ChatSteps = ({ isWaiting, parts }: ChatStepsProps) => {
     (step) => readStatus(step, isWaiting) === "running",
   );
 
+  const failed = steps.filter(
+    (step) => readStatus(step, isWaiting) === "error",
+  ).length;
+
   return (
     // On a touch screen the line's tap area reaches 12px past it, and the margin keeps that clear of a link in the reply's first line.
     <Trace className="pointer-coarse:mb-1">
       <TraceCollapsible>
         <TraceCollapsibleTrigger className="touch-target">
-          <TraceLine status={isWaiting ? "running" : undefined}>
+          <TraceLine status={readSummaryStatus(isWaiting, failed)}>
             <TraceIcon>
               <SearchIcon />
             </TraceIcon>
             <TraceTitle>
               {isWaiting
                 ? describeRunning(running)
-                : `Searched TMDB in ${steps.length} ${steps.length === 1 ? "step" : "steps"}`}
+                : describeSummary(steps.length, failed)}
             </TraceTitle>
           </TraceLine>
         </TraceCollapsibleTrigger>

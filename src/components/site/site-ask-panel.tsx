@@ -17,8 +17,7 @@ import { useAskPage, useSiteAsk } from "./site-ask-provider";
 export const SiteAskPanel = () => {
   const page = useAskPage();
 
-  const { fieldRef, isOpen, isWide, panelId, setIsOpen, triggerRef } =
-    useSiteAsk();
+  const { fieldRef, hide, isOpen, isWide, panelId, panelRef } = useSiteAsk();
 
   if (!isWide) {
     return null;
@@ -32,6 +31,7 @@ export const SiteAskPanel = () => {
         id={panelId}
         // The closed panel only slides off screen, so its controls would still take focus.
         inert={!isOpen}
+        ref={panelRef}
       >
         <SidebarHeader className="flex-row items-center">
           <ChatClear />
@@ -39,11 +39,7 @@ export const SiteAskPanel = () => {
           <Button
             aria-label="Close"
             className="touch-target-square ml-auto"
-            onClick={() => {
-              setIsOpen(false);
-              // The close button goes inert with the panel, and focus would be lost with it.
-              triggerRef.current?.focus();
-            }}
+            onClick={hide}
             size="icon-sm"
             variant="ghost"
           >

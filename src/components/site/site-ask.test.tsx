@@ -349,7 +349,30 @@ describe(SiteAsk, () => {
     expect(screen.getByRole("button", { name: "Ask" })).toHaveFocus();
   });
 
-  it("should keep the docked conversation open when the visitor presses Ctrl+B", async () => {
+  it("should open the docked conversation in its field when the visitor presses Ctrl+B", async () => {
+    window.happyDOM.setViewport({ height: 900, width: 1440 });
+    onTestFinished(() => {
+      window.happyDOM.setViewport({ height: 768, width: 1024 });
+    });
+
+    const { user } = await render(
+      <SiteAskProvider>
+        <SiteAsk />
+        <SiteAskPanel />
+      </SiteAskProvider>,
+    );
+
+    await user.keyboard("{Control>}b{/Control}");
+
+    expect(
+      screen.getByRole("complementary", { name: "Ask" }),
+    ).not.toHaveAttribute("inert");
+    expect(
+      screen.getByRole("textbox", { name: "Ask about movies and TV shows" }),
+    ).toHaveFocus();
+  });
+
+  it("should close the docked conversation and return to the Ask control when the visitor presses Ctrl+B in it", async () => {
     window.happyDOM.setViewport({ height: 900, width: 1440 });
     onTestFinished(() => {
       window.happyDOM.setViewport({ height: 768, width: 1024 });
@@ -365,12 +388,30 @@ describe(SiteAsk, () => {
     await user.click(screen.getByRole("button", { name: "Ask" }));
     await user.keyboard("{Control>}b{/Control}");
 
-    expect(
-      screen.getByRole("complementary", { name: "Ask" }),
-    ).not.toHaveAttribute("inert");
-    expect(
-      screen.getByRole("textbox", { name: "Ask about movies and TV shows" }),
-    ).toHaveFocus();
+    expect(screen.getByRole("complementary", { name: "Ask" })).toHaveAttribute(
+      "inert",
+    );
+    expect(screen.getByRole("button", { name: "Ask" })).toHaveFocus();
+  });
+
+  it("should leave the conversation closed on a narrow screen when the visitor presses Ctrl+B", async () => {
+    const { user } = await render(
+      <SiteAskProvider>
+        <SiteAsk />
+        <SiteAskPanel />
+      </SiteAskProvider>,
+    );
+
+    await user.keyboard("{Control>}b{/Control}");
+
+    window.happyDOM.setViewport({ height: 900, width: 1440 });
+    onTestFinished(() => {
+      window.happyDOM.setViewport({ height: 768, width: 1024 });
+    });
+
+    await expect(
+      screen.findByRole("complementary", { name: "Ask" }),
+    ).resolves.toHaveAttribute("inert");
   });
 
   it("should stay closed when the visitor comes back to the page it was opened on", async () => {

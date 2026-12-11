@@ -65,6 +65,9 @@ const readText = (message: UIMessage) =>
     .join("")
     .trim();
 
+// The scroller picks where a saved conversation opens from the heights of its rows. A row the browser has yet to draw reports a placeholder height, which made every conversation look short enough to open at its end.
+const alwaysDrawn = "[content-visibility:visible]";
+
 // A stopped or failed reply can leave a tool call without its result, and the endpoint refuses a conversation that holds one.
 const dropUnfinishedCalls = (messages: readonly UIMessage[]) =>
   messages.flatMap((message) => {
@@ -122,11 +125,12 @@ export const ChatThread = ({ fieldRef, page }: ChatThreadProps) => {
     question: string,
     from: ChatPage | undefined,
     history: readonly UIMessage[],
+    id?: string,
   ) => {
     setMessages(dropUnfinishedCalls(history));
     // The question keeps its page, since the visitor can be on another one by the time they retry it.
     void sendMessage(
-      { content: question, metadata: { page: from } },
+      { content: question, id, metadata: { page: from } },
       { body: { page: from } },
     );
   };
@@ -135,7 +139,7 @@ export const ChatThread = ({ fieldRef, page }: ChatThreadProps) => {
     send(question, page, messages);
   };
 
-  // The client's own reload sends the conversation without the page, so a retry drops the unanswered question and asks it again.
+  // The client's own reload sends the conversation without the page, so a retry drops the unanswered question and asks it again. The question keeps its id, and with it its place in the transcript: the scroller treats a new row in an old one's place as a reason to jump to an earlier question.
   const askAgain = () => {
     const unanswered = turns.at(-1)?.question;
 
@@ -144,6 +148,7 @@ export const ChatThread = ({ fieldRef, page }: ChatThreadProps) => {
         readText(unanswered),
         readAskedFrom(unanswered),
         messages.slice(0, messages.indexOf(unanswered)),
+        unanswered.id,
       );
     }
   };
@@ -162,15 +167,15 @@ export const ChatThread = ({ fieldRef, page }: ChatThreadProps) => {
             </EmptyHeader>
           </Empty>
         ) : (
-          <MessageScrollerProvider autoScroll defaultScrollPosition="end">
+          // A conversation that comes back after a reload opens on its last question, with the answer under it.
+          <MessageScrollerProvider
+            autoScroll
+            defaultScrollPosition="last-anchor"
+          >
             <MessageScroller>
-              <MessageScrollerViewport>
-                {/* A screen reader announces what is added to a log, and waits while the log is busy, so it reads a reply once it is whole. */}
-                <MessageScrollerContent
-                  aria-busy={isLoading}
-                  aria-label="Conversation"
-                  role="log"
-                >
+              <MessageScrollerViewport aria-label="Conversation">
+                {/* The content is a log, which a screen reader announces additions to. It waits while the log is busy, so it reads a reply once it is whole. */}
+                <MessageScrollerContent aria-busy={isLoading}>
                   {turns.map(({ question, replies }, index) => {
                     const parts = replies.flatMap((reply) => reply.parts);
 
@@ -203,6 +208,7 @@ export const ChatThread = ({ fieldRef, page }: ChatThreadProps) => {
                     return (
                       <Fragment key={question.id}>
                         <MessageScrollerItem
+                          className={alwaysDrawn}
                           messageId={question.id}
                           scrollAnchor
                         >
@@ -216,7 +222,10 @@ export const ChatThread = ({ fieldRef, page }: ChatThreadProps) => {
                             </MessageContent>
                           </Message>
                         </MessageScrollerItem>
-                        <MessageScrollerItem messageId={`${question.id}-reply`}>
+                        <MessageScrollerItem
+                          className={alwaysDrawn}
+                          messageId={`${question.id}-reply`}
+                        >
                           <Message>
                             <MessageContent>
                               <ChatSteps isWaiting={isWaiting} parts={parts} />
@@ -262,23 +271,34 @@ export const ChatThread = ({ fieldRef, page }: ChatThreadProps) => {
       </div>
       {error ? (
         <Alert variant="destructive">
-          <AlertTitle>
+          {/* The alert keeps 72px beside its text for the action. These buttons measure up to 79px with their inset, so the text gives up 8px more. */}
+          <AlertTitle className="mr-2">
             {isTooLong(error)
               ? "This conversation is too long to continue"
               : "The answer did not arrive"}
           </AlertTitle>
-          <AlertDescription>
+          <AlertDescription className="mr-2">
             {isTooLong(error)
               ? "Start a new chat to keep asking."
               : "Chat may be unavailable right now."}
           </AlertDescription>
           <AlertAction>
             {isTooLong(error) ? (
-              <Button onClick={clear} size="sm" variant="outline">
+              <Button
+                className="touch-target"
+                onClick={clear}
+                size="xs"
+                variant="outline"
+              >
                 New chat
               </Button>
             ) : (
-              <Button onClick={askAgain} size="sm" variant="outline">
+              <Button
+                className="touch-target"
+                onClick={askAgain}
+                size="xs"
+                variant="outline"
+              >
                 Try again
               </Button>
             )}

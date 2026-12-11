@@ -2,12 +2,14 @@ import type { ReactNode, RefObject } from "react";
 import {
   createContext,
   use,
+  useCallback,
   useId,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
+import { flushSync } from "react-dom";
 
 import { SidebarProvider } from "@/components/ui/sidebar";
 
@@ -30,11 +32,15 @@ const watchWidth = (onChange: () => void) => {
 const SiteAskContext = createContext<
   | {
       fieldRef: RefObject<HTMLTextAreaElement | null>;
+      /** Closes the docked panel, and returns focus to the Ask control when the panel held it. */
+      hide: () => void;
       isNotFound: boolean;
       isOpen: boolean;
       isWide: boolean;
       panelId: string;
-      setIsOpen: (isOpen: boolean) => void;
+      panelRef: RefObject<HTMLElement | null>;
+      /** Opens the docked panel and puts the visitor in its field. */
+      show: () => void;
       triggerRef: RefObject<HTMLButtonElement | null>;
     }
   | undefined
@@ -83,25 +89,66 @@ export const SiteAskProvider = ({
   // The control sits in the header and the panel beside the page, and each moves focus to the other.
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const panelId = useId();
+
+  const show = useCallback(() => {
+    // The closed panel is inert, so it has to open before its field can take focus.
+    flushSync(() => {
+      setIsOpen(true);
+    });
+
+    // A touch screen would raise its keyboard over the page the visitor wants to keep in view.
+    if (!globalThis.matchMedia("(pointer: coarse)").matches) {
+      // The panel is still sliding in, and scrolling to the field would drag the page sideways.
+      fieldRef.current?.focus({ preventScroll: true });
+    }
+  }, []);
+
+  const hide = useCallback(() => {
+    // The panel goes inert as it closes, and focus left inside it would be lost.
+    if (panelRef.current?.contains(document.activeElement) === true) {
+      triggerRef.current?.focus();
+    }
+
+    setIsOpen(false);
+  }, []);
+
+  // The sidebar's Ctrl+B and Cmd+B shortcut ends up here. A narrow screen has no docked panel, and a change made there would show as an open panel once the window widens.
+  const toggleDocked = (nextOpen: boolean) => {
+    if (!isWide) {
+      return;
+    }
+
+    if (nextOpen) {
+      show();
+    } else {
+      hide();
+    }
+  };
 
   const ask = useMemo(
     () => ({
       fieldRef,
+      hide,
       isNotFound,
       isOpen,
       isWide,
       panelId,
-      setIsOpen,
+      panelRef,
+      show,
       triggerRef,
     }),
-    [isNotFound, isOpen, isWide, panelId],
+    [hide, isNotFound, isOpen, isWide, panelId, show],
   );
 
   return (
     <ChatProvider>
-      {/* No onOpenChange, so the Ctrl+B and Cmd+B shortcut the sidebar comes with cannot open or close the panel. It would drop the visitor's focus, and open a panel nobody asked for when a narrow window widens. */}
-      <SidebarProvider open={isOpen} style={{ "--sidebar-width": "28rem" }}>
+      <SidebarProvider
+        onOpenChange={toggleDocked}
+        open={isOpen}
+        style={{ "--sidebar-width": "28rem" }}
+      >
         <SiteAskContext value={ask}>{children}</SiteAskContext>
       </SidebarProvider>
     </ChatProvider>

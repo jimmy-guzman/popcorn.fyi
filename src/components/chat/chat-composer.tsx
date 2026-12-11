@@ -1,5 +1,5 @@
 import { ArrowUpIcon, SquareIcon } from "lucide-react";
-import type { ReactNode, RefObject } from "react";
+import type { MouseEvent, ReactNode, RefObject } from "react";
 import { useRef, useState } from "react";
 
 import {
@@ -33,6 +33,13 @@ export const ChatComposer = ({
   const question = text.trim();
   const canSend = question !== "" && !isReplying;
 
+  // The input group's own handler looks for an input, so a click on the padding around a textarea would focus nothing.
+  const focusField = (event: MouseEvent<HTMLDivElement>) => {
+    if (!(event.target instanceof Element && event.target.closest("button"))) {
+      field.current?.focus();
+    }
+  };
+
   return (
     <form
       onSubmit={(event) => {
@@ -47,9 +54,6 @@ export const ChatComposer = ({
       }}
     >
       <InputGroup>
-        {children === undefined ? null : (
-          <InputGroupAddon align="block-start">{children}</InputGroupAddon>
-        )}
         <InputGroupTextarea
           aria-label="Ask about movies and TV shows"
           // The field grows with its text, and past this height it scrolls instead of pushing the conversation away.
@@ -73,7 +77,13 @@ export const ChatComposer = ({
           rows={1}
           value={text}
         />
-        <InputGroupAddon align="block-end">
+        {/* An addon follows the field in the markup, which the input group's focus order expects, and its alignment puts this one above the field. */}
+        {children === undefined ? null : (
+          <InputGroupAddon align="block-start" onClick={focusField}>
+            {children}
+          </InputGroupAddon>
+        )}
+        <InputGroupAddon align="block-end" onClick={focusField}>
           {isReplying ? (
             <InputGroupButton
               aria-label="Stop"

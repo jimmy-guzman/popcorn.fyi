@@ -207,6 +207,73 @@ describe(ChatThread, () => {
     expect(screen.getByText("Browsed TMDB")).toBeVisible();
   });
 
+  it("should say in the steps line when a lookup failed", async () => {
+    server.use(
+      http.post("*/api/chat", () =>
+        streamEvents([
+          { runId: "run-1", threadId: "thread-1", type: "RUN_STARTED" },
+          {
+            parentMessageId: "calls-1",
+            toolCallId: "call-1",
+            toolCallName: "find_titles",
+            type: "TOOL_CALL_START",
+          },
+          {
+            delta: '{"query":"Ronin"}',
+            toolCallId: "call-1",
+            type: "TOOL_CALL_ARGS",
+          },
+          { toolCallId: "call-1", type: "TOOL_CALL_END" },
+          {
+            messageId: "reply-1",
+            role: "assistant",
+            type: "TEXT_MESSAGE_START",
+          },
+          {
+            delta: "I could not find it.",
+            messageId: "reply-1",
+            type: "TEXT_MESSAGE_CONTENT",
+          },
+          { messageId: "reply-1", type: "TEXT_MESSAGE_END" },
+          { runId: "run-1", threadId: "thread-1", type: "RUN_FINISHED" },
+        ]),
+      ),
+    );
+
+    const { user } = await render(
+      <ChatProvider>
+        <ChatThread />
+      </ChatProvider>,
+    );
+
+    await user.type(
+      screen.getByRole("textbox", { name: "Ask about movies and TV shows" }),
+      "Find Ronin{Enter}",
+    );
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Searched TMDB in 1 step, 1 failed",
+      }),
+    );
+
+    expect(screen.getByText('Failed to look up "Ronin"')).toBeVisible();
+  });
+
+  it("should put the visitor in the field when they click the subject above it", async () => {
+    const { user } = await render(
+      <ChatProvider>
+        <ChatThread page={{ kind: "discover", mediaType: "movie" }} />
+      </ChatProvider>,
+    );
+
+    await user.click(await screen.findByText("Discover movies"));
+
+    expect(
+      screen.getByRole("textbox", { name: "Ask about movies and TV shows" }),
+    ).toHaveFocus();
+  });
+
   it("should name the lookup under way and keep the steps closed", async () => {
     const encoder = new TextEncoder();
 
@@ -599,7 +666,7 @@ describe(ChatThread, () => {
       "Who directed Heat?{Enter}",
     );
 
-    const log = await screen.findByRole("log", { name: "Conversation" });
+    const log = await screen.findByRole("log");
 
     await waitFor(() => {
       expect(log).toHaveTextContent(
