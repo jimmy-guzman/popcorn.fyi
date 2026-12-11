@@ -6,12 +6,13 @@ You need:
 - [pnpm](https://pnpm.io), at the version `packageManager` pins in `package.json`. Node 26 no longer ships Corepack, so install it with `npm install --global corepack` or install pnpm directly.
 - a [TMDB API read access token](https://www.themoviedb.org/settings/api)
 - an [MDBList API key](https://api.mdblist.com/docs/authentication/) for IMDb, Rotten Tomatoes and Metacritic ratings
+- an [OpenRouter API key](https://openrouter.ai/settings/keys) for the chat endpoint, with a credit limit set on the key
 
 Then:
 
 ```bash
 pnpm install
-cp .env.example .env   # set TMDB_API_TOKEN and MDBLIST_API_KEY
+cp .env.example .env   # set TMDB_API_TOKEN, MDBLIST_API_KEY and OPENROUTER_API_KEY
 pnpm exec playwright install --no-shell chromium
 pnpm dev
 ```

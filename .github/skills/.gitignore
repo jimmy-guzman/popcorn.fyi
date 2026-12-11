@@ -1,9 +1,16 @@
 # pnpm
+/ai-core
+/custom-extensions
 /devtools-vite-plugin
+/docs-features
 /migrate-from-nextjs
 /migrate-from-react-router
+/octane-rendering
 /pnpm-ultracite-ultracite
+/production-pipelines
+/react-rendering
 /react-router
 /react-start
+/render-markdown
 /router-query
 # pnpm end

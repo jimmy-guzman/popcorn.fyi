@@ -24,6 +24,8 @@ export default defineConfig({
     ...core.ignorePatterns,
     "**/gen/**/index.ts",
     "**/components/ui/**",
+    // The shadcn CLI generates this hook beside the sidebar component.
+    "src/hooks/use-mobile.ts",
     ".agents/**",
     ".claude/**",
   ],

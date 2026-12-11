@@ -34,7 +34,8 @@ export const ScrollTop = () => {
 
   return (
     <Button
-      className="fixed right-4 bottom-4 z-40"
+      // Sticky keeps the button inside the page column, clear of the docked Ask panel. The negative margin is the button's height, so it adds no space below the footer.
+      className="sticky bottom-4 z-40 -mt-9 mr-4 ml-auto flex"
       onClick={scrollToTop}
       size="icon-lg"
       variant="outline"

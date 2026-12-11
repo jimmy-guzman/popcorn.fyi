@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import * as v from "valibot";
 
 import tmdbClient from "@/integrations/tmdb/client";
@@ -33,17 +33,20 @@ const CollectionSchema = v.object({
   poster_path: NullableString,
 });
 
+/** Looks up a collection and the movies in it. Throws when TMDB fails or has no such id. */
+export const getCollection = createServerOnlyFn(async (id: number) => {
+  const { data } = await collectionDetails({
+    client: tmdbClient,
+    path: { collection_id: id },
+    throwOnError: true,
+  });
+
+  return v.parse(CollectionSchema, data);
+});
+
 const collectionFn = createServerFn({ method: "GET" })
   .validator(IdSchema)
-  .handler(async (context) => {
-    const { data } = await collectionDetails({
-      client: tmdbClient,
-      path: { collection_id: context.data },
-      throwOnError: true,
-    });
-
-    return v.parse(CollectionSchema, data);
-  });
+  .handler(async ({ data }) => await getCollection(data));
 
 export const collectionOptions = (id: Id) =>
   queryOptions({

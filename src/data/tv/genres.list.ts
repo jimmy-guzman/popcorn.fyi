@@ -1,20 +1,22 @@
 import { queryOptions } from "@tanstack/react-query";
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 
 import tmdbClient from "@/integrations/tmdb/client";
 import { genreTvList } from "@/integrations/tmdb/gen/sdk.gen";
 import { orEmpty } from "@/lib/array";
 
-const tvGenresFn = createServerFn({ method: "GET" }).handler(
-  async (context) => {
-    const { data } = await genreTvList({
-      client: tmdbClient,
-      query: context.data,
-      throwOnError: true,
-    });
+/** Lists TMDB's TV genres. Throws when TMDB fails. */
+export const getTvGenres = createServerOnlyFn(async () => {
+  const { data } = await genreTvList({
+    client: tmdbClient,
+    throwOnError: true,
+  });
 
-    return orEmpty(data.genres);
-  },
+  return orEmpty(data.genres);
+});
+
+const tvGenresFn = createServerFn({ method: "GET" }).handler(
+  async () => await getTvGenres(),
 );
 
 export const tvGenresOptions = () =>

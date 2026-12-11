@@ -24,6 +24,13 @@ describe(ListPagination, () => {
     expect(screen.getByLabelText("Next page")).not.toHaveAttribute("href");
   });
 
+  it("should end at the last page TMDB serves", async () => {
+    await render(<ListPagination page={500} totalPages={1000} />);
+
+    expect(screen.queryByText("1000")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Next page")).not.toHaveAttribute("href");
+  });
+
   it("should render ellipsis when pagination is large", async () => {
     await render(<ListPagination page={10} totalPages={50} />);
 

@@ -42,12 +42,17 @@ minimumReleaseAgeExclude:
   - pnpm@12.27.0
 
 allowBuilds:
+  "@openrouter/sdk": false
   lefthook: true
   msw: true
   unrs-resolver: true
 
 permissions:
+  "@tanstack/ai":
+    skills: true
   "@tanstack/devtools-vite":
+    skills: true
+  "@tanstack/markdown":
     skills: true
   "@tanstack/match-sorter-utils":
     skills: true

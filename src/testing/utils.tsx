@@ -18,6 +18,8 @@ import type { FileRoutesById } from "@/routeTree.gen";
 
 afterEach(() => {
   cleanup();
+  // The chat keeps its conversation in tab storage, which outlives a render.
+  sessionStorage.clear();
 });
 
 interface WrapperProps {

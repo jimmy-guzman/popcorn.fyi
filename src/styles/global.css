@@ -239,12 +239,29 @@
   }
 }
 
+/* Gives a small icon button a tap area at least 44px square on touch screens, without changing how it looks. Its neighbors have to sit 44px apart, center to center. */
+@utility touch-target-square {
+  position: relative;
+
+  @media (pointer: coarse) {
+    &::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 2.75rem);
+      height: max(100%, 2.75rem);
+      translate: -50% -50%;
+      content: "";
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
   }
   html {
     @apply font-sans;

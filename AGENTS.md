@@ -22,7 +22,7 @@ Actionable future work belongs in GitHub issues. Check for an existing issue fir
 
 - **A comment carries a why, never a what.** JSDoc carries the contract. `TODO` and `FIXME` carry a known gap. A line comment earns its place when it holds reasoning the code cannot: a platform quirk, a race, a measured value, or the rejected alternative sitting one line away. Delete the ones that restate what the line below already says, since those are the ones that drift into lies.
 
-- **Generated files are edited by nobody.** `src/components/ui/**` comes from the shadcn CLI, `src/integrations/*/gen/**` from `pnpm openapi-ts`, and `src/routeTree.gen.ts` from the router plugin. Regenerate them instead.
+- **Generated files are edited by nobody.** `src/components/ui/**` and `src/hooks/use-mobile.ts` come from the shadcn CLI, `src/integrations/*/gen/**` from `pnpm openapi-ts`, and `src/routeTree.gen.ts` from the router plugin. Regenerate them instead. `src/components/ui/input-group.tsx` carries one local change, marked by a comment at the changed line. Keep it when regenerating.
 
 - **Ultracite, on oxlint and oxfmt, is the only formatter and linter.** A rule is turned off or narrowed only in `oxlint.config.ts`, with the reason on the line above it. Everywhere else a false positive is suppressed at the call site with `oxlint-disable-next-line` and a reason after `--`. Never suppress a `react/*` diagnostic owned by the React Compiler, since suppressions hide compilation bailouts. `@shadcn/lint` keeps a component's appearance inside `src/components/ui/` and leaves a call site only placement.
 

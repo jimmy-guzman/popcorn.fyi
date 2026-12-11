@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import * as v from "valibot";
 
 import tmdbClient from "@/integrations/tmdb/client";
@@ -32,17 +32,22 @@ const RecommendationsSchema = v.object({
   ),
 });
 
-const movieRecommendationsFn = createServerFn({ method: "GET" })
-  .validator(IdSchema)
-  .handler(async (context) => {
+/** Lists the movies TMDB recommends for a movie. Throws when TMDB fails or has no such movie. */
+export const getMovieRecommendations = createServerOnlyFn(
+  async (id: number) => {
     const { data } = await movieRecommendations({
       client: tmdbClient,
-      path: { movie_id: context.data },
+      path: { movie_id: id },
       throwOnError: true,
     });
 
     return v.parse(RecommendationsSchema, data);
-  });
+  },
+);
+
+const movieRecommendationsFn = createServerFn({ method: "GET" })
+  .validator(IdSchema)
+  .handler(async ({ data }) => await getMovieRecommendations(data));
 
 export const movieRecommendationsOptions = (id: Id) =>
   queryOptions({

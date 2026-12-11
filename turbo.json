@@ -1,6 +1,10 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalPassThroughEnv": ["MDBLIST_API_KEY", "TMDB_API_TOKEN"],
+  "globalPassThroughEnv": [
+    "MDBLIST_API_KEY",
+    "OPENROUTER_API_KEY",
+    "TMDB_API_TOKEN"
+  ],
   "tasks": {
     "build": {
       "inputs": ["$TURBO_DEFAULT$", ".env*"],

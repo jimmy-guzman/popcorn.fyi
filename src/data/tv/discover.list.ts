@@ -1,9 +1,11 @@
 import { queryOptions } from "@tanstack/react-query";
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import * as v from "valibot";
 
 import tmdbClient from "@/integrations/tmdb/client";
 import { discoverTv } from "@/integrations/tmdb/gen/sdk.gen";
+import type { DiscoverTvData } from "@/integrations/tmdb/gen/types.gen";
+import { TvOrderSchema } from "@/schemas/discover-order";
 import { PaginationSchema } from "@/schemas/pagination";
 import { Filter } from "@/schemas/utils";
 
@@ -13,23 +15,7 @@ export const DiscoverSchema = v.intersect([
     first_air_date_gte: Filter,
     first_air_date_lte: Filter,
     sort_by: v.optional(
-      v.fallback(
-        v.union([
-          v.literal("first_air_date.asc"),
-          v.literal("first_air_date.desc"),
-          v.literal("name.asc"),
-          v.literal("name.desc"),
-          v.literal("original_name.asc"),
-          v.literal("original_name.desc"),
-          v.literal("popularity.asc"),
-          v.literal("popularity.desc"),
-          v.literal("vote_average.asc"),
-          v.literal("vote_average.desc"),
-          v.literal("vote_count.asc"),
-          v.literal("vote_count.desc"),
-        ]),
-        "popularity.desc",
-      ),
+      v.fallback(TvOrderSchema, "popularity.desc"),
       "popularity.desc",
     ),
     watch_region: v.optional(v.fallback(v.string(), "US"), "US"),
@@ -40,21 +26,29 @@ export const DiscoverSchema = v.intersect([
   }),
 ]);
 
-const discoverTvFn = createServerFn({ method: "GET" })
-  .validator(DiscoverSchema)
-  .handler(async (context) => {
+/** Lists the TV shows that match a TMDB discover query. Throws when TMDB fails. */
+export const discoverTvShows = createServerOnlyFn(
+  async (query: NonNullable<DiscoverTvData["query"]>) => {
     const { data } = await discoverTv({
       client: tmdbClient,
-      query: {
-        ...context.data,
-        "first_air_date.gte": context.data.first_air_date_gte,
-        "first_air_date.lte": context.data.first_air_date_lte,
-      },
+      query,
       throwOnError: true,
     });
 
     return data;
-  });
+  },
+);
+
+const discoverTvFn = createServerFn({ method: "GET" })
+  .validator(DiscoverSchema)
+  .handler(
+    async ({ data: { first_air_date_gte, first_air_date_lte, ...filters } }) =>
+      await discoverTvShows({
+        ...filters,
+        "first_air_date.gte": first_air_date_gte,
+        "first_air_date.lte": first_air_date_lte,
+      }),
+  );
 
 export const discoverTvOptions = (query: v.InferInput<typeof DiscoverSchema>) =>
   queryOptions({

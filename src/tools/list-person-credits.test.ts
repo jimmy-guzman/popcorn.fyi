@@ -1,0 +1,142 @@
+// @vitest-environment node
+// The tool calls a server-only function, so under happy-dom the Start plugin swaps that function for a stub that throws.
+
+import { http, HttpResponse } from "msw";
+
+import { server } from "@/testing/mocks/server";
+
+import { listPersonCredits } from "./list-person-credits";
+
+describe("list_person_credits tool", () => {
+  it("should list each title once, best known first, with every role", async () => {
+    server.use(
+      http.get("https://api.themoviedb.org/3/person/138/combined_credits", () =>
+        HttpResponse.json({
+          cast: [
+            {
+              character: "Mr. Brown",
+              id: 500,
+              media_type: "movie",
+              release_date: "1992-09-02",
+              title: "Reservoir Dogs",
+              vote_average: 8.1,
+              vote_count: 14_000,
+            },
+            {
+              character: "Jimmie Dimmick",
+              id: 680,
+              media_type: "movie",
+              overview: "A burger-loving hit man and his partner.",
+              poster_path: "/pulp.jpg",
+              release_date: "1994-09-10",
+              title: "Pulp Fiction",
+              vote_average: 8.5,
+              vote_count: 28_000,
+            },
+          ],
+          crew: [
+            {
+              id: 680,
+              job: "Director",
+              media_type: "movie",
+              release_date: "1994-09-10",
+              title: "Pulp Fiction",
+              vote_average: 8.5,
+              vote_count: 28_000,
+            },
+          ],
+        }),
+      ),
+    );
+
+    await expect(
+      listPersonCredits.execute?.({ personId: 138 }),
+    ).resolves.toStrictEqual([
+      {
+        id: 680,
+        mediaType: "movie",
+        name: "Pulp Fiction",
+        overview: "A burger-loving hit man and his partner.",
+        posterPath: "/pulp.jpg",
+        rating: 8.5,
+        roles: ["Jimmie Dimmick", "Director"],
+        releaseDate: "1994-09-10",
+      },
+      {
+        id: 500,
+        mediaType: "movie",
+        name: "Reservoir Dogs",
+        overview: undefined,
+        posterPath: undefined,
+        rating: 8.1,
+        roles: ["Mr. Brown"],
+        releaseDate: "1992-09-02",
+      },
+    ]);
+  });
+
+  it("should list only TV shows when asked for them", async () => {
+    server.use(
+      http.get(
+        "https://api.themoviedb.org/3/person/1260481/combined_credits",
+        () =>
+          HttpResponse.json({
+            cast: [
+              {
+                character: "Nora",
+                id: 666_277,
+                media_type: "movie",
+                release_date: "2023-06-02",
+                title: "Past Lives",
+                vote_count: 2000,
+              },
+              {
+                character: "Maxine",
+                first_air_date: "2019-02-01",
+                id: 85_552,
+                media_type: "tv",
+                name: "Russian Doll",
+                vote_count: 900,
+              },
+            ],
+            crew: [],
+          }),
+      ),
+    );
+
+    await expect(
+      listPersonCredits.execute?.({ mediaType: "tv", personId: 1_260_481 }),
+    ).resolves.toStrictEqual([
+      {
+        id: 85_552,
+        mediaType: "tv",
+        name: "Russian Doll",
+        overview: undefined,
+        posterPath: undefined,
+        rating: undefined,
+        roles: ["Maxine"],
+        releaseDate: "2019-02-01",
+      },
+    ]);
+  });
+
+  it("should list at most 20 titles", async () => {
+    server.use(
+      http.get("https://api.themoviedb.org/3/person/31/combined_credits", () =>
+        HttpResponse.json({
+          cast: Array.from({ length: 25 }, (_, index) => ({
+            character: "Himself",
+            id: index + 1,
+            media_type: "movie",
+            title: `Movie ${index + 1}`,
+          })),
+          crew: [],
+        }),
+      ),
+    );
+
+    await expect(
+      listPersonCredits.execute?.({ personId: 31 }),
+    ).resolves.toHaveLength(20);
+  });
+});

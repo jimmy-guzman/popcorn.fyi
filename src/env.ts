@@ -8,6 +8,7 @@ export const env = createEnv({
   runtimeEnv: process.env,
   server: {
     MDBLIST_API_KEY: v.string(),
+    OPENROUTER_API_KEY: v.string(),
     TMDB_API_TOKEN: v.string(),
   },
   skipValidation: import.meta.env.MODE === "test",
