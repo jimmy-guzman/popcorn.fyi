@@ -1,14 +1,11 @@
 import { firstBy } from "remeda";
 
-export const selectYoutubeTrailer = ({
+export const selectYoutubeTrailer = <
+  T extends { official?: boolean; site?: string; type?: string },
+>({
   results,
 }: {
-  results?: {
-    name?: string;
-    official?: boolean;
-    site?: string;
-    type?: string;
-  }[];
+  results?: T[];
 }) =>
   firstBy(
     (results ?? []).filter(

@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 
+import { movieVideosOptions } from "@/data/movie/details.videos";
 import { server } from "@/testing/mocks/server";
 import { render, screen } from "@/testing/utils";
 
@@ -7,9 +8,17 @@ import { MediaTrailerDialog } from "./media-trailer-dialog";
 
 describe(MediaTrailerDialog, () => {
   it("should render and open the dialog when mounted", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () => HttpResponse.json({ result: {} })),
+    );
     const handleClose = vi.fn<() => void>();
 
-    await render(<MediaTrailerDialog handleClose={handleClose} />);
+    await render(
+      <MediaTrailerDialog
+        handleClose={handleClose}
+        options={movieVideosOptions(550)}
+      />,
+    );
 
     const dialog = screen.getByRole("dialog");
 
@@ -18,19 +27,37 @@ describe(MediaTrailerDialog, () => {
 
   it("should render trailer details and iframe when a trailer is provided", async () => {
     const handleClose = vi.fn<() => void>();
-    const trailer = { key: "testKey", name: "Test Trailer" };
 
     server.use(
+      http.get("*/_serverFn/*", () =>
+        HttpResponse.json({
+          result: {
+            results: [
+              {
+                key: "testKey",
+                name: "Test Trailer",
+                site: "YouTube",
+                type: "Trailer",
+              },
+            ],
+          },
+        }),
+      ),
       http.get("https://www.youtube.com/embed/testKey", () =>
         HttpResponse.json({}),
       ),
     );
 
     await render(
-      <MediaTrailerDialog handleClose={handleClose} trailer={trailer} />,
+      <MediaTrailerDialog
+        handleClose={handleClose}
+        options={movieVideosOptions(550)}
+      />,
     );
 
-    expect(screen.getByText("Test Trailer")).toBeInTheDocument();
+    await expect(
+      screen.findByText("Test Trailer"),
+    ).resolves.toBeInTheDocument();
 
     const iframe = screen.getByTitle("Test Trailer");
 
@@ -41,18 +68,70 @@ describe(MediaTrailerDialog, () => {
   });
 
   it("should say there is no trailer when none is provided", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () =>
+        HttpResponse.json({ result: { results: [] } }),
+      ),
+    );
     const handleClose = vi.fn<() => void>();
 
-    await render(<MediaTrailerDialog handleClose={handleClose} />);
+    await render(
+      <MediaTrailerDialog
+        handleClose={handleClose}
+        options={movieVideosOptions(550)}
+      />,
+    );
 
-    expect(screen.getByText("No trailer yet")).toBeInTheDocument();
+    await expect(
+      screen.findByText("No trailer yet"),
+    ).resolves.toBeInTheDocument();
   });
 
-  it("should call handleClose when ESC key is pressed", async () => {
+  it("should show a failed trailer inside the dialog and load it on retry", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () =>
+        HttpResponse.text("Unavailable", { status: 503 }),
+      ),
+    );
     const handleClose = vi.fn<() => void>();
 
     const { user } = await render(
-      <MediaTrailerDialog handleClose={handleClose} />,
+      <MediaTrailerDialog
+        handleClose={handleClose}
+        options={movieVideosOptions(550)}
+      />,
+    );
+
+    const dialog = screen.getByRole("dialog");
+
+    await expect(
+      screen.findByText("The trailer didn't load"),
+    ).resolves.toBeVisible();
+    expect(dialog).toContainElement(
+      screen.getByText("The trailer didn't load"),
+    );
+
+    server.use(
+      http.get("*/_serverFn/*", () =>
+        HttpResponse.json({ result: { results: [] } }),
+      ),
+    );
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
+    await expect(screen.findByText("No trailer yet")).resolves.toBeVisible();
+  });
+
+  it("should call handleClose when ESC key is pressed", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () => HttpResponse.json({ result: {} })),
+    );
+    const handleClose = vi.fn<() => void>();
+
+    const { user } = await render(
+      <MediaTrailerDialog
+        handleClose={handleClose}
+        options={movieVideosOptions(550)}
+      />,
     );
 
     await user.keyboard("{Escape}");
@@ -61,10 +140,16 @@ describe(MediaTrailerDialog, () => {
   });
 
   it("should call handleClose when clicking outside the modal", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () => HttpResponse.json({ result: {} })),
+    );
     const handleClose = vi.fn<() => void>();
 
     const { user } = await render(
-      <MediaTrailerDialog handleClose={handleClose} />,
+      <MediaTrailerDialog
+        handleClose={handleClose}
+        options={movieVideosOptions(550)}
+      />,
     );
 
     await user.click(screen.getByRole("button", { name: /close/iu }));
@@ -81,11 +166,29 @@ describe(MediaTrailerDialog, () => {
       ),
     );
 
+    // A hover preload puts the videos in the cache, so the iframe is there the moment the dialog opens.
     const { user } = await render(
       <MediaTrailerDialog
         handleClose={handleClose}
-        trailer={{ key: "testKey", name: "Test Trailer" }}
+        options={movieVideosOptions(550)}
       />,
+      {
+        queryData: [
+          [
+            ["movie", "details", 550, "videos"],
+            {
+              results: [
+                {
+                  key: "testKey",
+                  name: "Test Trailer",
+                  site: "YouTube",
+                  type: "Trailer",
+                },
+              ],
+            },
+          ],
+        ],
+      },
     );
 
     expect(screen.getByTitle("Test Trailer")).not.toHaveFocus();
