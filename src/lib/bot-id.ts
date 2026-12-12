@@ -1,3 +1,4 @@
+// TODO: move out of `src/lib/`, which ARCHITECTURE.md reserves for platform-independent helpers: it runs on the server and in the browser.
 import { createMiddleware, createServerOnlyFn } from "@tanstack/react-start";
 import { checkBotId } from "botid/server";
 

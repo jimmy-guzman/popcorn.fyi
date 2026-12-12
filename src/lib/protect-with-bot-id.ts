@@ -1,3 +1,4 @@
+// TODO: move out of `src/lib/`, which ARCHITECTURE.md reserves for platform-independent helpers: it patches the browser's fetch.
 import type { CustomFetch } from "@tanstack/react-start";
 import { initBotId } from "botid/client/core";
 
