@@ -5,7 +5,6 @@ import * as v from "valibot";
 
 import { PersonDetails } from "@/components/people/person-details";
 import { site } from "@/config/site";
-import { prefetchExternalLinks } from "@/data/external-ids";
 import { personDetailsOptions } from "@/data/people/details";
 import { personExternalOptions } from "@/data/people/details.external";
 import { seo } from "@/lib/seo";
@@ -24,19 +23,13 @@ export const Route = createFileRoute("/_layout/people/$id")({
   params: {
     parse: (params) => v.parse(PathParamsSchema, params),
   },
-  loader: async ({ context, params: { id }, preload }) => {
+  loader: async ({ context, params: { id } }) => {
     const data = await context.queryClient.query({
       ...personDetailsOptions(id),
       staleTime: "static",
     });
 
-    // A hover preload would spend rate-limited Wikidata requests on a page nobody opened.
-    if (!preload) {
-      void prefetchExternalLinks(
-        context.queryClient,
-        personExternalOptions(id),
-      ).catch(noop);
-    }
+    void context.queryClient.query(personExternalOptions(id)).catch(noop);
 
     return {
       seo: {
