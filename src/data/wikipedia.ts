@@ -51,7 +51,7 @@ export const getWikipediaUrl = createServerOnlyFn(
 
     const sitelinks = await fetchSitelinks(wikidataId);
 
-    // Server rendering calls this in-process, past the CDN, and an item's articles rarely change.
+    // An item's articles rarely change, and the CDN keeps a reply for only an hour.
     await cache.set(wikidataId, sitelinks, { ttl: 604_800 });
 
     return sitelinks.enwiki?.url ?? null;
