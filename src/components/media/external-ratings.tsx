@@ -4,7 +4,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { CatchBoundary } from "@tanstack/react-router";
+import { CatchBoundary, ClientOnly } from "@tanstack/react-router";
 import { PopcornIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
@@ -44,10 +44,11 @@ interface ExternalRatingsProps<TQueryKey extends QueryKey> {
 
 const renderNothing = () => null;
 
+const ratingsSkeleton = <Skeleton className="h-5 w-40" />;
+
 const RatingsList = <TQueryKey extends QueryKey>({
   options,
 }: ExternalRatingsProps<TQueryKey>) => {
-  // With useQuery, a lookup that finished between the server render and hydration showed scores where the server HTML held a skeleton, and hydration failed. Suspending makes the server stream the scores instead.
   const { data } = useSuspenseQuery(options);
 
   if (data.length === 0) {
@@ -94,9 +95,12 @@ export const ExternalRatings = <TQueryKey extends QueryKey>({
         queryClient.removeQueries({ queryKey: options.queryKey });
       }}
     >
-      <Suspense fallback={<Skeleton className="h-5 w-40" />}>
-        <RatingsList options={options} />
-      </Suspense>
+      {/* Only a browser looks the scores up, where BotID can turn a bot away, so a page load alone never spends the MDBList rate limit. The server HTML and the hydrating render both hold the skeleton, so the scores cannot arrive between them. */}
+      <ClientOnly fallback={ratingsSkeleton}>
+        <Suspense fallback={ratingsSkeleton}>
+          <RatingsList options={options} />
+        </Suspense>
+      </ClientOnly>
     </CatchBoundary>
   );
 };

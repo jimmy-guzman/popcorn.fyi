@@ -6,7 +6,11 @@ import {
 import type { ReactNode } from "react";
 import { createContext, use, useMemo, useState } from "react";
 
-const connection = fetchServerSentEvents("/api/chat");
+import { botIdFetch } from "@/lib/protect-with-bot-id";
+
+const connection = fetchServerSentEvents("/api/chat", {
+  fetchClient: botIdFetch,
+});
 
 // A conversation is stored under its id, so the id is the same on every load and a reload finds the conversation again. The id goes no further than this app's own endpoint.
 const threadId = "ask";

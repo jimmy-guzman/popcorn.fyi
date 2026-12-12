@@ -5,10 +5,8 @@ import * as v from "valibot";
 
 import { MovieDetails } from "@/components/movie/movie-details";
 import { site } from "@/config/site";
-import { prefetchExternalLinks } from "@/data/external-ids";
 import { movieDetailsOptions } from "@/data/movie/details";
 import { movieExternalOptions } from "@/data/movie/details.external";
-import { movieRatingsOptions } from "@/data/ratings";
 import { seo } from "@/lib/seo";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 import { PathParamsSchema } from "@/schemas/path-params";
@@ -26,20 +24,13 @@ export const Route = createFileRoute("/_layout/movies/$id")({
   params: {
     parse: (params) => v.parse(PathParamsSchema, params),
   },
-  loader: async ({ context, params: { id }, preload }) => {
+  loader: async ({ context, params: { id } }) => {
     const data = await context.queryClient.query({
       ...movieDetailsOptions(id),
       staleTime: "static",
     });
 
-    // A hover preload would spend rate-limited MDBList and Wikidata requests on a page nobody opened.
-    if (!preload) {
-      void prefetchExternalLinks(
-        context.queryClient,
-        movieExternalOptions(id),
-      ).catch(noop);
-      void context.queryClient.query(movieRatingsOptions(id)).catch(noop);
-    }
+    void context.queryClient.query(movieExternalOptions(id)).catch(noop);
 
     return {
       seo: {

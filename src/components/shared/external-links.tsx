@@ -4,7 +4,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { CatchBoundary } from "@tanstack/react-router";
+import { CatchBoundary, ClientOnly } from "@tanstack/react-router";
 import { cn } from "cn";
 import { Suspense } from "react";
 import { isTruthy } from "remeda";
@@ -26,6 +26,8 @@ const ExternalLinksSkeleton = () => (
     <Skeleton className="h-8 w-20" />
   </>
 );
+
+const wikipediaLinkSkeleton = <Skeleton className="h-8 w-24" />;
 
 const WikipediaLink = ({ wikidataId }: { wikidataId: string }) => {
   const { data: url } = useSuspenseQuery(wikipediaOptions(wikidataId));
@@ -60,7 +62,7 @@ const ExternalLinksList = <TQueryKey extends QueryKey>({
   return (
     <>
       {isTruthy(wikidataId) && (
-        // Wikidata failing hides only its own link, since the IMDb link comes from TMDB. The server renderer ignores error boundaries, so the inner Suspense is what keeps a Wikidata error from taking the IMDb link out of the server HTML.
+        // Wikidata failing hides only its own link, since the IMDb link comes from TMDB.
         <CatchBoundary
           errorComponent={renderNothing}
           getResetKey={() => wikidataId}
@@ -71,9 +73,12 @@ const ExternalLinksList = <TQueryKey extends QueryKey>({
             });
           }}
         >
-          <Suspense fallback={<Skeleton className="h-8 w-24" />}>
-            <WikipediaLink wikidataId={wikidataId} />
-          </Suspense>
+          {/* Only a browser looks the article up, where BotID can turn a bot away, so a page load alone never spends the Wikidata rate limit. */}
+          <ClientOnly fallback={wikipediaLinkSkeleton}>
+            <Suspense fallback={wikipediaLinkSkeleton}>
+              <WikipediaLink wikidataId={wikidataId} />
+            </Suspense>
+          </ClientOnly>
         </CatchBoundary>
       )}
       {isTruthy(data.imdb_url) && (

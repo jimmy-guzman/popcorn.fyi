@@ -5,6 +5,7 @@ import * as v from "valibot";
 
 import wikiDataClient from "@/integrations/wikidata/client";
 import { getSitelinks } from "@/integrations/wikidata/gen/sdk.gen";
+import { humanOnlyMiddleware } from "@/lib/bot-id";
 import { WikidataIdSchema } from "@/schemas/wikidata-id";
 
 const SitelinksSchema = v.record(v.string(), v.object({ url: v.string() }));
@@ -51,7 +52,7 @@ export const getWikipediaUrl = createServerOnlyFn(
 
     const sitelinks = await fetchSitelinks(wikidataId);
 
-    // Server rendering calls this in-process, past the CDN, and an item's articles rarely change.
+    // An item's articles rarely change, and the CDN revalidates a reply every hour.
     await cache.set(wikidataId, sitelinks, { ttl: 604_800 });
 
     return sitelinks.enwiki?.url ?? null;
@@ -60,8 +61,12 @@ export const getWikipediaUrl = createServerOnlyFn(
 
 // Keep a client-side caller: a TanStack Start production build leaves out a server function that only other server functions' handlers call, and calling it throws "Server function info not found" (TanStack/router#8731).
 const wikipediaFn = createServerFn({ method: "GET" })
+  .middleware([humanOnlyMiddleware])
   .validator(WikidataIdSchema)
   .handler(async ({ data }) => await getWikipediaUrl(data));
+
+/** The path BotID's browser check must protect for `humanOnlyMiddleware` to pass. */
+export const wikipediaFnUrl = wikipediaFn.url;
 
 // Wikidata rate-limits, and a retry sent straight after a 429 lands inside the same limit. A failure hides only the Wikipedia link, and the next visit looks it up again.
 export const wikipediaOptions = (wikidataId: string) =>

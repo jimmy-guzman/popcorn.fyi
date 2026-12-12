@@ -26,7 +26,7 @@ export const getRouter = () => {
     defaultPendingComponent: () => <Skeleton className="h-svh w-full" />,
     defaultPendingMs: 0,
     defaultPreload: "intent",
-    // Query owns freshness. Without this, a visit within 30s of a finished hover reuses the preload and skips the loader work a preload leaves out. A click during an in-flight preload still joins it, so the components fetch that work on render.
+    // Query owns freshness, so a visit runs the loader against the query cache instead of reusing a hover preload from the last 30 seconds.
     defaultPreloadStaleTime: 0,
     defaultStructuralSharing: true,
     routeTree,

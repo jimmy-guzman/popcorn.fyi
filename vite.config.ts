@@ -9,6 +9,10 @@ import { defineConfig } from "vite";
 import { configDefaults } from "vitest/config";
 
 export default defineConfig({
+  define: {
+    // BotID's browser script and checks are served only on Vercel. Elsewhere the script fails to load and every protected request with it, so builds made outside Vercel, such as the one e2e runs, leave BotID off.
+    __BOTID_ENABLED__: JSON.stringify(process.env.VERCEL === "1"),
+  },
   resolve: {
     tsconfigPaths: true,
   },
