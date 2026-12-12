@@ -61,6 +61,15 @@ export const MovieDetailsTabs = ({ id }: MovieDetailsTabsProps) => {
       const pathname =
         s.location.pathname.replace(/\/$/u, "") || s.location.pathname;
 
+      // The trailer dialog opens over the overview, so the overview's tab stays selected under it.
+      if (
+        s.matches.some(
+          (match) => match.routeId === "/_layout/movies/$id/_overview",
+        )
+      ) {
+        return "overview";
+      }
+
       const match = movieDetailTabs.find(
         (tab) => pathname === tab.pathname(id),
       );

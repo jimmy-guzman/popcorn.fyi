@@ -30,6 +30,15 @@ export const TvShowDetailsTabs = ({ id }: TvShowDetailsTabsProps) => {
 
       const base = `/tv-shows/${id}`;
 
+      // The trailer dialog opens over the overview, so the overview's tab stays selected under it.
+      if (
+        s.matches.some(
+          (match) => match.routeId === "/_layout/tv-shows/$id/_overview",
+        )
+      ) {
+        return "overview";
+      }
+
       if (pathname === `${base}/credits`) {
         return "credits";
       }
@@ -48,10 +57,6 @@ export const TvShowDetailsTabs = ({ id }: TvShowDetailsTabsProps) => {
 
       if (pathname === `${base}/videos`) {
         return "videos";
-      }
-
-      if (pathname === base) {
-        return "overview";
       }
 
       return null;

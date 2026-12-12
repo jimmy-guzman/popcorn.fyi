@@ -1,4 +1,4 @@
-import { noop, useSuspenseQuery } from "@tanstack/react-query";
+import { noop } from "@tanstack/react-query";
 import {
   createFileRoute,
   useCanGoBack,
@@ -6,20 +6,13 @@ import {
 } from "@tanstack/react-router";
 
 import { MediaTrailerDialog } from "@/components/media/media-trailer-dialog";
-import { tvSeriesProvidersOptions } from "@/data/tv/details.providers";
 import { tvVideosOptions } from "@/data/tv/details.videos";
-import { selectYoutubeTrailer } from "@/lib/tmdb-youtube";
 
 const RouteComponent = () => {
   const { id } = Route.useParams();
   const navigate = Route.useNavigate();
   const router = useRouter();
   const canGoBack = useCanGoBack();
-
-  const { data: trailer } = useSuspenseQuery({
-    ...tvVideosOptions(id),
-    select: selectYoutubeTrailer,
-  });
 
   return (
     <MediaTrailerDialog
@@ -33,19 +26,20 @@ const RouteComponent = () => {
 
         void navigate({ replace: true, to: "/tv-shows/$id" });
       }}
-      trailer={trailer}
+      options={tvVideosOptions(id)}
     />
   );
 };
 
-export const Route = createFileRoute("/_layout/tv-shows/$id/trailer")({
-  component: RouteComponent,
-  loader: async ({ context, params: { id } }) => {
-    void context.queryClient.query(tvSeriesProvidersOptions(id)).catch(noop);
-
-    await context.queryClient.query({
-      ...tvVideosOptions(id),
-      staleTime: "static",
-    });
+export const Route = createFileRoute("/_layout/tv-shows/$id/_overview/trailer")(
+  {
+    component: RouteComponent,
+    // The dialog shows its own loading. Infinity keeps the overview on screen while the route's code loads, where the router would otherwise show its page-sized pending view for at least 500ms.
+    pendingMs: Number.POSITIVE_INFINITY,
+    loader: ({ context, params: { id } }) => {
+      void context.queryClient
+        .query({ ...tvVideosOptions(id), staleTime: "static" })
+        .catch(noop);
+    },
   },
-});
+);

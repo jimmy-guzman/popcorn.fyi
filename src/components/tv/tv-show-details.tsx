@@ -22,11 +22,8 @@ import { ExternalLinks } from "../shared/external-links";
 import { ShareButton } from "../shared/share-button";
 import { TvShowDetailsTabs } from "./tv-show-details-tabs";
 
-/** The pages that show the whole header. Every other page under a TV show leads with its own content. */
-const fullHeaderRoutes = new Set<string>([
-  "/_layout/tv-shows/$id/",
-  "/_layout/tv-shows/$id/trailer",
-]);
+/** The overview and the trailer dialog over it show the whole header. Every other page under a TV show leads with its own content. */
+const overviewRouteId = "/_layout/tv-shows/$id/_overview";
 
 interface TVShowDetailsProps {
   tvShow: {
@@ -65,7 +62,7 @@ export const TVShowDetails = ({ tvShow }: TVShowDetailsProps) => {
 
   const isSubPage = useChildMatches({
     select: (matches) =>
-      matches.some((match) => !fullHeaderRoutes.has(match.routeId)),
+      matches.some((match) => !match.routeId.startsWith(overviewRouteId)),
   });
 
   if (isSubPage) {

@@ -25,11 +25,8 @@ import { MovieDetailsTabs } from "./movie-details-tabs";
 
 const ONE_MINUTE_MS = 60_000;
 
-/** The pages that show the whole header. Every other page under a movie leads with its own content. */
-const fullHeaderRoutes = new Set<string>([
-  "/_layout/movies/$id/",
-  "/_layout/movies/$id/trailer",
-]);
+/** The overview and the trailer dialog over it show the whole header. Every other page under a movie leads with its own content. */
+const overviewRouteId = "/_layout/movies/$id/_overview";
 
 interface MovieDetailsProps {
   movie: {
@@ -67,7 +64,7 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
 
   const isSubPage = useChildMatches({
     select: (matches) =>
-      matches.some((match) => !fullHeaderRoutes.has(match.routeId)),
+      matches.some((match) => !match.routeId.startsWith(overviewRouteId)),
   });
 
   if (isSubPage) {

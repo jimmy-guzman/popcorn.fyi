@@ -1,7 +1,15 @@
-import { VideoOffIcon } from "lucide-react";
-import { useRef } from "react";
+import {
+  hashKey,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import type { ErrorComponentProps } from "@tanstack/react-router";
+import { CatchBoundary } from "@tanstack/react-router";
+import { CloudAlertIcon, VideoOffIcon } from "lucide-react";
+import { Suspense, useRef } from "react";
 import { isTruthy } from "remeda";
 
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,32 +18,104 @@ import {
 } from "@/components/ui/dialog";
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { youtubeVideoUrl } from "@/lib/tmdb-youtube";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { movieVideosOptions } from "@/data/movie/details.videos";
+import { selectYoutubeTrailer, youtubeVideoUrl } from "@/lib/tmdb-youtube";
 
-interface MediaTrailerDialogProps {
-  handleClose: () => void;
-  trailer?: {
-    key?: string;
-    name?: string;
-  };
+interface TrailerProps {
+  options: ReturnType<typeof movieVideosOptions>;
 }
 
-const trailerHeading = (trailer: MediaTrailerDialogProps["trailer"]) => {
-  const name = trailer?.name?.trim();
+const TrailerHeader = ({ heading }: { heading: string }) => (
+  <DialogHeader>
+    <DialogTitle>{heading}</DialogTitle>
+  </DialogHeader>
+);
 
-  return isTruthy(name) ? name : "Trailer";
+const Trailer = ({ options }: TrailerProps) => {
+  const { data: trailer } = useSuspenseQuery({
+    ...options,
+    select: selectYoutubeTrailer,
+  });
+
+  const name = trailer?.name?.trim();
+  const heading = isTruthy(name) ? name : "Trailer";
+
+  return (
+    <>
+      <TrailerHeader heading={heading} />
+      {isTruthy(trailer?.key) ? (
+        <iframe
+          allow="autoplay; encrypted-media"
+          allowFullScreen
+          className="aspect-video w-full"
+          // oxlint-disable-next-line react/iframe-missing-sandbox -- cross-origin YouTube embed needs scripts and same-origin to play; it cannot reach this document
+          sandbox="allow-scripts allow-same-origin allow-presentation"
+          src={youtubeVideoUrl(trailer.key, { autoplay: true })}
+          title={heading}
+        />
+      ) : (
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <VideoOffIcon />
+            </EmptyMedia>
+            <EmptyTitle>No trailer yet</EmptyTitle>
+            <EmptyDescription>
+              TMDB lists no YouTube trailer for this title.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
+    </>
+  );
 };
 
+const TrailerLoading = () => (
+  <>
+    <TrailerHeader heading="Trailer" />
+    <Skeleton className="aspect-video w-full" />
+  </>
+);
+
+const TrailerUnavailable = ({ reset }: ErrorComponentProps) => (
+  <>
+    <TrailerHeader heading="Trailer" />
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <CloudAlertIcon />
+        </EmptyMedia>
+        <EmptyTitle>The trailer didn&apos;t load</EmptyTitle>
+        <EmptyDescription>
+          The videos for this title didn&apos;t come through.
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button onClick={reset} type="button">
+          Try again
+        </Button>
+      </EmptyContent>
+    </Empty>
+  </>
+);
+
+interface MediaTrailerDialogProps extends TrailerProps {
+  handleClose: () => void;
+}
+
+/** Opens at once and loads the trailer inside, so its loading and failure show where the person is looking. */
 export const MediaTrailerDialog = ({
   handleClose,
-  trailer,
+  options,
 }: MediaTrailerDialogProps) => {
-  const heading = trailerHeading(trailer);
+  const client = useQueryClient();
   const popupRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -54,32 +134,17 @@ export const MediaTrailerDialog = ({
         ref={popupRef}
         showCloseButton
       >
-        <DialogHeader>
-          <DialogTitle>{heading}</DialogTitle>
-        </DialogHeader>
-        {isTruthy(trailer?.key) ? (
-          <iframe
-            allow="autoplay; encrypted-media"
-            allowFullScreen
-            className="aspect-video w-full"
-            // oxlint-disable-next-line react/iframe-missing-sandbox -- cross-origin YouTube embed needs scripts and same-origin to play; it cannot reach this document
-            sandbox="allow-scripts allow-same-origin allow-presentation"
-            src={youtubeVideoUrl(trailer.key, { autoplay: true })}
-            title={heading}
-          />
-        ) : (
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <VideoOffIcon />
-              </EmptyMedia>
-              <EmptyTitle>No trailer yet</EmptyTitle>
-              <EmptyDescription>
-                TMDB lists no YouTube trailer for this title.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        )}
+        <CatchBoundary
+          errorComponent={TrailerUnavailable}
+          getResetKey={() => hashKey(options.queryKey)}
+          onCatch={() => {
+            client.removeQueries({ queryKey: options.queryKey, exact: true });
+          }}
+        >
+          <Suspense fallback={<TrailerLoading />}>
+            <Trailer options={options} />
+          </Suspense>
+        </CatchBoundary>
       </DialogContent>
     </Dialog>
   );
