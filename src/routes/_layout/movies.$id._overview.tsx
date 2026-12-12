@@ -1,5 +1,5 @@
 import { noop, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { cn } from "cn";
 import { Fragment } from "react/jsx-runtime";
 import { isTruthy } from "remeda";
@@ -8,16 +8,20 @@ import { CastMember } from "@/components/media/cast-member";
 import { MediaOverviewList } from "@/components/media/media-overview-list";
 import { MediaShelf } from "@/components/media/media-shelf";
 import { ShelfQuery } from "@/components/media/shelf-query";
-import { TVShowCard } from "@/components/tv/tv-show-card";
+import { MovieCard } from "@/components/movie/movie-card";
 import { buttonVariants } from "@/components/ui/button";
-import { tvDetailsOptions } from "@/data/tv/details";
-import { tvCreditsOptions } from "@/data/tv/details.credits";
-import { tvSeriesProvidersOptions } from "@/data/tv/details.providers";
-import { tvRecommendationsOptions } from "@/data/tv/details.recommendations";
+import { movieDetailsOptions } from "@/data/movie/details";
+import { movieCreditsOptions } from "@/data/movie/details.credits";
+import { movieProvidersOptions } from "@/data/movie/details.providers";
+import { movieRecommendationsOptions } from "@/data/movie/details.recommendations";
 import { orEmpty } from "@/lib/array";
+import { currency } from "@/lib/currency";
 import { date } from "@/lib/date";
 import { language } from "@/lib/language";
 import { hasId } from "@/lib/predicates";
+import { time } from "@/lib/time";
+
+const ONE_MINUTE_MS = 60_000;
 
 const CAST_LIMIT = 12;
 
@@ -28,60 +32,39 @@ const viewAllClassName = cn(
 
 const RouteComponent = () => {
   const { id } = Route.useParams();
-  const { data: tvShow } = useSuspenseQuery(tvDetailsOptions(id));
+  const { data: movie } = useSuspenseQuery(movieDetailsOptions(id));
 
-  const createdBy = orEmpty(tvShow.created_by).filter(hasId);
-
-  const productionCompanies = orEmpty(tvShow.production_companies).filter(
-    hasId,
-  );
+  const productionCompanies = orEmpty(movie.production_companies).filter(hasId);
 
   const overview = [
     {
-      title: "Created by",
-      value:
-        createdBy.length > 0
-          ? createdBy.map((creator, index, array) => (
-              <Fragment key={creator.id}>
-                <Link
-                  className="text-primary underline-offset-4 hover:underline"
-                  params={{ id: creator.id }}
-                  to="/people/$id"
-                >
-                  {creator.name}
-                </Link>
-                {array.length - 1 === index ? " " : ", "}
-              </Fragment>
-            ))
-          : "N/A",
+      title: "Release date",
+      value: isTruthy(movie.release_date) ? date(movie.release_date) : "N/A",
+    },
+
+    {
+      title: "Original title",
+      value: movie.original_title,
     },
     {
-      title: "Original name",
-      value: tvShow.original_name,
-    },
-    {
-      title: "First air date",
-      value: isTruthy(tvShow.first_air_date)
-        ? date(tvShow.first_air_date)
+      title: "Runtime",
+      value: isTruthy(movie.runtime)
+        ? time(movie.runtime * ONE_MINUTE_MS)
         : "N/A",
     },
     {
-      title: "Last air date",
-      value: isTruthy(tvShow.last_air_date)
-        ? date(tvShow.last_air_date)
-        : "N/A",
+      title: "Budget",
+      value: isTruthy(movie.budget) ? currency(movie.budget) : "N/A",
     },
     {
-      title: "Seasons",
-      value: tvShow.seasons?.length,
-    },
-    {
-      title: "Episodes",
-      value: tvShow.number_of_episodes,
+      title: "Revenue",
+      value: isTruthy(movie.revenue) ? currency(movie.revenue) : "N/A",
     },
     {
       title: "Language",
-      value: tvShow.languages?.map((code) => language(code)).join(", "),
+      value: isTruthy(movie.original_language)
+        ? language(movie.original_language)
+        : undefined,
     },
     {
       title: "Production companies",
@@ -92,7 +75,7 @@ const RouteComponent = () => {
                 <Link
                   className="text-primary underline-offset-4 hover:underline"
                   search={{ with_companies: String(productionCompany.id) }}
-                  to="/tv-shows/discover"
+                  to="/movies/discover"
                 >
                   {productionCompany.name}
                 </Link>
@@ -103,15 +86,8 @@ const RouteComponent = () => {
     },
     {
       title: "Production countries",
-      value: tvShow.production_countries
+      value: movie.production_countries
         ?.map((country) => country.name)
-        .filter(isTruthy)
-        .join(", "),
-    },
-    {
-      title: "Networks",
-      value: tvShow.networks
-        ?.map((network) => network.name)
         .filter(isTruthy)
         .join(", "),
     },
@@ -119,7 +95,7 @@ const RouteComponent = () => {
 
   return (
     <div className="flex w-full flex-col gap-10">
-      <ShelfQuery options={tvCreditsOptions(id)}>
+      <ShelfQuery options={movieCreditsOptions(id)}>
         {(credits) => {
           const cast = orEmpty(credits.cast).filter(hasId).slice(0, CAST_LIMIT);
 
@@ -129,7 +105,7 @@ const RouteComponent = () => {
                 <Link
                   className={viewAllClassName}
                   params={{ id }}
-                  to="/tv-shows/$id/credits"
+                  to="/movies/$id/credits"
                 >
                   Full cast and crew
                 </Link>
@@ -145,7 +121,7 @@ const RouteComponent = () => {
           ) : null;
         }}
       </ShelfQuery>
-      <ShelfQuery options={tvRecommendationsOptions(id)}>
+      <ShelfQuery options={movieRecommendationsOptions(id)}>
         {(recommendations) => {
           const related = orEmpty(recommendations.results);
 
@@ -156,7 +132,7 @@ const RouteComponent = () => {
                   aria-label="View all recommendations"
                   className={viewAllClassName}
                   params={{ id }}
-                  to="/tv-shows/$id/recommendations"
+                  to="/movies/$id/recommendations"
                 >
                   View all
                 </Link>
@@ -165,7 +141,7 @@ const RouteComponent = () => {
             >
               {related.map((title) => (
                 <li key={title.id}>
-                  <TVShowCard tvShow={title} />
+                  <MovieCard movie={title} />
                 </li>
               ))}
             </MediaShelf>
@@ -178,16 +154,18 @@ const RouteComponent = () => {
         </h2>
         <MediaOverviewList items={overview} />
       </section>
+      {/* The trailer opens as a dialog over this page, so the page stays behind it. */}
+      <Outlet />
     </div>
   );
 };
 
-export const Route = createFileRoute("/_layout/tv-shows/$id/")({
+export const Route = createFileRoute("/_layout/movies/$id/_overview")({
   component: RouteComponent,
   loader: ({ context, params: { id } }) => {
-    void context.queryClient.query(tvSeriesProvidersOptions(id)).catch(noop);
+    void context.queryClient.query(movieProvidersOptions(id)).catch(noop);
 
-    void context.queryClient.query(tvCreditsOptions(id)).catch(noop);
-    void context.queryClient.query(tvRecommendationsOptions(id)).catch(noop);
+    void context.queryClient.query(movieCreditsOptions(id)).catch(noop);
+    void context.queryClient.query(movieRecommendationsOptions(id)).catch(noop);
   },
 });

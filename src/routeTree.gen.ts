@@ -29,28 +29,30 @@ import { Route as LayoutTvShowsAiringTodayRouteImport } from './routes/_layout/t
 import { Route as LayoutTvShowsOnTheAirRouteImport } from './routes/_layout/tv-shows.on-the-air'
 import { Route as LayoutTvShowsPopularRouteImport } from './routes/_layout/tv-shows.popular'
 import { Route as LayoutTvShowsTopRatedRouteImport } from './routes/_layout/tv-shows.top-rated'
-import { Route as LayoutMoviesIdIndexRouteImport } from './routes/_layout/movies.$id.index'
+import { Route as LayoutMoviesIdOverviewRouteImport } from './routes/_layout/movies.$id._overview'
 import { Route as LayoutMoviesIdCreditsRouteImport } from './routes/_layout/movies.$id.credits'
 import { Route as LayoutMoviesIdImagesRouteImport } from './routes/_layout/movies.$id.images'
 import { Route as LayoutMoviesIdRecommendationsRouteImport } from './routes/_layout/movies.$id.recommendations'
 import { Route as LayoutMoviesIdSimilarRouteImport } from './routes/_layout/movies.$id.similar'
-import { Route as LayoutMoviesIdTrailerRouteImport } from './routes/_layout/movies.$id.trailer'
 import { Route as LayoutMoviesIdVideosRouteImport } from './routes/_layout/movies.$id.videos'
 import { Route as LayoutMoviesIdWatchRouteImport } from './routes/_layout/movies.$id.watch'
 import { Route as LayoutMoviesDiscoverLayoutRouteImport } from './routes/_layout/movies.discover._layout'
 import { Route as LayoutPeopleIdIndexRouteImport } from './routes/_layout/people.$id.index'
 import { Route as LayoutPeopleIdCreditsRouteImport } from './routes/_layout/people.$id.credits'
 import { Route as LayoutPeopleIdImagesRouteImport } from './routes/_layout/people.$id.images'
-import { Route as LayoutTvShowsIdIndexRouteImport } from './routes/_layout/tv-shows.$id.index'
+import { Route as LayoutTvShowsIdOverviewRouteImport } from './routes/_layout/tv-shows.$id._overview'
 import { Route as LayoutTvShowsIdCreditsRouteImport } from './routes/_layout/tv-shows.$id.credits'
 import { Route as LayoutTvShowsIdImagesRouteImport } from './routes/_layout/tv-shows.$id.images'
 import { Route as LayoutTvShowsIdRecommendationsRouteImport } from './routes/_layout/tv-shows.$id.recommendations'
 import { Route as LayoutTvShowsIdSimilarRouteImport } from './routes/_layout/tv-shows.$id.similar'
-import { Route as LayoutTvShowsIdTrailerRouteImport } from './routes/_layout/tv-shows.$id.trailer'
 import { Route as LayoutTvShowsIdVideosRouteImport } from './routes/_layout/tv-shows.$id.videos'
 import { Route as LayoutTvShowsIdWatchRouteImport } from './routes/_layout/tv-shows.$id.watch'
 import { Route as LayoutTvShowsDiscoverLayoutRouteImport } from './routes/_layout/tv-shows.discover._layout'
+import { Route as LayoutMoviesIdOverviewIndexRouteImport } from './routes/_layout/movies.$id._overview.index'
+import { Route as LayoutMoviesIdOverviewTrailerRouteImport } from './routes/_layout/movies.$id._overview.trailer'
 import { Route as LayoutMoviesDiscoverLayoutIndexRouteImport } from './routes/_layout/movies.discover._layout.index'
+import { Route as LayoutTvShowsIdOverviewIndexRouteImport } from './routes/_layout/tv-shows.$id._overview.index'
+import { Route as LayoutTvShowsIdOverviewTrailerRouteImport } from './routes/_layout/tv-shows.$id._overview.trailer'
 import { Route as LayoutTvShowsIdSeasonsIndexRouteImport } from './routes/_layout/tv-shows.$id.seasons.index'
 import { Route as LayoutTvShowsDiscoverLayoutIndexRouteImport } from './routes/_layout/tv-shows.discover._layout.index'
 import { Route as LayoutTvShowsIdSeasonsSeasonIndexRouteImport } from './routes/_layout/tv-shows.$id.seasons.$season.index'
@@ -156,9 +158,8 @@ const LayoutTvShowsTopRatedRoute = LayoutTvShowsTopRatedRouteImport.update({
   path: '/tv-shows/top-rated',
   getParentRoute: () => LayoutRoute,
 } as any)
-const LayoutMoviesIdIndexRoute = LayoutMoviesIdIndexRouteImport.update({
-  id: '/',
-  path: '/',
+const LayoutMoviesIdOverviewRoute = LayoutMoviesIdOverviewRouteImport.update({
+  id: '/_overview',
   getParentRoute: () => LayoutMoviesIdRoute,
 } as any)
 const LayoutMoviesIdCreditsRoute = LayoutMoviesIdCreditsRouteImport.update({
@@ -180,11 +181,6 @@ const LayoutMoviesIdRecommendationsRoute =
 const LayoutMoviesIdSimilarRoute = LayoutMoviesIdSimilarRouteImport.update({
   id: '/similar',
   path: '/similar',
-  getParentRoute: () => LayoutMoviesIdRoute,
-} as any)
-const LayoutMoviesIdTrailerRoute = LayoutMoviesIdTrailerRouteImport.update({
-  id: '/trailer',
-  path: '/trailer',
   getParentRoute: () => LayoutMoviesIdRoute,
 } as any)
 const LayoutMoviesIdVideosRoute = LayoutMoviesIdVideosRouteImport.update({
@@ -218,9 +214,8 @@ const LayoutPeopleIdImagesRoute = LayoutPeopleIdImagesRouteImport.update({
   path: '/images',
   getParentRoute: () => LayoutPeopleIdRoute,
 } as any)
-const LayoutTvShowsIdIndexRoute = LayoutTvShowsIdIndexRouteImport.update({
-  id: '/',
-  path: '/',
+const LayoutTvShowsIdOverviewRoute = LayoutTvShowsIdOverviewRouteImport.update({
+  id: '/_overview',
   getParentRoute: () => LayoutTvShowsIdRoute,
 } as any)
 const LayoutTvShowsIdCreditsRoute = LayoutTvShowsIdCreditsRouteImport.update({
@@ -244,11 +239,6 @@ const LayoutTvShowsIdSimilarRoute = LayoutTvShowsIdSimilarRouteImport.update({
   path: '/similar',
   getParentRoute: () => LayoutTvShowsIdRoute,
 } as any)
-const LayoutTvShowsIdTrailerRoute = LayoutTvShowsIdTrailerRouteImport.update({
-  id: '/trailer',
-  path: '/trailer',
-  getParentRoute: () => LayoutTvShowsIdRoute,
-} as any)
 const LayoutTvShowsIdVideosRoute = LayoutTvShowsIdVideosRouteImport.update({
   id: '/videos',
   path: '/videos',
@@ -265,11 +255,35 @@ const LayoutTvShowsDiscoverLayoutRoute =
     path: '/tv-shows/discover',
     getParentRoute: () => LayoutRoute,
   } as any)
+const LayoutMoviesIdOverviewIndexRoute =
+  LayoutMoviesIdOverviewIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => LayoutMoviesIdOverviewRoute,
+  } as any)
+const LayoutMoviesIdOverviewTrailerRoute =
+  LayoutMoviesIdOverviewTrailerRouteImport.update({
+    id: '/trailer',
+    path: '/trailer',
+    getParentRoute: () => LayoutMoviesIdOverviewRoute,
+  } as any)
 const LayoutMoviesDiscoverLayoutIndexRoute =
   LayoutMoviesDiscoverLayoutIndexRouteImport.update({
     id: '/',
     path: '/',
     getParentRoute: () => LayoutMoviesDiscoverLayoutRoute,
+  } as any)
+const LayoutTvShowsIdOverviewIndexRoute =
+  LayoutTvShowsIdOverviewIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => LayoutTvShowsIdOverviewRoute,
+  } as any)
+const LayoutTvShowsIdOverviewTrailerRoute =
+  LayoutTvShowsIdOverviewTrailerRouteImport.update({
+    id: '/trailer',
+    path: '/trailer',
+    getParentRoute: () => LayoutTvShowsIdOverviewRoute,
   } as any)
 const LayoutTvShowsIdSeasonsIndexRoute =
   LayoutTvShowsIdSeasonsIndexRouteImport.update({
@@ -320,7 +334,6 @@ export interface FileRoutesByFullPath {
   '/movies/$id/images': typeof LayoutMoviesIdImagesRoute
   '/movies/$id/recommendations': typeof LayoutMoviesIdRecommendationsRoute
   '/movies/$id/similar': typeof LayoutMoviesIdSimilarRoute
-  '/movies/$id/trailer': typeof LayoutMoviesIdTrailerRoute
   '/movies/$id/videos': typeof LayoutMoviesIdVideosRoute
   '/movies/$id/watch': typeof LayoutMoviesIdWatchRoute
   '/movies/discover': typeof LayoutMoviesDiscoverLayoutRouteWithChildren
@@ -330,14 +343,15 @@ export interface FileRoutesByFullPath {
   '/tv-shows/$id/images': typeof LayoutTvShowsIdImagesRoute
   '/tv-shows/$id/recommendations': typeof LayoutTvShowsIdRecommendationsRoute
   '/tv-shows/$id/similar': typeof LayoutTvShowsIdSimilarRoute
-  '/tv-shows/$id/trailer': typeof LayoutTvShowsIdTrailerRoute
   '/tv-shows/$id/videos': typeof LayoutTvShowsIdVideosRoute
   '/tv-shows/$id/watch': typeof LayoutTvShowsIdWatchRoute
   '/tv-shows/discover': typeof LayoutTvShowsDiscoverLayoutRouteWithChildren
-  '/movies/$id/': typeof LayoutMoviesIdIndexRoute
   '/people/$id/': typeof LayoutPeopleIdIndexRoute
-  '/tv-shows/$id/': typeof LayoutTvShowsIdIndexRoute
+  '/movies/$id/trailer': typeof LayoutMoviesIdOverviewTrailerRoute
+  '/tv-shows/$id/trailer': typeof LayoutTvShowsIdOverviewTrailerRoute
+  '/movies/$id/': typeof LayoutMoviesIdOverviewIndexRoute
   '/movies/discover/': typeof LayoutMoviesDiscoverLayoutIndexRoute
+  '/tv-shows/$id/': typeof LayoutTvShowsIdOverviewIndexRoute
   '/tv-shows/$id/seasons/': typeof LayoutTvShowsIdSeasonsIndexRoute
   '/tv-shows/discover/': typeof LayoutTvShowsDiscoverLayoutIndexRoute
   '/tv-shows/$id/seasons/$season/': typeof LayoutTvShowsIdSeasonsSeasonIndexRoute
@@ -348,6 +362,7 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatRoute
   '/': typeof LayoutIndexRoute
   '/collections/$id': typeof LayoutCollectionsIdRoute
+  '/movies/$id': typeof LayoutMoviesIdOverviewIndexRoute
   '/movies/now-playing': typeof LayoutMoviesNowPlayingRoute
   '/movies/popular': typeof LayoutMoviesPopularRoute
   '/movies/top-rated': typeof LayoutMoviesTopRatedRoute
@@ -356,6 +371,7 @@ export interface FileRoutesByTo {
   '/trending/movies': typeof LayoutTrendingMoviesRoute
   '/trending/people': typeof LayoutTrendingPeopleRoute
   '/trending/tv-shows': typeof LayoutTrendingTvShowsRoute
+  '/tv-shows/$id': typeof LayoutTvShowsIdOverviewIndexRoute
   '/tv-shows/airing-today': typeof LayoutTvShowsAiringTodayRoute
   '/tv-shows/on-the-air': typeof LayoutTvShowsOnTheAirRoute
   '/tv-shows/popular': typeof LayoutTvShowsPopularRoute
@@ -364,7 +380,6 @@ export interface FileRoutesByTo {
   '/movies/$id/images': typeof LayoutMoviesIdImagesRoute
   '/movies/$id/recommendations': typeof LayoutMoviesIdRecommendationsRoute
   '/movies/$id/similar': typeof LayoutMoviesIdSimilarRoute
-  '/movies/$id/trailer': typeof LayoutMoviesIdTrailerRoute
   '/movies/$id/videos': typeof LayoutMoviesIdVideosRoute
   '/movies/$id/watch': typeof LayoutMoviesIdWatchRoute
   '/people/$id/credits': typeof LayoutPeopleIdCreditsRoute
@@ -373,12 +388,11 @@ export interface FileRoutesByTo {
   '/tv-shows/$id/images': typeof LayoutTvShowsIdImagesRoute
   '/tv-shows/$id/recommendations': typeof LayoutTvShowsIdRecommendationsRoute
   '/tv-shows/$id/similar': typeof LayoutTvShowsIdSimilarRoute
-  '/tv-shows/$id/trailer': typeof LayoutTvShowsIdTrailerRoute
   '/tv-shows/$id/videos': typeof LayoutTvShowsIdVideosRoute
   '/tv-shows/$id/watch': typeof LayoutTvShowsIdWatchRoute
-  '/movies/$id': typeof LayoutMoviesIdIndexRoute
   '/people/$id': typeof LayoutPeopleIdIndexRoute
-  '/tv-shows/$id': typeof LayoutTvShowsIdIndexRoute
+  '/movies/$id/trailer': typeof LayoutMoviesIdOverviewTrailerRoute
+  '/tv-shows/$id/trailer': typeof LayoutTvShowsIdOverviewTrailerRoute
   '/movies/discover': typeof LayoutMoviesDiscoverLayoutIndexRoute
   '/tv-shows/$id/seasons': typeof LayoutTvShowsIdSeasonsIndexRoute
   '/tv-shows/discover': typeof LayoutTvShowsDiscoverLayoutIndexRoute
@@ -407,28 +421,30 @@ export interface FileRoutesById {
   '/_layout/tv-shows/on-the-air': typeof LayoutTvShowsOnTheAirRoute
   '/_layout/tv-shows/popular': typeof LayoutTvShowsPopularRoute
   '/_layout/tv-shows/top-rated': typeof LayoutTvShowsTopRatedRoute
+  '/_layout/movies/$id/_overview': typeof LayoutMoviesIdOverviewRouteWithChildren
   '/_layout/movies/$id/credits': typeof LayoutMoviesIdCreditsRoute
   '/_layout/movies/$id/images': typeof LayoutMoviesIdImagesRoute
   '/_layout/movies/$id/recommendations': typeof LayoutMoviesIdRecommendationsRoute
   '/_layout/movies/$id/similar': typeof LayoutMoviesIdSimilarRoute
-  '/_layout/movies/$id/trailer': typeof LayoutMoviesIdTrailerRoute
   '/_layout/movies/$id/videos': typeof LayoutMoviesIdVideosRoute
   '/_layout/movies/$id/watch': typeof LayoutMoviesIdWatchRoute
   '/_layout/movies/discover/_layout': typeof LayoutMoviesDiscoverLayoutRouteWithChildren
   '/_layout/people/$id/credits': typeof LayoutPeopleIdCreditsRoute
   '/_layout/people/$id/images': typeof LayoutPeopleIdImagesRoute
+  '/_layout/tv-shows/$id/_overview': typeof LayoutTvShowsIdOverviewRouteWithChildren
   '/_layout/tv-shows/$id/credits': typeof LayoutTvShowsIdCreditsRoute
   '/_layout/tv-shows/$id/images': typeof LayoutTvShowsIdImagesRoute
   '/_layout/tv-shows/$id/recommendations': typeof LayoutTvShowsIdRecommendationsRoute
   '/_layout/tv-shows/$id/similar': typeof LayoutTvShowsIdSimilarRoute
-  '/_layout/tv-shows/$id/trailer': typeof LayoutTvShowsIdTrailerRoute
   '/_layout/tv-shows/$id/videos': typeof LayoutTvShowsIdVideosRoute
   '/_layout/tv-shows/$id/watch': typeof LayoutTvShowsIdWatchRoute
   '/_layout/tv-shows/discover/_layout': typeof LayoutTvShowsDiscoverLayoutRouteWithChildren
-  '/_layout/movies/$id/': typeof LayoutMoviesIdIndexRoute
   '/_layout/people/$id/': typeof LayoutPeopleIdIndexRoute
-  '/_layout/tv-shows/$id/': typeof LayoutTvShowsIdIndexRoute
+  '/_layout/movies/$id/_overview/trailer': typeof LayoutMoviesIdOverviewTrailerRoute
+  '/_layout/tv-shows/$id/_overview/trailer': typeof LayoutTvShowsIdOverviewTrailerRoute
+  '/_layout/movies/$id/_overview/': typeof LayoutMoviesIdOverviewIndexRoute
   '/_layout/movies/discover/_layout/': typeof LayoutMoviesDiscoverLayoutIndexRoute
+  '/_layout/tv-shows/$id/_overview/': typeof LayoutTvShowsIdOverviewIndexRoute
   '/_layout/tv-shows/$id/seasons/': typeof LayoutTvShowsIdSeasonsIndexRoute
   '/_layout/tv-shows/discover/_layout/': typeof LayoutTvShowsDiscoverLayoutIndexRoute
   '/_layout/tv-shows/$id/seasons/$season/': typeof LayoutTvShowsIdSeasonsSeasonIndexRoute
@@ -460,7 +476,6 @@ export interface FileRouteTypes {
     | '/movies/$id/images'
     | '/movies/$id/recommendations'
     | '/movies/$id/similar'
-    | '/movies/$id/trailer'
     | '/movies/$id/videos'
     | '/movies/$id/watch'
     | '/movies/discover'
@@ -470,14 +485,15 @@ export interface FileRouteTypes {
     | '/tv-shows/$id/images'
     | '/tv-shows/$id/recommendations'
     | '/tv-shows/$id/similar'
-    | '/tv-shows/$id/trailer'
     | '/tv-shows/$id/videos'
     | '/tv-shows/$id/watch'
     | '/tv-shows/discover'
-    | '/movies/$id/'
     | '/people/$id/'
-    | '/tv-shows/$id/'
+    | '/movies/$id/trailer'
+    | '/tv-shows/$id/trailer'
+    | '/movies/$id/'
     | '/movies/discover/'
+    | '/tv-shows/$id/'
     | '/tv-shows/$id/seasons/'
     | '/tv-shows/discover/'
     | '/tv-shows/$id/seasons/$season/'
@@ -488,6 +504,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/'
     | '/collections/$id'
+    | '/movies/$id'
     | '/movies/now-playing'
     | '/movies/popular'
     | '/movies/top-rated'
@@ -496,6 +513,7 @@ export interface FileRouteTypes {
     | '/trending/movies'
     | '/trending/people'
     | '/trending/tv-shows'
+    | '/tv-shows/$id'
     | '/tv-shows/airing-today'
     | '/tv-shows/on-the-air'
     | '/tv-shows/popular'
@@ -504,7 +522,6 @@ export interface FileRouteTypes {
     | '/movies/$id/images'
     | '/movies/$id/recommendations'
     | '/movies/$id/similar'
-    | '/movies/$id/trailer'
     | '/movies/$id/videos'
     | '/movies/$id/watch'
     | '/people/$id/credits'
@@ -513,12 +530,11 @@ export interface FileRouteTypes {
     | '/tv-shows/$id/images'
     | '/tv-shows/$id/recommendations'
     | '/tv-shows/$id/similar'
-    | '/tv-shows/$id/trailer'
     | '/tv-shows/$id/videos'
     | '/tv-shows/$id/watch'
-    | '/movies/$id'
     | '/people/$id'
-    | '/tv-shows/$id'
+    | '/movies/$id/trailer'
+    | '/tv-shows/$id/trailer'
     | '/movies/discover'
     | '/tv-shows/$id/seasons'
     | '/tv-shows/discover'
@@ -546,28 +562,30 @@ export interface FileRouteTypes {
     | '/_layout/tv-shows/on-the-air'
     | '/_layout/tv-shows/popular'
     | '/_layout/tv-shows/top-rated'
+    | '/_layout/movies/$id/_overview'
     | '/_layout/movies/$id/credits'
     | '/_layout/movies/$id/images'
     | '/_layout/movies/$id/recommendations'
     | '/_layout/movies/$id/similar'
-    | '/_layout/movies/$id/trailer'
     | '/_layout/movies/$id/videos'
     | '/_layout/movies/$id/watch'
     | '/_layout/movies/discover/_layout'
     | '/_layout/people/$id/credits'
     | '/_layout/people/$id/images'
+    | '/_layout/tv-shows/$id/_overview'
     | '/_layout/tv-shows/$id/credits'
     | '/_layout/tv-shows/$id/images'
     | '/_layout/tv-shows/$id/recommendations'
     | '/_layout/tv-shows/$id/similar'
-    | '/_layout/tv-shows/$id/trailer'
     | '/_layout/tv-shows/$id/videos'
     | '/_layout/tv-shows/$id/watch'
     | '/_layout/tv-shows/discover/_layout'
-    | '/_layout/movies/$id/'
     | '/_layout/people/$id/'
-    | '/_layout/tv-shows/$id/'
+    | '/_layout/movies/$id/_overview/trailer'
+    | '/_layout/tv-shows/$id/_overview/trailer'
+    | '/_layout/movies/$id/_overview/'
     | '/_layout/movies/discover/_layout/'
+    | '/_layout/tv-shows/$id/_overview/'
     | '/_layout/tv-shows/$id/seasons/'
     | '/_layout/tv-shows/discover/_layout/'
     | '/_layout/tv-shows/$id/seasons/$season/'
@@ -721,11 +739,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutTvShowsTopRatedRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/_layout/movies/$id/': {
-      id: '/_layout/movies/$id/'
-      path: '/'
-      fullPath: '/movies/$id/'
-      preLoaderRoute: typeof LayoutMoviesIdIndexRouteImport
+    '/_layout/movies/$id/_overview': {
+      id: '/_layout/movies/$id/_overview'
+      path: ''
+      fullPath: '/movies/$id'
+      preLoaderRoute: typeof LayoutMoviesIdOverviewRouteImport
       parentRoute: typeof LayoutMoviesIdRoute
     }
     '/_layout/movies/$id/credits': {
@@ -754,13 +772,6 @@ declare module '@tanstack/react-router' {
       path: '/similar'
       fullPath: '/movies/$id/similar'
       preLoaderRoute: typeof LayoutMoviesIdSimilarRouteImport
-      parentRoute: typeof LayoutMoviesIdRoute
-    }
-    '/_layout/movies/$id/trailer': {
-      id: '/_layout/movies/$id/trailer'
-      path: '/trailer'
-      fullPath: '/movies/$id/trailer'
-      preLoaderRoute: typeof LayoutMoviesIdTrailerRouteImport
       parentRoute: typeof LayoutMoviesIdRoute
     }
     '/_layout/movies/$id/videos': {
@@ -805,11 +816,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutPeopleIdImagesRouteImport
       parentRoute: typeof LayoutPeopleIdRoute
     }
-    '/_layout/tv-shows/$id/': {
-      id: '/_layout/tv-shows/$id/'
-      path: '/'
-      fullPath: '/tv-shows/$id/'
-      preLoaderRoute: typeof LayoutTvShowsIdIndexRouteImport
+    '/_layout/tv-shows/$id/_overview': {
+      id: '/_layout/tv-shows/$id/_overview'
+      path: ''
+      fullPath: '/tv-shows/$id'
+      preLoaderRoute: typeof LayoutTvShowsIdOverviewRouteImport
       parentRoute: typeof LayoutTvShowsIdRoute
     }
     '/_layout/tv-shows/$id/credits': {
@@ -840,13 +851,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutTvShowsIdSimilarRouteImport
       parentRoute: typeof LayoutTvShowsIdRoute
     }
-    '/_layout/tv-shows/$id/trailer': {
-      id: '/_layout/tv-shows/$id/trailer'
-      path: '/trailer'
-      fullPath: '/tv-shows/$id/trailer'
-      preLoaderRoute: typeof LayoutTvShowsIdTrailerRouteImport
-      parentRoute: typeof LayoutTvShowsIdRoute
-    }
     '/_layout/tv-shows/$id/videos': {
       id: '/_layout/tv-shows/$id/videos'
       path: '/videos'
@@ -868,12 +872,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutTvShowsDiscoverLayoutRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/movies/$id/_overview/': {
+      id: '/_layout/movies/$id/_overview/'
+      path: '/'
+      fullPath: '/movies/$id/'
+      preLoaderRoute: typeof LayoutMoviesIdOverviewIndexRouteImport
+      parentRoute: typeof LayoutMoviesIdOverviewRoute
+    }
+    '/_layout/movies/$id/_overview/trailer': {
+      id: '/_layout/movies/$id/_overview/trailer'
+      path: '/trailer'
+      fullPath: '/movies/$id/trailer'
+      preLoaderRoute: typeof LayoutMoviesIdOverviewTrailerRouteImport
+      parentRoute: typeof LayoutMoviesIdOverviewRoute
+    }
     '/_layout/movies/discover/_layout/': {
       id: '/_layout/movies/discover/_layout/'
       path: '/'
       fullPath: '/movies/discover/'
       preLoaderRoute: typeof LayoutMoviesDiscoverLayoutIndexRouteImport
       parentRoute: typeof LayoutMoviesDiscoverLayoutRoute
+    }
+    '/_layout/tv-shows/$id/_overview/': {
+      id: '/_layout/tv-shows/$id/_overview/'
+      path: '/'
+      fullPath: '/tv-shows/$id/'
+      preLoaderRoute: typeof LayoutTvShowsIdOverviewIndexRouteImport
+      parentRoute: typeof LayoutTvShowsIdOverviewRoute
+    }
+    '/_layout/tv-shows/$id/_overview/trailer': {
+      id: '/_layout/tv-shows/$id/_overview/trailer'
+      path: '/trailer'
+      fullPath: '/tv-shows/$id/trailer'
+      preLoaderRoute: typeof LayoutTvShowsIdOverviewTrailerRouteImport
+      parentRoute: typeof LayoutTvShowsIdOverviewRoute
     }
     '/_layout/tv-shows/$id/seasons/': {
       id: '/_layout/tv-shows/$id/seasons/'
@@ -906,26 +938,40 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface LayoutMoviesIdOverviewRouteChildren {
+  LayoutMoviesIdOverviewTrailerRoute: typeof LayoutMoviesIdOverviewTrailerRoute
+  LayoutMoviesIdOverviewIndexRoute: typeof LayoutMoviesIdOverviewIndexRoute
+}
+
+const LayoutMoviesIdOverviewRouteChildren: LayoutMoviesIdOverviewRouteChildren =
+  {
+    LayoutMoviesIdOverviewTrailerRoute: LayoutMoviesIdOverviewTrailerRoute,
+    LayoutMoviesIdOverviewIndexRoute: LayoutMoviesIdOverviewIndexRoute,
+  }
+
+const LayoutMoviesIdOverviewRouteWithChildren =
+  LayoutMoviesIdOverviewRoute._addFileChildren(
+    LayoutMoviesIdOverviewRouteChildren,
+  )
+
 interface LayoutMoviesIdRouteChildren {
+  LayoutMoviesIdOverviewRoute: typeof LayoutMoviesIdOverviewRouteWithChildren
   LayoutMoviesIdCreditsRoute: typeof LayoutMoviesIdCreditsRoute
   LayoutMoviesIdImagesRoute: typeof LayoutMoviesIdImagesRoute
   LayoutMoviesIdRecommendationsRoute: typeof LayoutMoviesIdRecommendationsRoute
   LayoutMoviesIdSimilarRoute: typeof LayoutMoviesIdSimilarRoute
-  LayoutMoviesIdTrailerRoute: typeof LayoutMoviesIdTrailerRoute
   LayoutMoviesIdVideosRoute: typeof LayoutMoviesIdVideosRoute
   LayoutMoviesIdWatchRoute: typeof LayoutMoviesIdWatchRoute
-  LayoutMoviesIdIndexRoute: typeof LayoutMoviesIdIndexRoute
 }
 
 const LayoutMoviesIdRouteChildren: LayoutMoviesIdRouteChildren = {
+  LayoutMoviesIdOverviewRoute: LayoutMoviesIdOverviewRouteWithChildren,
   LayoutMoviesIdCreditsRoute: LayoutMoviesIdCreditsRoute,
   LayoutMoviesIdImagesRoute: LayoutMoviesIdImagesRoute,
   LayoutMoviesIdRecommendationsRoute: LayoutMoviesIdRecommendationsRoute,
   LayoutMoviesIdSimilarRoute: LayoutMoviesIdSimilarRoute,
-  LayoutMoviesIdTrailerRoute: LayoutMoviesIdTrailerRoute,
   LayoutMoviesIdVideosRoute: LayoutMoviesIdVideosRoute,
   LayoutMoviesIdWatchRoute: LayoutMoviesIdWatchRoute,
-  LayoutMoviesIdIndexRoute: LayoutMoviesIdIndexRoute,
 }
 
 const LayoutMoviesIdRouteWithChildren = LayoutMoviesIdRoute._addFileChildren(
@@ -948,29 +994,43 @@ const LayoutPeopleIdRouteWithChildren = LayoutPeopleIdRoute._addFileChildren(
   LayoutPeopleIdRouteChildren,
 )
 
+interface LayoutTvShowsIdOverviewRouteChildren {
+  LayoutTvShowsIdOverviewTrailerRoute: typeof LayoutTvShowsIdOverviewTrailerRoute
+  LayoutTvShowsIdOverviewIndexRoute: typeof LayoutTvShowsIdOverviewIndexRoute
+}
+
+const LayoutTvShowsIdOverviewRouteChildren: LayoutTvShowsIdOverviewRouteChildren =
+  {
+    LayoutTvShowsIdOverviewTrailerRoute: LayoutTvShowsIdOverviewTrailerRoute,
+    LayoutTvShowsIdOverviewIndexRoute: LayoutTvShowsIdOverviewIndexRoute,
+  }
+
+const LayoutTvShowsIdOverviewRouteWithChildren =
+  LayoutTvShowsIdOverviewRoute._addFileChildren(
+    LayoutTvShowsIdOverviewRouteChildren,
+  )
+
 interface LayoutTvShowsIdRouteChildren {
+  LayoutTvShowsIdOverviewRoute: typeof LayoutTvShowsIdOverviewRouteWithChildren
   LayoutTvShowsIdCreditsRoute: typeof LayoutTvShowsIdCreditsRoute
   LayoutTvShowsIdImagesRoute: typeof LayoutTvShowsIdImagesRoute
   LayoutTvShowsIdRecommendationsRoute: typeof LayoutTvShowsIdRecommendationsRoute
   LayoutTvShowsIdSimilarRoute: typeof LayoutTvShowsIdSimilarRoute
-  LayoutTvShowsIdTrailerRoute: typeof LayoutTvShowsIdTrailerRoute
   LayoutTvShowsIdVideosRoute: typeof LayoutTvShowsIdVideosRoute
   LayoutTvShowsIdWatchRoute: typeof LayoutTvShowsIdWatchRoute
-  LayoutTvShowsIdIndexRoute: typeof LayoutTvShowsIdIndexRoute
   LayoutTvShowsIdSeasonsIndexRoute: typeof LayoutTvShowsIdSeasonsIndexRoute
   LayoutTvShowsIdSeasonsSeasonIndexRoute: typeof LayoutTvShowsIdSeasonsSeasonIndexRoute
   LayoutTvShowsIdSeasonsSeasonEpisodesEpisodeRoute: typeof LayoutTvShowsIdSeasonsSeasonEpisodesEpisodeRoute
 }
 
 const LayoutTvShowsIdRouteChildren: LayoutTvShowsIdRouteChildren = {
+  LayoutTvShowsIdOverviewRoute: LayoutTvShowsIdOverviewRouteWithChildren,
   LayoutTvShowsIdCreditsRoute: LayoutTvShowsIdCreditsRoute,
   LayoutTvShowsIdImagesRoute: LayoutTvShowsIdImagesRoute,
   LayoutTvShowsIdRecommendationsRoute: LayoutTvShowsIdRecommendationsRoute,
   LayoutTvShowsIdSimilarRoute: LayoutTvShowsIdSimilarRoute,
-  LayoutTvShowsIdTrailerRoute: LayoutTvShowsIdTrailerRoute,
   LayoutTvShowsIdVideosRoute: LayoutTvShowsIdVideosRoute,
   LayoutTvShowsIdWatchRoute: LayoutTvShowsIdWatchRoute,
-  LayoutTvShowsIdIndexRoute: LayoutTvShowsIdIndexRoute,
   LayoutTvShowsIdSeasonsIndexRoute: LayoutTvShowsIdSeasonsIndexRoute,
   LayoutTvShowsIdSeasonsSeasonIndexRoute:
     LayoutTvShowsIdSeasonsSeasonIndexRoute,

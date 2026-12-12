@@ -1,4 +1,4 @@
-import { noop, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   createFileRoute,
   useCanGoBack,
@@ -6,7 +6,6 @@ import {
 } from "@tanstack/react-router";
 
 import { MediaTrailerDialog } from "@/components/media/media-trailer-dialog";
-import { movieProvidersOptions } from "@/data/movie/details.providers";
 import { movieVideosOptions } from "@/data/movie/details.videos";
 import { selectYoutubeTrailer } from "@/lib/tmdb-youtube";
 
@@ -38,11 +37,11 @@ const RouteComponent = () => {
   );
 };
 
-export const Route = createFileRoute("/_layout/movies/$id/trailer")({
+export const Route = createFileRoute("/_layout/movies/$id/_overview/trailer")({
   component: RouteComponent,
+  // The dialog opens over the overview, so the page-sized default pending view would grow the page under it while the videos load.
+  pendingComponent: () => null,
   loader: async ({ context, params: { id } }) => {
-    void context.queryClient.query(movieProvidersOptions(id)).catch(noop);
-
     await context.queryClient.query({
       ...movieVideosOptions(id),
       staleTime: "static",

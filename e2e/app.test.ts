@@ -703,6 +703,21 @@ for (const path of [
   });
 }
 
+for (const path of ["/movies/550", "/tv-shows/1399"]) {
+  test(`should keep ${path}'s overview behind its trailer`, async ({
+    page,
+  }) => {
+    await page.goto(`${path}/trailer`);
+
+    await expect(page.getByRole("dialog")).toBeVisible();
+    // The open dialog hides the page from the accessibility tree, so these look past it.
+    await expect(page.getByText("Top cast")).toBeVisible();
+    await expect(
+      page.getByRole("tab", { includeHidden: true, name: "Overview" }),
+    ).toHaveAttribute("aria-selected", "true");
+  });
+}
+
 for (const [from, to] of [
   ["/movies/550/watch", "/movies/550"],
   ["/movies/550/similar", "/movies/550/recommendations"],
