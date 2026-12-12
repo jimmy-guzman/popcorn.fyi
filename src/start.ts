@@ -5,8 +5,6 @@ import {
 } from "@tanstack/react-start";
 import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 
-import { isHumanVisitor } from "@/lib/bot-id";
-
 // Every page and server function returns the same public data to every visitor, so the CDN can answer repeat requests without invoking a function.
 export const CDN_CACHE_CONTROL =
   "public, s-maxage=3600, stale-while-revalidate=86400";
@@ -30,19 +28,8 @@ const cdnCacheMiddleware = createMiddleware({ type: "function" }).server(
   },
 );
 
-// A bot that renders pages in a browser also calls server functions from it, and each call can spend a third-party rate limit. Throwing before the cache middleware keeps a refusal out of the CDN.
-const botIdMiddleware = createMiddleware({ type: "function" }).server(
-  async ({ next }) => {
-    if (isServerFnRequest(getRequest()) && !(await isHumanVisitor())) {
-      throw new Error("BotID did not vouch for this visitor");
-    }
-
-    return await next();
-  },
-);
-
 export const startInstance = createStart(() => ({
-  functionMiddleware: [botIdMiddleware, cdnCacheMiddleware],
+  functionMiddleware: [cdnCacheMiddleware],
   // Start installs this CSRF check by default only when src/start.ts does not exist. A POST route gets it too, so another site cannot spend the chat budget from its visitors' browsers.
   requestMiddleware: [
     createCsrfMiddleware({

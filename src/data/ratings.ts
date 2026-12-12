@@ -7,6 +7,7 @@ import * as v from "valibot";
 import mdblistClient from "@/integrations/mdblist/client";
 import { rootRetrieve } from "@/integrations/mdblist/gen/sdk.gen";
 import type { RootRetrieveError } from "@/integrations/mdblist/gen/types.gen";
+import { humanOnlyMiddleware } from "@/lib/bot-id";
 import type { Id } from "@/schemas/id";
 import { RatingsInputSchema } from "@/schemas/ratings";
 
@@ -140,8 +141,12 @@ export const getRatings = createServerOnlyFn(
 );
 
 const ratingsFn = createServerFn({ method: "GET" })
+  .middleware([humanOnlyMiddleware])
   .validator(RatingsInputSchema)
   .handler(async ({ data }) => await getRatings(data));
+
+/** The path BotID's browser check must protect for `humanOnlyMiddleware` to pass. */
+export const ratingsFnUrl = ratingsFn.url;
 
 export type Rating = Awaited<ReturnType<typeof ratingsFn>>[number];
 

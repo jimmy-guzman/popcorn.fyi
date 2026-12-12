@@ -8,7 +8,7 @@ export const Route = createFileRoute("/api/chat")({
     handlers: {
       POST: async ({ request }) => {
         // Every answer spends the OpenRouter budget, so only a visitor BotID vouches for gets one.
-        if (!(await isHumanVisitor())) {
+        if (__BOTID_ENABLED__ && !(await isHumanVisitor())) {
           return new Response("Forbidden", { status: 403 });
         }
 

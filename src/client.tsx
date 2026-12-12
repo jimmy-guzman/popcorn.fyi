@@ -1,13 +1,17 @@
 import { StartClient } from "@tanstack/react-start/client";
-import { initBotId } from "botid/client/core";
 import { StrictMode, startTransition } from "react";
 import { hydrateRoot } from "react-dom/client";
 
-// BotID patches fetch before hydration, so the first server function call already carries its check.
+import { ratingsFnUrl } from "@/data/ratings";
+import { wikipediaFnUrl } from "@/data/wikipedia";
+import { protectWithBotId } from "@/lib/protect-with-bot-id";
+
 if (__BOTID_ENABLED__) {
-  initBotId({
+  // BotID patches fetch before hydration, so the first protected call already carries its check. Only the MDBList and Wikidata calls and the chat are protected, so a browser that blocks BotID's script loses those and keeps navigation.
+  protectWithBotId({
     protect: [
-      { method: "*", path: "/_serverFn/*" },
+      { method: "GET", path: ratingsFnUrl },
+      { method: "GET", path: wikipediaFnUrl },
       { method: "POST", path: "/api/chat" },
     ],
   });
