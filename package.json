@@ -14,7 +14,7 @@
     "fmt": "oxfmt --check",
     "fmt:fix": "oxfmt",
     "postinstall": "lefthook install",
-    "knip": "knip",
+    "knip": "knip && knip --production",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "preview": "node --env-file-if-exists=.env .output/server/index.mjs",

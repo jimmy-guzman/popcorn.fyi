@@ -1,3 +1,4 @@
+import "@tanstack/react-start/server-only";
 import { notFound } from "@tanstack/react-router";
 
 import { env } from "@/env";

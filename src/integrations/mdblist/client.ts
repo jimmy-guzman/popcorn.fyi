@@ -1,3 +1,4 @@
+import "@tanstack/react-start/server-only";
 import { env } from "@/env";
 import { createClient, createConfig } from "@/integrations/mdblist/gen/client";
 
