@@ -99,4 +99,11 @@ describe(PersonCard, () => {
 
     expect(screen.getByText("Person · Acting")).toBeInTheDocument();
   });
+
+  it("should call the person unknown when TMDB sends no name", async () => {
+    await render(<PersonCard person={{ ...person, name: "" }} />);
+
+    expect(screen.getByRole("link", { name: "Unknown" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Unknown" })).toBeInTheDocument();
+  });
 });

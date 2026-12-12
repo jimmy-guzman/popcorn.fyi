@@ -42,6 +42,9 @@ export const MediaPreview = ({
   title,
   voteCount,
 }: MediaPreviewProps) => {
+  // The cards pass a trimmed title, so the original title is trimmed before the two are compared.
+  const trimmedOriginalTitle = originalTitle?.trim();
+
   const stats = [
     isTruthy(releaseDate)
       ? { label: dateLabel, value: date(releaseDate) }
@@ -86,8 +89,9 @@ export const MediaPreview = ({
         <div className="flex min-w-0 flex-col gap-3 pt-2">
           <div className="flex flex-col gap-0.5">
             <p className="text-sm font-medium text-foreground">{title}</p>
-            {isTruthy(originalTitle) && originalTitle !== title ? (
-              <p className="text-muted-foreground">{originalTitle}</p>
+            {isTruthy(trimmedOriginalTitle) &&
+            trimmedOriginalTitle !== title ? (
+              <p className="text-muted-foreground">{trimmedOriginalTitle}</p>
             ) : null}
           </div>
           {stats.length > 0 ? (

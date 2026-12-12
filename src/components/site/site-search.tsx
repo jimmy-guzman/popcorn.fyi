@@ -31,9 +31,24 @@ const DEBOUNCE_MS = 300;
 const RESULT_LIMIT = 8;
 
 const destinations = {
-  movie: { icon: ClapperboardIcon, label: "Movie", to: "/movies/$id" },
-  person: { icon: UserIcon, label: "Person", to: "/people/$id" },
-  tv: { icon: TvIcon, label: "TV show", to: "/tv-shows/$id" },
+  movie: {
+    icon: ClapperboardIcon,
+    label: "Movie",
+    to: "/movies/$id",
+    untitled: "Untitled movie",
+  },
+  person: {
+    icon: UserIcon,
+    label: "Person",
+    to: "/people/$id",
+    untitled: "Unknown",
+  },
+  tv: {
+    icon: TvIcon,
+    label: "TV show",
+    to: "/tv-shows/$id",
+    untitled: "Untitled TV show",
+  },
 } as const;
 
 const isDestination = (
@@ -179,6 +194,17 @@ export const SiteSearch = () => {
                   const Icon = result.destination.icon;
                   const date = getTitleDate(result);
 
+                  // A movie carries title fields and a show or person name fields, so one list covers every kind.
+                  const name =
+                    [
+                      result.title,
+                      result.original_title,
+                      result.name,
+                      result.original_name,
+                    ]
+                      .map((value) => value?.trim())
+                      .find(isTruthy) ?? result.destination.untitled;
+
                   return (
                     <CommandItem
                       key={`${result.media_type}-${result.id}`}
@@ -192,9 +218,7 @@ export const SiteSearch = () => {
                       value={`${result.media_type}-${result.id}`}
                     >
                       <Icon aria-hidden />
-                      <span className="min-w-0 flex-1 truncate">
-                        {result.title ?? result.name}
-                      </span>
+                      <span className="min-w-0 flex-1 truncate">{name}</span>
                       <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                         {result.destination.label}
                         {isTruthy(date) ? ` · ${year(date)}` : null}

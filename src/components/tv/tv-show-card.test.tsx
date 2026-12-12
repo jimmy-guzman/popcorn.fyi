@@ -91,4 +91,37 @@ describe(TVShowCard, () => {
 
     await expect(screen.findByText("First aired")).resolves.toBeInTheDocument();
   });
+
+  it("should fall back to the original name when the name is blank", async () => {
+    await render(
+      <TVShowCard tvShow={{ ...tvShow, name: " ", original_name: "Shōgun" }} />,
+    );
+
+    expect(screen.getByRole("link", { name: "Shōgun" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Shōgun" })).toBeInTheDocument();
+  });
+
+  it("should call the show untitled when TMDB sends no name", async () => {
+    const { name, original_name, ...rest } = tvShow;
+
+    await render(<TVShowCard tvShow={{ ...rest, name: "" }} />);
+
+    expect(
+      screen.getByRole("link", { name: "Untitled TV show" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Untitled TV show")).toBeInTheDocument();
+  });
+
+  it("should not repeat a padded original name in the preview", async () => {
+    const { user } = await render(
+      <TVShowCard
+        tvShow={{ ...tvShow, name: " Shōgun ", original_name: " Shōgun " }}
+      />,
+    );
+
+    await user.hover(screen.getByRole("link", { name: "Shōgun" }));
+    await screen.findByText("First aired");
+
+    expect(screen.getAllByText("Shōgun")).toHaveLength(2);
+  });
 });

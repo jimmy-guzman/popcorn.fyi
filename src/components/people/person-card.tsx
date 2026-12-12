@@ -14,22 +14,24 @@ interface PersonCardProps {
   };
 }
 
-export const PersonCard = ({ kind, person }: PersonCardProps) => (
-  <Link
-    aria-label={person.name}
-    className="group flex flex-col gap-2 outline-none"
-    params={{ id: person.id }}
-    to="/people/$id"
-  >
-    <PosterFrame alt={person.name ?? ""} path={person.profile_path} />
-    <div className="flex flex-col gap-0.5 text-sm">
-      <span className="line-clamp-2 font-medium text-pretty">
-        {person.name}
-      </span>
-      <span className="text-muted-foreground">
-        {isTruthy(kind) ? `${kind} · ` : null}
-        {person.known_for_department ?? "N/A"}
-      </span>
-    </div>
-  </Link>
-);
+export const PersonCard = ({ kind, person }: PersonCardProps) => {
+  const name = [person.name?.trim()].find(isTruthy) ?? "Unknown";
+
+  return (
+    <Link
+      aria-label={name}
+      className="group flex flex-col gap-2 outline-none"
+      params={{ id: person.id }}
+      to="/people/$id"
+    >
+      <PosterFrame alt={name} path={person.profile_path} />
+      <div className="flex flex-col gap-0.5 text-sm">
+        <span className="line-clamp-2 font-medium text-pretty">{name}</span>
+        <span className="text-muted-foreground">
+          {isTruthy(kind) ? `${kind} · ` : null}
+          {person.known_for_department ?? "N/A"}
+        </span>
+      </div>
+    </Link>
+  );
+};

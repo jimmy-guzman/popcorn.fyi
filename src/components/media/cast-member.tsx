@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { isTruthy } from "remeda";
 
 import { PosterFrame } from "./poster-frame";
 
@@ -12,7 +13,7 @@ interface CastMemberProps {
 }
 
 export const CastMember = ({ person }: CastMemberProps) => {
-  const name = person.name ?? "Unknown";
+  const name = [person.name?.trim()].find(isTruthy) ?? "Unknown";
 
   return (
     <Link
