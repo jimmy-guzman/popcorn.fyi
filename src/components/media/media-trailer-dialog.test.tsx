@@ -71,4 +71,27 @@ describe(MediaTrailerDialog, () => {
 
     expect(handleClose).toHaveBeenCalledExactlyOnceWith();
   });
+
+  it("should close on Escape when it opens with a trailer playing", async () => {
+    const handleClose = vi.fn<() => void>();
+
+    server.use(
+      http.get("https://www.youtube.com/embed/testKey", () =>
+        HttpResponse.text(""),
+      ),
+    );
+
+    const { user } = await render(
+      <MediaTrailerDialog
+        handleClose={handleClose}
+        trailer={{ key: "testKey", name: "Test Trailer" }}
+      />,
+    );
+
+    expect(screen.getByTitle("Test Trailer")).not.toHaveFocus();
+
+    await user.keyboard("{Escape}");
+
+    expect(handleClose).toHaveBeenCalledExactlyOnceWith();
+  });
 });

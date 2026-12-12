@@ -1,4 +1,5 @@
 import { VideoOffIcon } from "lucide-react";
+import { useRef } from "react";
 import { isTruthy } from "remeda";
 
 import {
@@ -35,6 +36,7 @@ export const MediaTrailerDialog = ({
   trailer,
 }: MediaTrailerDialogProps) => {
   const heading = trailerHeading(trailer);
+  const popupRef = useRef<HTMLDivElement>(null);
 
   return (
     <Dialog
@@ -45,7 +47,13 @@ export const MediaTrailerDialog = ({
         }
       }}
     >
-      <DialogContent className="max-w-5xl sm:max-w-5xl" showCloseButton>
+      <DialogContent
+        className="max-w-5xl sm:max-w-5xl"
+        // By default focus moves to the first tabbable element, which is the YouTube iframe, and keys pressed inside a cross-origin frame never reach the dialog, so Escape would not close it.
+        initialFocus={popupRef}
+        ref={popupRef}
+        showCloseButton
+      >
         <DialogHeader>
           <DialogTitle>{heading}</DialogTitle>
         </DialogHeader>
