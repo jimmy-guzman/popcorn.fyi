@@ -48,4 +48,15 @@ describe("<CrewList />", () => {
       screen.getByRole("img", { name: "Image unavailable" }),
     ).toBeInTheDocument();
   });
+
+  it("should call a crew member unknown when TMDB sends no name", async () => {
+    await render(
+      <CrewList
+        crew={[{ id: 3, job: "Editor", name: "", profile_path: "/editor.jpg" }]}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "Unknown" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Unknown" })).toBeInTheDocument();
+  });
 });

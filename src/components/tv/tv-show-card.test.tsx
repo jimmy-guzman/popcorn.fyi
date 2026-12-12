@@ -91,4 +91,24 @@ describe(TVShowCard, () => {
 
     await expect(screen.findByText("First aired")).resolves.toBeInTheDocument();
   });
+
+  it("should fall back to the original name when the name is blank", async () => {
+    await render(
+      <TVShowCard tvShow={{ ...tvShow, name: " ", original_name: "Shōgun" }} />,
+    );
+
+    expect(screen.getByRole("link", { name: "Shōgun" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Shōgun" })).toBeInTheDocument();
+  });
+
+  it("should call the show untitled when TMDB sends no name", async () => {
+    const { name, original_name, ...rest } = tvShow;
+
+    await render(<TVShowCard tvShow={{ ...rest, name: "" }} />);
+
+    expect(
+      screen.getByRole("link", { name: "Untitled TV show" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Untitled TV show")).toBeInTheDocument();
+  });
 });

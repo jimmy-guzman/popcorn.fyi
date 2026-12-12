@@ -24,4 +24,15 @@ describe(CastMember, () => {
 
     expect(screen.getByText("Dom Cobb")).toBeInTheDocument();
   });
+
+  it("should call the person unknown when TMDB sends a blank name", async () => {
+    await render(
+      <CastMember person={{ character: "Dom Cobb", id: 6193, name: " " }} />,
+    );
+
+    expect(screen.getByRole("link", { name: "Unknown" })).toHaveAttribute(
+      "href",
+      "/people/6193",
+    );
+  });
 });

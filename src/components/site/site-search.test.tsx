@@ -125,4 +125,43 @@ describe(SiteSearch, () => {
       screen.getByRole("option", { name: 'See all results for "alien"' }),
     ).toBeVisible();
   });
+
+  it("should name a result whose title TMDB sends blank", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () =>
+        HttpResponse.json({
+          result: {
+            page: 1,
+            results: [
+              {
+                id: 1,
+                media_type: "movie",
+                original_title: "Le Samouraï",
+                release_date: "1967-10-25",
+                title: "",
+              },
+              {
+                first_air_date: "2024-01-01",
+                id: 2,
+                media_type: "tv",
+                name: " ",
+              },
+            ],
+          },
+        }),
+      ),
+    );
+
+    const { user } = await render(<SiteSearch />);
+
+    await user.keyboard("/");
+    await user.type(await screen.findByRole("combobox"), "samourai");
+
+    await expect(
+      screen.findByRole("option", { name: "Le Samouraï Movie · 1967" }),
+    ).resolves.toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "Untitled TV show TV show · 2024" }),
+    ).toBeInTheDocument();
+  });
 });
