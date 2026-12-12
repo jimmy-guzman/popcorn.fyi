@@ -40,6 +40,8 @@ const RouteComponent = () => {
 export const Route = createFileRoute("/_layout/tv-shows/$id/_overview/trailer")(
   {
     component: RouteComponent,
+    // The dialog opens over the overview, so the page-sized default pending view would grow the page under it while the videos load.
+    pendingComponent: () => null,
     loader: async ({ context, params: { id } }) => {
       await context.queryClient.query({
         ...tvVideosOptions(id),
