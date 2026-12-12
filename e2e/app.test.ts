@@ -411,6 +411,45 @@ test.describe("Movie details", () => {
   });
 });
 
+test.describe("Trailer", () => {
+  test("should leave the title page on Back after closing a trailer opened from it", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.goto("/movies/550");
+    // The Trailer link loads the dialog from the server until the page hydrates.
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("link", { name: "Trailer" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+
+    await page.keyboard.press("Escape");
+
+    await expect(page).toHaveURL("/movies/550");
+
+    await page.goBack();
+
+    await expect(page).toHaveURL("/");
+  });
+
+  test("should leave the title page on Back after closing a shared trailer link", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.goto("/movies/550/trailer");
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("dialog")).toBeVisible();
+
+    await page.keyboard.press("Escape");
+
+    await expect(page).toHaveURL("/movies/550");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await page.goBack();
+
+    await expect(page).toHaveURL("/");
+  });
+});
+
 test("should align crew names under photos and missing-image placeholders", async ({
   page,
 }) => {
