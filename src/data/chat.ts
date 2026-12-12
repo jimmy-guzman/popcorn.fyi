@@ -17,6 +17,7 @@ import { getMovieDetails } from "@/data/movie/details";
 import { getPersonDetails } from "@/data/people/details";
 import { getTvDetails } from "@/data/tv/details";
 import { env } from "@/env";
+import { TmdbError } from "@/integrations/tmdb/error";
 import { year } from "@/lib/date";
 import type { ChatPage } from "@/schemas/chat";
 import {
@@ -174,6 +175,19 @@ const describePage = async (page: ChatPage) => {
   return `The visitor is asking from the page of the ${label} ${name}${released}, whose id is ${id}. When they say "this", "it", "he", "she", or "they" without naming anyone, they mean that ${label}. You can name it and pass its id to a tool without looking it up.`;
 };
 
+/** Names the page a visitor asks from, or returns `null` when TMDB has no such id. Throws when TMDB fails. */
+const describeKnownPage = async (page: ChatPage) => {
+  try {
+    return await describePage(page);
+  } catch (error) {
+    if (error instanceof TmdbError && error.status === 404) {
+      return null;
+    }
+
+    throw error;
+  }
+};
+
 /** Reads a request's body as text, or returns nothing once the body passes the byte limit. */
 const readBodyWithinLimit = async (request: Request) => {
   const decoder = new TextDecoder();
@@ -230,6 +244,15 @@ export const answerChat = createServerOnlyFn(async (request: Request) => {
     return new Response("Conversation too long", { status: 413 });
   }
 
+  const pageDescription = isNonNullish(page.output)
+    ? await describeKnownPage(page.output)
+    : undefined;
+
+  // The browser leaves a page TMDB cannot find out of the request, so an id TMDB does not know never comes from it.
+  if (pageDescription === null) {
+    return new Response("Unknown page", { status: 400 });
+  }
+
   const abortController = new AbortController();
 
   const stream = chat({
@@ -246,7 +269,7 @@ export const answerChat = createServerOnlyFn(async (request: Request) => {
     systemPrompts: [
       describeAssistant(new Date().toISOString().slice(0, 10)),
       await describeGenres(),
-      ...(isNonNullish(page.output) ? [await describePage(page.output)] : []),
+      ...(isNonNullish(pageDescription) ? [pageDescription] : []),
     ],
     threadId,
     tools: [

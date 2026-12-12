@@ -5,6 +5,8 @@ import {
 } from "@tanstack/react-start";
 import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 
+import { tmdbNotFoundMiddleware } from "@/data/tmdb-not-found";
+
 // Every page and server function returns the same public data to every visitor, so the CDN can answer repeat requests without invoking a function.
 export const CDN_CACHE_CONTROL =
   "public, s-maxage=3600, stale-while-revalidate=86400";
@@ -29,7 +31,7 @@ const cdnCacheMiddleware = createMiddleware({ type: "function" }).server(
 );
 
 export const startInstance = createStart(() => ({
-  functionMiddleware: [cdnCacheMiddleware],
+  functionMiddleware: [cdnCacheMiddleware, tmdbNotFoundMiddleware],
   // Start installs this CSRF check by default only when src/start.ts does not exist. A POST route gets it too, so another site cannot spend the chat budget from its visitors' browsers.
   requestMiddleware: [
     createCsrfMiddleware({

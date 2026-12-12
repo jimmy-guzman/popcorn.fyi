@@ -139,4 +139,25 @@ describe("list_person_credits tool", () => {
       listPersonCredits.execute?.({ personId: 31 }),
     ).resolves.toHaveLength(20);
   });
+
+  it("should fail with TMDB's reason when TMDB has no such person", async () => {
+    server.use(
+      http.get("https://api.themoviedb.org/3/person/*", () =>
+        HttpResponse.json(
+          {
+            status_code: 34,
+            status_message: "The resource you requested could not be found.",
+            success: false,
+          },
+          { status: 404 },
+        ),
+      ),
+    );
+
+    await expect(
+      listPersonCredits.execute?.({ personId: 999_999_999 }),
+    ).rejects.toThrow(
+      "TMDB responded 404: The resource you requested could not be found.",
+    );
+  });
 });

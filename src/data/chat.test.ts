@@ -1180,6 +1180,50 @@ describe(answerChat, () => {
     },
   );
 
+  it("should answer 400 without asking the model for a page TMDB cannot find", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-key");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    const modelCalls = vi.fn<() => void>();
+
+    server.use(
+      http.get("https://api.themoviedb.org/3/movie/999999999", () =>
+        HttpResponse.json(
+          {
+            status_code: 34,
+            status_message: "The resource you requested could not be found.",
+            success: false,
+          },
+          { status: 404 },
+        ),
+      ),
+      http.post("https://openrouter.ai/api/v1/chat/completions", () => {
+        modelCalls();
+
+        return HttpResponse.error();
+      }),
+    );
+
+    const response = await answerChat(
+      new Request("http://localhost:3000/api/chat", {
+        body: JSON.stringify({
+          context: [],
+          forwardedProps: { page: { id: 999_999_999, kind: "movie" } },
+          messages: [{ content: "Is this good?", id: "1", role: "user" }],
+          runId: "run-1",
+          threadId: "thread-1",
+          tools: [],
+        }),
+        method: "POST",
+      }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(modelCalls).not.toHaveBeenCalled();
+  });
+
   it("should answer 400 for a kind of page it does not know", async () => {
     const response = await answerChat(
       new Request("http://localhost:3000/api/chat", {

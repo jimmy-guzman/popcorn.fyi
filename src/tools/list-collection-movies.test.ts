@@ -67,4 +67,25 @@ describe("list_collection_movies tool", () => {
       },
     ]);
   });
+
+  it("should fail with TMDB's reason when TMDB has no such collection", async () => {
+    server.use(
+      http.get("https://api.themoviedb.org/3/collection/*", () =>
+        HttpResponse.json(
+          {
+            status_code: 34,
+            status_message: "The resource you requested could not be found.",
+            success: false,
+          },
+          { status: 404 },
+        ),
+      ),
+    );
+
+    await expect(
+      listCollectionMovies.execute?.({ id: 999_999_999 }),
+    ).rejects.toThrow(
+      "TMDB responded 404: The resource you requested could not be found.",
+    );
+  });
 });
