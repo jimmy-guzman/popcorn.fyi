@@ -90,6 +90,8 @@ const parseRatingsResponse = ({
 /**
  * Looks up a title's scores, reusing a cached result for a day. Throws when
  * MDBList fails, and without calling it while a 429's Retry-After is running.
+ *
+ * @internal
  */
 export const getRatings = createServerOnlyFn(
   async ({ id, mediaType }: v.InferOutput<typeof RatingsInputSchema>) => {

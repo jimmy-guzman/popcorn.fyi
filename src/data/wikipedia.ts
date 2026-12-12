@@ -39,6 +39,8 @@ const fetchSitelinks = async (wikidataId: string) => {
  * Looks up the English Wikipedia article for a Wikidata item, reusing the
  * item's cached sitelinks for a week. Returns `null` when the item has no
  * English article, and throws when Wikidata fails.
+ *
+ * @internal
  */
 export const getWikipediaUrl = createServerOnlyFn(
   async (wikidataId: string) => {

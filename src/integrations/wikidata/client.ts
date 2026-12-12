@@ -1,3 +1,4 @@
+import "@tanstack/react-start/server-only";
 import { site } from "@/config/site";
 import { urls } from "@/config/urls";
 import { createClient, createConfig } from "@/integrations/wikidata/gen/client";
