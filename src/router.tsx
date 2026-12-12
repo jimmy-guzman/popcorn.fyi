@@ -33,7 +33,14 @@ export const getRouter = () => {
     scrollRestoration: true,
   });
 
-  setupRouterSsrQueryIntegration({ queryClient, router });
+  setupRouterSsrQueryIntegration({
+    dehydrateOptions: {
+      // A pending query streams as a promise, and a server-side failure then rejects it in the browser with nothing handling it, which also makes React client-render the waiting boundary and fetch again. A settled query streams as its data or its error.
+      shouldDehydrateQuery: (query) => query.state.status !== "pending",
+    },
+    queryClient,
+    router,
+  });
 
   return router;
 };
