@@ -111,4 +111,17 @@ describe(TVShowCard, () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Untitled TV show")).toBeInTheDocument();
   });
+
+  it("should not repeat a padded original name in the preview", async () => {
+    const { user } = await render(
+      <TVShowCard
+        tvShow={{ ...tvShow, name: " Shōgun ", original_name: " Shōgun " }}
+      />,
+    );
+
+    await user.hover(screen.getByRole("link", { name: "Shōgun" }));
+    await screen.findByText("First aired");
+
+    expect(screen.getAllByText("Shōgun")).toHaveLength(2);
+  });
 });
