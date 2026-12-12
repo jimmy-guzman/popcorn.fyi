@@ -398,14 +398,16 @@ test.describe("Movie details", () => {
     );
   });
 
-  test("should render the movie's external links on the server", async ({
+  test("should render the IMDb link but not the Wikipedia link on the server", async ({
     request,
   }) => {
     const response = await request.get("/movies/550");
     const html = await response.text();
 
-    expect(html).toContain('href="https://en.wikipedia.org/wiki/Fight_Club"');
     expect(html).toContain('href="https://www.imdb.com/title/tt0137523"');
+    expect(html).not.toContain(
+      'href="https://en.wikipedia.org/wiki/Fight_Club"',
+    );
   });
 });
 
