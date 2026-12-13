@@ -60,6 +60,44 @@ describe(collectTitles, () => {
     ]);
   });
 
+  it("should collect the titles of a result that says how many there are in all", () => {
+    const messages: UIMessage[] = [
+      {
+        id: "1",
+        parts: [
+          {
+            arguments: "{}",
+            id: "call-1",
+            name: "discover_titles",
+            output: {
+              titles: [
+                {
+                  id: 396_535,
+                  mediaType: "movie",
+                  name: "Train to Busan",
+                  releaseDate: "2016-07-20",
+                },
+              ],
+              total: 86,
+            },
+            state: "input-complete",
+            type: "tool-call",
+          },
+        ],
+        role: "assistant",
+      },
+    ];
+
+    expect(collectTitles(messages)).toStrictEqual([
+      {
+        id: 396_535,
+        mediaType: "movie",
+        name: "Train to Busan",
+        releaseDate: "2016-07-20",
+      },
+    ]);
+  });
+
   it("should collect nothing from a result that holds no titles", () => {
     const messages: UIMessage[] = [
       {

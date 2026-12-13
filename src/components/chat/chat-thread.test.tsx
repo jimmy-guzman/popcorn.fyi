@@ -167,7 +167,7 @@ describe(ChatThread, () => {
           },
           { toolCallId: "call-2", type: "TOOL_CALL_END" },
           {
-            content: "[]",
+            content: JSON.stringify({ titles: [], total: 0 }),
             messageId: "calls-1",
             toolCallId: "call-2",
             type: "TOOL_CALL_RESULT",

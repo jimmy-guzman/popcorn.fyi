@@ -13,11 +13,7 @@ import { hasId } from "@/lib/predicates";
 import { MovieOrderSchema, TvOrderSchema } from "@/schemas/discover-order";
 import { PageSchema } from "@/schemas/pagination";
 
-import {
-  RESULT_LIMIT,
-  summarizeTitle,
-  TitleSummariesSchema,
-} from "./title-summary";
+import { summarizeTitle, TitleListSchema } from "./title-summary";
 
 // TMDB's own top rated lists use this floor. Without one, the rating sort leads with titles a handful of people scored 10.
 const RATING_VOTE_FLOOR = 200;
@@ -38,6 +34,15 @@ const sorts = {
 
 const listGenres = (genres: { id?: number; name?: string }[]) =>
   genres.map((genre) => `${genre.id} ${genre.name}`).join(", ");
+
+/** TMDB's count of every title that matches, which tells the model how much of the list one page shows. Throws when TMDB leaves it out. */
+const readTotal = (total: number | null | undefined) => {
+  if (!isNonNullish(total)) {
+    throw new Error("TMDB sent a discover page without total_results");
+  }
+
+  return total;
+};
 
 // The model sends an empty list to mean no filter, and an empty parameter is not the same request as a missing one.
 const joinIds = (ids: number[] | undefined, separator: string) =>
@@ -64,7 +69,7 @@ export const describeGenres = async () => {
 
 export const discoverTitles = toolDefinition({
   description:
-    "List movies or TV shows that match filters. Every filter is optional and they combine. Genre ids are in your instructions. Get keyword ids from find_keywords, person ids from find_people, and service ids from find_services.",
+    "List movies or TV shows that match filters, with how many match in all. Every filter is optional and they combine. Genre ids are in your instructions. Get keyword ids from find_keywords, person ids from find_people, and service ids from find_services.",
   inputSchema: toStandardJsonSchema(
     v.object({
       companyIds: v.optional(
@@ -99,7 +104,7 @@ export const discoverTitles = toolDefinition({
         v.pipe(
           PageSchema,
           v.description(
-            `Which page of the list to return, with all 20 titles on it. Pass it only for the page the visitor is on, or one after it when they ask for more of that list. Without it you get the first ${RESULT_LIMIT} titles`,
+            "Which page of the list to return, each with up to 20 titles. Pass it only for the page the visitor is on, or the next page when they ask for more of a list. Without it you get page 1",
           ),
         ),
       ),
@@ -151,7 +156,7 @@ export const discoverTitles = toolDefinition({
     }),
   ),
   name: "discover_titles",
-  outputSchema: toStandardJsonSchema(TitleSummariesSchema),
+  outputSchema: toStandardJsonSchema(TitleListSchema),
 }).server(async (input) => {
   const sortBy = input.sortBy ?? "popularity";
 
@@ -165,9 +170,6 @@ export const discoverTitles = toolDefinition({
     sortBy === "newest" && !startsLater
       ? (input.releasedTo ?? today)
       : input.releasedTo;
-
-  // A visitor asking about a page can see every title on it.
-  const limit = isNonNullish(input.page) ? undefined : RESULT_LIMIT;
 
   const filters = {
     "page": input.page ?? 1,
@@ -183,7 +185,7 @@ export const discoverTitles = toolDefinition({
   };
 
   if (input.mediaType === "movie") {
-    const { results } = await discoverMovies({
+    const { results, total_results } = await discoverMovies({
       ...filters,
       "primary_release_date.gte": input.releasedFrom,
       "primary_release_date.lte": releasedTo,
@@ -193,10 +195,12 @@ export const discoverTitles = toolDefinition({
       "with_people": joinIds(input.personIds, ","),
     });
 
-    return orEmpty(results)
-      .filter(hasId)
-      .slice(0, limit)
-      .map((movie) => summarizeTitle("movie", movie));
+    return {
+      titles: orEmpty(results)
+        .filter(hasId)
+        .map((movie) => summarizeTitle("movie", movie)),
+      total: readTotal(total_results),
+    };
   }
 
   if (isNonNullish(joinIds(input.personIds, ","))) {
@@ -205,7 +209,7 @@ export const discoverTitles = toolDefinition({
     );
   }
 
-  const { results } = await discoverTvShows({
+  const { results, total_results } = await discoverTvShows({
     ...filters,
     "first_air_date.gte": input.releasedFrom,
     "first_air_date.lte": releasedTo,
@@ -214,8 +218,10 @@ export const discoverTitles = toolDefinition({
       : v.parse(TvOrderSchema, sortBy),
   });
 
-  return orEmpty(results)
-    .filter(hasId)
-    .slice(0, limit)
-    .map((show) => summarizeTitle("tv", show));
+  return {
+    titles: orEmpty(results)
+      .filter(hasId)
+      .map((show) => summarizeTitle("tv", show)),
+    total: readTotal(total_results),
+  };
 });

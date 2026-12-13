@@ -5,6 +5,7 @@ import * as v from "valibot";
 
 import { year } from "@/lib/date";
 import {
+  TitleListSchema,
   TitleSummariesSchema,
   TitleSummarySchema,
 } from "@/tools/title-summary";
@@ -19,9 +20,13 @@ export const titlePages = {
 
 export type Title = v.InferOutput<typeof TitleSummarySchema>;
 
-// A tool returns a list of titles or one title's details. Every other result fails to parse.
+// A tool returns a list of titles, part of a longer list, or one title's details. Every other result fails to parse.
 const ToolTitlesSchema = v.union([
   TitleSummariesSchema,
+  v.pipe(
+    TitleListSchema,
+    v.transform(({ titles }) => titles),
+  ),
   v.pipe(
     TitleSummarySchema,
     v.transform((title) => [title]),
