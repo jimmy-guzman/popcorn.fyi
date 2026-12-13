@@ -1,6 +1,6 @@
 import { toolDefinition } from "@tanstack/ai";
 import { toStandardJsonSchema } from "@valibot/to-json-schema";
-import { groupBy, isTruthy, sortBy } from "remeda";
+import { groupBy, isNonNullish, isTruthy, omit, sortBy } from "remeda";
 import * as v from "valibot";
 
 import { getPersonCredits } from "@/data/people/details.credits";
@@ -12,14 +12,53 @@ import { summarizeTitle, TitleSummarySchema } from "./title-summary";
 // A long career runs to hundreds of credits, and the model reads every one it is given.
 const RESULT_LIMIT = 20;
 
+// TMDB's own top rated lists use this floor, as discover_titles does. Without one, a rating order leads with titles a handful of people scored.
+const RATING_VOTE_FLOOR = 200;
+
 const isTitle = <T extends { media_type?: string }>(
   credit: T,
 ): credit is T & { media_type: "movie" | "tv" } =>
   credit.media_type === "movie" || credit.media_type === "tv";
 
+type CreditedTitle = ReturnType<typeof summarizeTitle> & {
+  roles: string[];
+  votes: number;
+};
+
+const isRated = (
+  title: CreditedTitle,
+): title is CreditedTitle & { rating: number } =>
+  isNonNullish(title.rating) && title.votes >= RATING_VOTE_FLOOR;
+
+const OrderSchema = v.picklist([
+  "best_known",
+  "newest",
+  "best_rated",
+  "worst_rated",
+]);
+
+const orders = {
+  best_known: (titles: CreditedTitle[]) =>
+    sortBy(titles, [(title) => title.votes, "desc"]),
+  best_rated: (titles: CreditedTitle[]) =>
+    sortBy(titles.filter(isRated), [(title) => title.rating, "desc"]),
+  // An announced title often has no date yet, and it comes out after every title that has one.
+  newest: (titles: CreditedTitle[]) =>
+    sortBy(
+      titles,
+      [(title) => isTruthy(title.releaseDate), "asc"],
+      [(title) => title.releaseDate ?? "", "desc"],
+    ),
+  worst_rated: (titles: CreditedTitle[]) =>
+    sortBy(titles.filter(isRated), [(title) => title.rating, "asc"]),
+} satisfies Record<
+  v.InferOutput<typeof OrderSchema>,
+  (titles: CreditedTitle[]) => CreditedTitle[]
+>;
+
 export const listPersonCredits = toolDefinition({
   description:
-    "List the movies and TV shows one person worked on, best known first, with the character they played or the job they did. Use it for requests like 'what else has she been in'.",
+    "List up to 20 of the movies and TV shows one person worked on, with the character they played or the job they did. Use it for requests like 'what else has she been in'. Pick the order that answers the request: newest for what they did lately or have coming up, and best_rated or worst_rated for their best or worst.",
   inputSchema: toStandardJsonSchema(
     v.object({
       mediaType: v.optional(
@@ -33,6 +72,14 @@ export const listPersonCredits = toolDefinition({
         v.integer(),
         v.description("The person's id, from find_people or get_title"),
       ),
+      sortBy: v.optional(
+        v.pipe(
+          OrderSchema,
+          v.description(
+            `best_known is the default. newest lists announced titles with no date first, then the latest released. best_rated and worst_rated leave out titles with fewer than ${RATING_VOTE_FLOOR} votes`,
+          ),
+        ),
+      ),
     }),
   ),
   name: "list_person_credits",
@@ -44,7 +91,7 @@ export const listPersonCredits = toolDefinition({
       }),
     ),
   ),
-}).server(async ({ mediaType, personId }) => {
+}).server(async ({ mediaType, personId, sortBy: order = "best_known" }) => {
   const { cast, crew } = await getPersonCredits(personId);
 
   const credits = [
@@ -62,10 +109,13 @@ export const listPersonCredits = toolDefinition({
     groupBy(credits, (credit) => `${credit.media_type}:${credit.id}`),
   );
 
-  return sortBy(byTitle, [([credit]) => credit.vote_count ?? 0, "desc"])
+  const titles = byTitle.map((group) => ({
+    ...summarizeTitle(group[0].media_type, group[0]),
+    roles: group.map((credit) => credit.role).filter(isTruthy),
+    votes: group[0].vote_count ?? 0,
+  }));
+
+  return orders[order](titles)
     .slice(0, RESULT_LIMIT)
-    .map((group) => ({
-      ...summarizeTitle(group[0].media_type, group[0]),
-      roles: group.map((credit) => credit.role).filter(isTruthy),
-    }));
+    .map((title) => omit(title, ["votes"]));
 });
