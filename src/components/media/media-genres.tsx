@@ -27,7 +27,8 @@ export const MediaGenres = ({ genres, media }: MediaGenresProps) =>
       className={cn(
         badgeVariants({ variant: "secondary" }),
         // A badge clips what overflows it, which would clip the tap area too.
-        "touch-target overflow-visible",
+        // On touch a chip is sized to be tapped, and 12px apart its 44px tap area never overlaps the next row's.
+        "touch-target overflow-visible pointer-coarse:h-8 pointer-coarse:px-3 pointer-coarse:text-sm",
       )}
       key={genre.id}
       search={{ with_genres: genre.id.toString() }}

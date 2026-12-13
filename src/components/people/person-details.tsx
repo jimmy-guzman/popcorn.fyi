@@ -129,17 +129,19 @@ export const PersonDetails = ({ person }: PersonDetailsProps) => {
                   .join(" · ")
               : "No birthday available."}
           </p>
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="secondary">
-              {person.known_for_department ?? "N/A"}
-            </Badge>
-            {isNonNullish(person.popularity) ? (
-              <Badge variant="secondary">
-                Popularity {person.popularity.toFixed(1)}
-              </Badge>
-            ) : null}
-          </div>
         </>
+      }
+      meta={
+        <div className="flex flex-wrap gap-2">
+          <Badge variant="secondary">
+            {person.known_for_department ?? "N/A"}
+          </Badge>
+          {isNonNullish(person.popularity) ? (
+            <Badge variant="secondary">
+              Popularity {person.popularity.toFixed(1)}
+            </Badge>
+          ) : null}
+        </div>
       }
       poster={poster}
     >

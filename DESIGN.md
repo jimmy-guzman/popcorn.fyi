@@ -45,7 +45,7 @@ Header, content, and footer share one width: Tailwind's `container`, centered, w
 
 Breakpoints sit where the content breaks. The filters move into a bottom panel below `sm`, and the title page becomes three columns at `lg`. A row that scrolls sideways on a phone fades at its right edge to show there is more. The page itself does not scroll sideways at any width.
 
-Touch is decided by the pointer, not by the width. The `touch-target` utility gives a small control a tap area 44px tall on a touch screen without changing how it looks.
+Touch is decided by the pointer, not by the width. The `touch-target` utility gives a small control a tap area 44px tall on a touch screen without changing how it looks. A genre chip is the exception: on a touch screen it grows to 32px, and chips sit 12px apart, so wrapped rows stay 44px apart and read as one group. A status pill beside them stays small, since it is not a link.
 
 ## Elevation & depth
 
@@ -80,7 +80,7 @@ These patterns repeat across the site. Reuse one before building another:
 - **Search:** one palette, opened from the header, with `/`, or with `Cmd+K`. Its header control is a link to `/search`, so search works before scripts load. Each result row shows a small poster or portrait, or its kind's icon when TMDB has no image, so two titles with one name differ at a glance.
 - **Ask:** one conversation, opened from the header on every page. From 1280px the panel docks beside the page, which stays in use, and stays open from page to page. `Cmd+B` or `Ctrl+B` opens and closes the docked panel. Below that it opens over the page, closes when the page changes, and expands for more room. On a title, person, collection, or discover page, a chip above the field names what the assistant has been told the visitor is looking at. A reply links each title it names and shows a poster tile for it, except the title of the page the visitor is on. The JustWatch credit sits under the field, since a reply can name where to watch at any point. The lookups behind a reply sit in one line that opens into steps. The conversation lasts as long as the browser tab, so a reload keeps it.
 - **Filters:** `DiscoverFilterBar`. Each filter is a button that shows its value once set. On a phone the filters live in a bottom panel, and the ones that are set stay in the row.
-- **Title header:** `MediaDetailView` gives Overview the full header with the backdrop. `MediaDetailSummary` gives every other tab a small poster, the name, and one line of facts.
+- **Title header:** `MediaDetailView` gives Overview the full header with the backdrop. A phone shows the backdrop as a short strip, so the title stays on the first screen. A tablet shows the whole frame, up to half the screen, with the poster and the title on its faded lower part. From 1280px it is a strip again. The ratings and genres run the full width under the poster on a phone. `MediaDetailSummary` gives every other tab a small poster, the name, and one line of facts.
 - **Empty state:** the shadcn `Empty` component.
 
 ## Do's and don'ts

@@ -90,7 +90,7 @@ const FeaturedTitle = ({ featured }: FeaturedTitleProps) => {
       backdropPath={featured.backdrop_path}
       eyebrow={`Trending today · ${isMovie ? "Movie" : "TV show"}`}
       genres={
-        <div className="flex flex-wrap gap-2 pointer-coarse:gap-y-6">
+        <div className="flex flex-wrap gap-2 pointer-coarse:gap-3">
           <MediaGenres
             genres={namedGenres(
               featured.genre_ids,
