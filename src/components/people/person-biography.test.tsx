@@ -2,6 +2,7 @@ import { render, screen } from "@/testing/utils";
 
 import { PersonBiography } from "./person-biography";
 
+// Whether the six-line clamp cuts the text takes layout, which happy-dom lacks, so e2e covers the button and its toggle.
 describe(PersonBiography, () => {
   it("should show a short biography in full, with nothing to expand", async () => {
     await render(<PersonBiography biography="Born in London in 1970." />);
@@ -10,36 +11,13 @@ describe(PersonBiography, () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("should show only the opening of a long biography", async () => {
+  it("should keep a long biography's paragraphs while it is folded", async () => {
     const biography = `${"He was born in London. ".repeat(30)}\nHe now lives in Los Angeles.`;
 
     await render(<PersonBiography biography={biography} />);
 
-    expect(
-      screen.queryByText("He now lives in Los Angeles."),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Read full biography" }),
-    ).toHaveAttribute("aria-expanded", "false");
-  });
-
-  it("should show the rest when asked, and fold it away again", async () => {
-    const biography = `${"He was born in London. ".repeat(30)}\nHe now lives in Los Angeles.`;
-
-    const { user } = await render(<PersonBiography biography={biography} />);
-
-    await user.click(
-      screen.getByRole("button", { name: "Read full biography" }),
+    expect(screen.getByText("He now lives in Los Angeles.")).toBeInstanceOf(
+      HTMLParagraphElement,
     );
-
-    expect(
-      screen.getByText("He now lives in Los Angeles."),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Show less" }));
-
-    expect(
-      screen.queryByText("He now lives in Los Angeles."),
-    ).not.toBeInTheDocument();
   });
 });
