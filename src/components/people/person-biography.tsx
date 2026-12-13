@@ -20,22 +20,25 @@ export const PersonBiography = ({ biography }: PersonBiographyProps) => {
           "space-y-4 text-pretty text-muted-foreground",
           !isExpanded && "line-clamp-6",
         )}
-        // Whether six lines hold the text depends on the width, so the button follows the layout as it changes. Only the clamped text can overflow, so the expanded text keeps the last answer, and the button stays in place, with its focus, when it folds the text away.
+        // Whether six lines hold the text depends on the width, so the button follows the layout as it changes. A web font that loads late rewraps the text inside the same six-line box, which no resize reports, so its arrival measures again too. Only the clamped text can overflow, so the expanded text keeps the last answer, and the button stays in place, with its focus, when it folds the text away.
         ref={(text) => {
-          const observer = new ResizeObserver((entries) => {
-            for (const { target } of entries) {
-              if (!isExpanded) {
-                setIsClamped(target.scrollHeight > target.clientHeight);
-              }
+          const measure = () => {
+            if (!isExpanded && isNonNullish(text)) {
+              setIsClamped(text.scrollHeight > text.clientHeight);
             }
-          });
+          };
+
+          const observer = new ResizeObserver(measure);
 
           if (isNonNullish(text)) {
             observer.observe(text);
           }
 
+          document.fonts.addEventListener("loadingdone", measure);
+
           return () => {
             observer.disconnect();
+            document.fonts.removeEventListener("loadingdone", measure);
           };
         }}
       >
