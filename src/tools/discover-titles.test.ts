@@ -393,6 +393,18 @@ describe("discover_titles tool", () => {
     },
   );
 
+  it("should fail when TMDB does not say how many titles match", async () => {
+    server.use(
+      http.get("https://api.themoviedb.org/3/discover/movie", () =>
+        HttpResponse.json({ results: [] }),
+      ),
+    );
+
+    await expect(
+      discoverTitles.execute?.({ mediaType: "movie" }),
+    ).rejects.toThrow("TMDB sent a discover page without total_results");
+  });
+
   it("should refuse to filter TV shows by person", async () => {
     await expect(
       discoverTitles.execute?.({ mediaType: "tv", personIds: [1_260_481] }),

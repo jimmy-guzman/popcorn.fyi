@@ -126,13 +126,21 @@ describe("list_person_credits tool", () => {
     });
   });
 
-  it("should list undated titles, then the newest, first when asked for the newest", async () => {
+  it("should list undated titles, then the newest, first when asked for the newest, from every credit", async () => {
     server.use(
       http.get(
         "https://api.themoviedb.org/3/person/1373737/combined_credits",
         () =>
           HttpResponse.json({
             cast: [
+              ...Array.from({ length: 20 }, (_, index) => ({
+                character: "Lead",
+                id: index + 1,
+                media_type: "movie",
+                release_date: `${2000 + index}-01-01`,
+                title: `Movie ${index + 1}`,
+                vote_count: 10_000,
+              })),
               {
                 character: "Dani",
                 id: 530_385,
@@ -171,17 +179,20 @@ describe("list_person_credits tool", () => {
       ),
     );
 
-    await expect(
-      listPersonCredits.execute?.({ personId: 1_373_737, sortBy: "newest" }),
-    ).resolves.toStrictEqual({
-      titles: [
-        expect.objectContaining({ name: "The Maid" }),
-        expect.objectContaining({ name: "Avengers: Doomsday" }),
-        expect.objectContaining({ name: "Thunderbolts*" }),
-        expect.objectContaining({ name: "Midsommar" }),
-      ],
-      total: 4,
+    const credits = await listPersonCredits.execute?.({
+      personId: 1_373_737,
+      sortBy: "newest",
     });
+
+    expect(
+      credits?.titles.slice(0, 4).map((title) => title.name),
+    ).toStrictEqual([
+      "The Maid",
+      "Avengers: Doomsday",
+      "Thunderbolts*",
+      "Midsommar",
+    ]);
+    expect(credits?.total).toBe(24);
   });
 
   it.each([
@@ -216,7 +227,7 @@ describe("list_person_credits tool", () => {
                   media_type: "movie",
                   title: "Elysium",
                   vote_average: 6.5,
-                  vote_count: 9000,
+                  vote_count: 200,
                 },
                 {
                   character: "Will Hunting",
@@ -240,7 +251,7 @@ describe("list_person_credits tool", () => {
                   media_type: "movie",
                   title: "A Documentary Few Have Seen",
                   vote_average: 9.5,
-                  vote_count: 12,
+                  vote_count: 199,
                 },
               ],
               crew: [],
