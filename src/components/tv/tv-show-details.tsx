@@ -125,6 +125,10 @@ export const TVShowDetails = ({ tvShow }: TVShowDetailsProps) => {
               {facts.join(" · ")}
             </p>
           ) : null}
+        </>
+      }
+      meta={
+        <>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <MediaRating
               average={tvShow.vote_average}
@@ -134,7 +138,7 @@ export const TVShowDetails = ({ tvShow }: TVShowDetailsProps) => {
               <ExternalRatings options={tvRatingsOptions(tvShow.id)} />
             ) : null}
           </div>
-          <div className="flex flex-wrap gap-2 pointer-coarse:gap-y-6">
+          <div className="flex flex-wrap items-center gap-2 pointer-coarse:gap-3">
             <MediaStatus status={tvShow.status} />
             <MediaGenres genres={genres} media="tv-shows" />
           </div>

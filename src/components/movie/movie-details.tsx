@@ -136,6 +136,10 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
               {facts.join(" · ")}
             </p>
           ) : null}
+        </>
+      }
+      meta={
+        <>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <MediaRating
               average={movie.vote_average}
@@ -145,7 +149,7 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
               <ExternalRatings options={movieRatingsOptions(movie.id)} />
             ) : null}
           </div>
-          <div className="flex flex-wrap gap-2 pointer-coarse:gap-y-6">
+          <div className="flex flex-wrap items-center gap-2 pointer-coarse:gap-3">
             <MediaStatus status={movie.status} />
             <MediaGenres genres={genres} media="movies" />
           </div>
