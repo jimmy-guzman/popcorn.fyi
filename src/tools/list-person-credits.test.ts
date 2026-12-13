@@ -51,28 +51,31 @@ describe("list_person_credits tool", () => {
 
     await expect(
       listPersonCredits.execute?.({ personId: 138 }),
-    ).resolves.toStrictEqual([
-      {
-        id: 680,
-        mediaType: "movie",
-        name: "Pulp Fiction",
-        overview: "A burger-loving hit man and his partner.",
-        posterPath: "/pulp.jpg",
-        rating: 8.5,
-        roles: ["Jimmie Dimmick", "Director"],
-        releaseDate: "1994-09-10",
-      },
-      {
-        id: 500,
-        mediaType: "movie",
-        name: "Reservoir Dogs",
-        overview: undefined,
-        posterPath: undefined,
-        rating: 8.1,
-        roles: ["Mr. Brown"],
-        releaseDate: "1992-09-02",
-      },
-    ]);
+    ).resolves.toStrictEqual({
+      titles: [
+        {
+          id: 680,
+          mediaType: "movie",
+          name: "Pulp Fiction",
+          overview: "A burger-loving hit man and his partner.",
+          posterPath: "/pulp.jpg",
+          rating: 8.5,
+          roles: ["Jimmie Dimmick", "Director"],
+          releaseDate: "1994-09-10",
+        },
+        {
+          id: 500,
+          mediaType: "movie",
+          name: "Reservoir Dogs",
+          overview: undefined,
+          posterPath: undefined,
+          rating: 8.1,
+          roles: ["Mr. Brown"],
+          releaseDate: "1992-09-02",
+        },
+      ],
+      total: 2,
+    });
   });
 
   it("should list only TV shows when asked for them", async () => {
@@ -106,18 +109,21 @@ describe("list_person_credits tool", () => {
 
     await expect(
       listPersonCredits.execute?.({ mediaType: "tv", personId: 1_260_481 }),
-    ).resolves.toStrictEqual([
-      {
-        id: 85_552,
-        mediaType: "tv",
-        name: "Russian Doll",
-        overview: undefined,
-        posterPath: undefined,
-        rating: undefined,
-        roles: ["Maxine"],
-        releaseDate: "2019-02-01",
-      },
-    ]);
+    ).resolves.toStrictEqual({
+      titles: [
+        {
+          id: 85_552,
+          mediaType: "tv",
+          name: "Russian Doll",
+          overview: undefined,
+          posterPath: undefined,
+          rating: undefined,
+          roles: ["Maxine"],
+          releaseDate: "2019-02-01",
+        },
+      ],
+      total: 1,
+    });
   });
 
   it("should list undated titles, then the newest, first when asked for the newest", async () => {
@@ -165,26 +171,34 @@ describe("list_person_credits tool", () => {
       ),
     );
 
-    const credits = await listPersonCredits.execute?.({
-      personId: 1_373_737,
-      sortBy: "newest",
+    await expect(
+      listPersonCredits.execute?.({ personId: 1_373_737, sortBy: "newest" }),
+    ).resolves.toStrictEqual({
+      titles: [
+        expect.objectContaining({ name: "The Maid" }),
+        expect.objectContaining({ name: "Avengers: Doomsday" }),
+        expect.objectContaining({ name: "Thunderbolts*" }),
+        expect.objectContaining({ name: "Midsommar" }),
+      ],
+      total: 4,
     });
-
-    expect(credits?.map((credit) => credit.name)).toStrictEqual([
-      "The Maid",
-      "Avengers: Doomsday",
-      "Thunderbolts*",
-      "Midsommar",
-    ]);
   });
 
   it.each([
     {
-      expected: ["Good Will Hunting", "The Martian", "Elysium"],
+      expected: [
+        expect.objectContaining({ name: "Good Will Hunting" }),
+        expect.objectContaining({ name: "The Martian" }),
+        expect.objectContaining({ name: "Elysium" }),
+      ],
       sortBy: "best_rated",
     },
     {
-      expected: ["Elysium", "The Martian", "Good Will Hunting"],
+      expected: [
+        expect.objectContaining({ name: "Elysium" }),
+        expect.objectContaining({ name: "The Martian" }),
+        expect.objectContaining({ name: "Good Will Hunting" }),
+      ],
       sortBy: "worst_rated",
     },
   ] as const)(
@@ -234,16 +248,16 @@ describe("list_person_credits tool", () => {
         ),
       );
 
-      const credits = await listPersonCredits.execute?.({
-        personId: 1892,
-        sortBy,
+      await expect(
+        listPersonCredits.execute?.({ personId: 1892, sortBy }),
+      ).resolves.toStrictEqual({
+        titles: expected,
+        total: 3,
       });
-
-      expect(credits?.map((credit) => credit.name)).toStrictEqual(expected);
     },
   );
 
-  it("should list at most 20 titles", async () => {
+  it("should list at most 20 titles, with how many there are in all", async () => {
     server.use(
       http.get("https://api.themoviedb.org/3/person/31/combined_credits", () =>
         HttpResponse.json({
@@ -258,9 +272,10 @@ describe("list_person_credits tool", () => {
       ),
     );
 
-    await expect(
-      listPersonCredits.execute?.({ personId: 31 }),
-    ).resolves.toHaveLength(20);
+    const credits = await listPersonCredits.execute?.({ personId: 31 });
+
+    expect(credits?.titles).toHaveLength(20);
+    expect(credits?.total).toBe(25);
   });
 
   it("should fail with TMDB's reason when TMDB has no such person", async () => {

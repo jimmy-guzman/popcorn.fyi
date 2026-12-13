@@ -26,6 +26,7 @@ describe("discover_titles tool", () => {
               vote_average: 7.75,
             },
           ],
+          total_results: 86,
         });
       }),
     );
@@ -44,17 +45,20 @@ describe("discover_titles tool", () => {
         releasedTo: "2019-12-31",
         serviceIds: [8, 337],
       }),
-    ).resolves.toStrictEqual([
-      {
-        id: 396_535,
-        mediaType: "movie",
-        name: "Train to Busan",
-        overview: "A virus outbreak spreads on a train to Busan.",
-        posterPath: "/busan.jpg",
-        rating: 7.8,
-        releaseDate: "2016-07-20",
-      },
-    ]);
+    ).resolves.toStrictEqual({
+      titles: [
+        {
+          id: 396_535,
+          mediaType: "movie",
+          name: "Train to Busan",
+          overview: "A virus outbreak spreads on a train to Busan.",
+          posterPath: "/busan.jpg",
+          rating: 7.8,
+          releaseDate: "2016-07-20",
+        },
+      ],
+      total: 86,
+    });
 
     expect(Object.fromEntries(await requested.promise)).toStrictEqual({
       "page": "1",
@@ -91,23 +95,27 @@ describe("discover_titles tool", () => {
               vote_average: 8.4,
             },
           ],
+          total_results: 412,
         });
       }),
     );
 
     await expect(
       discoverTitles.execute?.({ mediaType: "tv", releasedFrom: "2022-01-01" }),
-    ).resolves.toStrictEqual([
-      {
-        id: 95_396,
-        mediaType: "tv",
-        name: "Severance",
-        overview: "Mark leads a team whose memories are divided.",
-        posterPath: "/severance.jpg",
-        rating: 8.4,
-        releaseDate: "2022-02-17",
-      },
-    ]);
+    ).resolves.toStrictEqual({
+      titles: [
+        {
+          id: 95_396,
+          mediaType: "tv",
+          name: "Severance",
+          overview: "Mark leads a team whose memories are divided.",
+          posterPath: "/severance.jpg",
+          rating: 8.4,
+          releaseDate: "2022-02-17",
+        },
+      ],
+      total: 412,
+    });
 
     expect(Object.fromEntries(await requested.promise)).toStrictEqual({
       "first_air_date.gte": "2022-01-01",
@@ -124,7 +132,7 @@ describe("discover_titles tool", () => {
       http.get("https://api.themoviedb.org/3/discover/movie", ({ request }) => {
         requested.resolve(new URL(request.url).searchParams);
 
-        return HttpResponse.json({ results: [] });
+        return HttpResponse.json({ results: [], total_results: 0 });
       }),
     );
 
@@ -134,7 +142,7 @@ describe("discover_titles tool", () => {
         mediaType: "movie",
         serviceIds: [],
       }),
-    ).resolves.toStrictEqual([]);
+    ).resolves.toStrictEqual({ titles: [], total: 0 });
 
     expect(Object.fromEntries(await requested.promise)).toStrictEqual({
       page: "1",
@@ -150,7 +158,7 @@ describe("discover_titles tool", () => {
       http.get("https://api.themoviedb.org/3/discover/tv", ({ request }) => {
         requested.resolve(new URL(request.url).searchParams);
 
-        return HttpResponse.json({ results: [] });
+        return HttpResponse.json({ results: [], total_results: 0 });
       }),
     );
 
@@ -160,7 +168,7 @@ describe("discover_titles tool", () => {
         serviceIds: [8],
         serviceRegion: "GB",
       }),
-    ).resolves.toStrictEqual([]);
+    ).resolves.toStrictEqual({ titles: [], total: 0 });
 
     expect(Object.fromEntries(await requested.promise)).toStrictEqual({
       page: "1",
@@ -177,7 +185,7 @@ describe("discover_titles tool", () => {
       http.get("https://api.themoviedb.org/3/discover/movie", ({ request }) => {
         requested.resolve(new URL(request.url).searchParams);
 
-        return HttpResponse.json({ results: [] });
+        return HttpResponse.json({ results: [], total_results: 0 });
       }),
     );
 
@@ -206,7 +214,7 @@ describe("discover_titles tool", () => {
       http.get("https://api.themoviedb.org/3/discover/tv", ({ request }) => {
         requested.resolve(new URL(request.url).searchParams);
 
-        return HttpResponse.json({ results: [] });
+        return HttpResponse.json({ results: [], total_results: 0 });
       }),
     );
 
@@ -227,7 +235,7 @@ describe("discover_titles tool", () => {
       http.get("https://api.themoviedb.org/3/discover/movie", ({ request }) => {
         requested.resolve(new URL(request.url).searchParams);
 
-        return HttpResponse.json({ results: [] });
+        return HttpResponse.json({ results: [], total_results: 0 });
       }),
     );
 
@@ -260,7 +268,7 @@ describe("discover_titles tool", () => {
       http.get("https://api.themoviedb.org/3/discover/movie", ({ request }) => {
         requested.resolve(new URL(request.url).searchParams);
 
-        return HttpResponse.json({ results: [] });
+        return HttpResponse.json({ results: [], total_results: 0 });
       }),
     );
 
@@ -294,7 +302,7 @@ describe("discover_titles tool", () => {
           ({ request }) => {
             requested.resolve(new URL(request.url).searchParams);
 
-            return HttpResponse.json({ results: [] });
+            return HttpResponse.json({ results: [], total_results: 0 });
           },
         ),
       );
@@ -318,7 +326,7 @@ describe("discover_titles tool", () => {
         http.get("https://api.themoviedb.org/3/discover/tv", ({ request }) => {
           requested.resolve(new URL(request.url).searchParams);
 
-          return HttpResponse.json({ results: [] });
+          return HttpResponse.json({ results: [], total_results: 0 });
         }),
       );
 
@@ -367,7 +375,7 @@ describe("discover_titles tool", () => {
           ({ request }) => {
             pages.push(new URL(request.url).searchParams.get("page"));
 
-            return HttpResponse.json({ results });
+            return HttpResponse.json({ results, total_results: 60 });
           },
         ),
       );
@@ -380,8 +388,8 @@ describe("discover_titles tool", () => {
       const shows = await discoverTitles.execute?.({ mediaType: "tv", page });
 
       expect(pages).toStrictEqual([requested, requested]);
-      expect(movies).toHaveLength(total);
-      expect(shows).toHaveLength(total);
+      expect(movies?.titles).toHaveLength(total);
+      expect(shows?.titles).toHaveLength(total);
     },
   );
 
