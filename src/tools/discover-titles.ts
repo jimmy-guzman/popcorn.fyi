@@ -13,11 +13,7 @@ import { hasId } from "@/lib/predicates";
 import { MovieOrderSchema, TvOrderSchema } from "@/schemas/discover-order";
 import { PageSchema } from "@/schemas/pagination";
 
-import {
-  RESULT_LIMIT,
-  summarizeTitle,
-  TitleSummariesSchema,
-} from "./title-summary";
+import { summarizeTitle, TitleSummariesSchema } from "./title-summary";
 
 // TMDB's own top rated lists use this floor. Without one, the rating sort leads with titles a handful of people scored 10.
 const RATING_VOTE_FLOOR = 200;
@@ -99,7 +95,7 @@ export const discoverTitles = toolDefinition({
         v.pipe(
           PageSchema,
           v.description(
-            `Which page of the list to return, with all 20 titles on it. Pass it only for the page the visitor is on, or one after it when they ask for more of that list. Without it you get the first ${RESULT_LIMIT} titles`,
+            "Which page of the list to return, each with up to 20 titles. Pass it only for the page the visitor is on, or the next page when they ask for more of a list. Without it you get page 1",
           ),
         ),
       ),
@@ -166,9 +162,6 @@ export const discoverTitles = toolDefinition({
       ? (input.releasedTo ?? today)
       : input.releasedTo;
 
-  // A visitor asking about a page can see every title on it.
-  const limit = isNonNullish(input.page) ? undefined : RESULT_LIMIT;
-
   const filters = {
     "page": input.page ?? 1,
     "vote_count.gte": sortBy === "rating" ? RATING_VOTE_FLOOR : undefined,
@@ -195,7 +188,6 @@ export const discoverTitles = toolDefinition({
 
     return orEmpty(results)
       .filter(hasId)
-      .slice(0, limit)
       .map((movie) => summarizeTitle("movie", movie));
   }
 
@@ -216,6 +208,5 @@ export const discoverTitles = toolDefinition({
 
   return orEmpty(results)
     .filter(hasId)
-    .slice(0, limit)
     .map((show) => summarizeTitle("tv", show));
 });
