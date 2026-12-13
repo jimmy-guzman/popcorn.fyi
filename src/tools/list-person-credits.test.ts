@@ -268,6 +268,47 @@ describe("list_person_credits tool", () => {
     },
   );
 
+  it.each([
+    { others: 8.11, sortBy: "best_rated", target: 8.14 },
+    { others: 8.14, sortBy: "worst_rated", target: 8.06 },
+  ] as const)(
+    "should put the title with the exact $sortBy first when ratings round to the same tenth",
+    async ({ others, sortBy, target }) => {
+      server.use(
+        http.get("https://api.themoviedb.org/3/person/7/combined_credits", () =>
+          HttpResponse.json({
+            cast: [
+              ...Array.from({ length: 20 }, (_, index) => ({
+                character: "Lead",
+                id: index + 1,
+                media_type: "movie",
+                title: `Movie ${index + 1}`,
+                vote_average: others,
+                vote_count: 200,
+              })),
+              {
+                character: "Lead",
+                id: 99,
+                media_type: "movie",
+                title: "The Outlier",
+                vote_average: target,
+                vote_count: 200,
+              },
+            ],
+            crew: [],
+          }),
+        ),
+      );
+
+      const credits = await listPersonCredits.execute?.({
+        personId: 7,
+        sortBy,
+      });
+
+      expect(credits?.titles[0]?.name).toBe("The Outlier");
+    },
+  );
+
   it("should list at most 20 titles, with how many there are in all", async () => {
     server.use(
       http.get("https://api.themoviedb.org/3/person/31/combined_credits", () =>
