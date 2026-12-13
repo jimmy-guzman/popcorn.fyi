@@ -22,13 +22,15 @@ const isTitle = <T extends { media_type?: string }>(
 
 type CreditedTitle = ReturnType<typeof summarizeTitle> & {
   roles: string[];
+  // The rating a title shows is rounded to a tenth, so two titles can show the same rating and still rank apart.
+  voteAverage: number | undefined;
   votes: number;
 };
 
 const isRated = (
   title: CreditedTitle,
-): title is CreditedTitle & { rating: number } =>
-  isNonNullish(title.rating) && title.votes >= RATING_VOTE_FLOOR;
+): title is CreditedTitle & { voteAverage: number } =>
+  isNonNullish(title.voteAverage) && title.votes >= RATING_VOTE_FLOOR;
 
 const OrderSchema = v.picklist([
   "best_known",
@@ -41,7 +43,7 @@ const orders = {
   best_known: (titles: CreditedTitle[]) =>
     sortBy(titles, [(title) => title.votes, "desc"]),
   best_rated: (titles: CreditedTitle[]) =>
-    sortBy(titles.filter(isRated), [(title) => title.rating, "desc"]),
+    sortBy(titles.filter(isRated), [(title) => title.voteAverage, "desc"]),
   // An announced title often has no date yet, and it comes out after every title that has one.
   newest: (titles: CreditedTitle[]) =>
     sortBy(
@@ -50,7 +52,7 @@ const orders = {
       [(title) => title.releaseDate ?? "", "desc"],
     ),
   worst_rated: (titles: CreditedTitle[]) =>
-    sortBy(titles.filter(isRated), [(title) => title.rating, "asc"]),
+    sortBy(titles.filter(isRated), [(title) => title.voteAverage, "asc"]),
 } satisfies Record<
   v.InferOutput<typeof OrderSchema>,
   (titles: CreditedTitle[]) => CreditedTitle[]
@@ -115,6 +117,7 @@ export const listPersonCredits = toolDefinition({
   const titles = byTitle.map((group) => ({
     ...summarizeTitle(group[0].media_type, group[0]),
     roles: group.map((credit) => credit.role).filter(isTruthy),
+    voteAverage: group[0].vote_average,
     votes: group[0].vote_count ?? 0,
   }));
 
@@ -123,7 +126,7 @@ export const listPersonCredits = toolDefinition({
   return {
     titles: ordered
       .slice(0, RESULT_LIMIT)
-      .map((title) => omit(title, ["votes"])),
+      .map((title) => omit(title, ["voteAverage", "votes"])),
     total: ordered.length,
   };
 });
