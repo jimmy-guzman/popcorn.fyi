@@ -30,6 +30,12 @@ export const TitleSummarySchema = v.object({
 
 export const TitleSummariesSchema = v.array(TitleSummarySchema);
 
+/** Titles a tool returns from a longer list, and how many the list holds in all. */
+export const TitleListSchema = v.object({
+  titles: TitleSummariesSchema,
+  total: v.number(),
+});
+
 /** Trims a TMDB movie or TV show to the fields a tool returns. */
 export const summarizeTitle = (mediaType: "movie" | "tv", title: TmdbTitle) => {
   const name = mediaType === "movie" ? title.title : title.name;

@@ -58,7 +58,7 @@ const orders = {
 
 export const listPersonCredits = toolDefinition({
   description:
-    "List up to 20 of the movies and TV shows one person worked on, with the character they played or the job they did. Use it for requests like 'what else has she been in'. Pick the order that answers the request: newest for what they did lately or have coming up, and best_rated or worst_rated for their best or worst.",
+    "List up to 20 of the movies and TV shows one person worked on, with the character they played or the job they did, and how many the order lists in all. Use it for requests like 'what else has she been in'. Pick the order that answers the request: newest for what they did lately or have coming up, and best_rated or worst_rated for their best or worst.",
   inputSchema: toStandardJsonSchema(
     v.object({
       mediaType: v.optional(
@@ -84,12 +84,15 @@ export const listPersonCredits = toolDefinition({
   ),
   name: "list_person_credits",
   outputSchema: toStandardJsonSchema(
-    v.array(
-      v.object({
-        ...TitleSummarySchema.entries,
-        roles: v.array(v.string()),
-      }),
-    ),
+    v.object({
+      titles: v.array(
+        v.object({
+          ...TitleSummarySchema.entries,
+          roles: v.array(v.string()),
+        }),
+      ),
+      total: v.number(),
+    }),
   ),
 }).server(async ({ mediaType, personId, sortBy: order = "best_known" }) => {
   const { cast, crew } = await getPersonCredits(personId);
@@ -115,7 +118,12 @@ export const listPersonCredits = toolDefinition({
     votes: group[0].vote_count ?? 0,
   }));
 
-  return orders[order](titles)
-    .slice(0, RESULT_LIMIT)
-    .map((title) => omit(title, ["votes"]));
+  const ordered = orders[order](titles);
+
+  return {
+    titles: ordered
+      .slice(0, RESULT_LIMIT)
+      .map((title) => omit(title, ["votes"])),
+    total: ordered.length,
+  };
 });
