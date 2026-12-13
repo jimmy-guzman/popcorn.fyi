@@ -1,3 +1,4 @@
+import { within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 
 import { server } from "@/testing/mocks/server";
@@ -163,5 +164,86 @@ describe(SiteSearch, () => {
     expect(
       screen.getByRole("option", { name: "Untitled TV show TV show · 2024" }),
     ).toBeInTheDocument();
+  });
+
+  it("should show each result's poster or portrait", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () =>
+        HttpResponse.json({
+          result: {
+            page: 1,
+            results: [
+              {
+                id: 438_631,
+                media_type: "movie",
+                poster_path: "/dune.jpg",
+                release_date: "2021-09-15",
+                title: "Dune",
+              },
+              {
+                id: 1_190_668,
+                media_type: "person",
+                name: "Timothée Chalamet",
+                profile_path: "/chalamet.jpg",
+              },
+            ],
+          },
+        }),
+      ),
+    );
+
+    const { user } = await render(<SiteSearch />);
+
+    await user.keyboard("/");
+    await user.type(await screen.findByRole("combobox"), "dune");
+
+    const movie = await screen.findByRole("option", {
+      name: "Dune Movie · 2021",
+    });
+
+    const person = screen.getByRole("option", {
+      name: "Timothée Chalamet Person",
+    });
+
+    expect(within(movie).getByRole("presentation")).toHaveAttribute(
+      "src",
+      "https://image.tmdb.org/t/p/w185//dune.jpg",
+    );
+    expect(within(person).getByRole("presentation")).toHaveAttribute(
+      "src",
+      "https://image.tmdb.org/t/p/w185//chalamet.jpg",
+    );
+  });
+
+  it("should show no picture for a result TMDB has no image for", async () => {
+    server.use(
+      http.get("*/_serverFn/*", () =>
+        HttpResponse.json({
+          result: {
+            page: 1,
+            results: [
+              {
+                id: 438_631,
+                media_type: "movie",
+                poster_path: null,
+                release_date: "2021-09-15",
+                title: "Dune",
+              },
+            ],
+          },
+        }),
+      ),
+    );
+
+    const { user } = await render(<SiteSearch />);
+
+    await user.keyboard("/");
+    await user.type(await screen.findByRole("combobox"), "dune");
+
+    const movie = await screen.findByRole("option", {
+      name: "Dune Movie · 2021",
+    });
+
+    expect(within(movie).queryByRole("presentation")).not.toBeInTheDocument();
   });
 });

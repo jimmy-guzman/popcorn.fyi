@@ -26,6 +26,7 @@ import { searchOptions } from "@/data/search.list";
 import { orEmpty } from "@/lib/array";
 import { year } from "@/lib/date";
 import { hasId } from "@/lib/predicates";
+import { tmdbImageUrl } from "@/lib/tmdb-images";
 
 const DEBOUNCE_MS = 300;
 const RESULT_LIMIT = 8;
@@ -61,6 +62,13 @@ const getTitleDate = (title: {
   release_date?: string;
   first_air_date?: string;
 }) => (title.media_type === "tv" ? title.first_air_date : title.release_date);
+
+const thumbnailPath = (result: {
+  media_type?: string;
+  poster_path?: string;
+  profile_path?: string;
+}) =>
+  result.media_type === "person" ? result.profile_path : result.poster_path;
 
 const isTypingInField = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -193,6 +201,7 @@ export const SiteSearch = () => {
                 {results.map((result) => {
                   const Icon = result.destination.icon;
                   const date = getTitleDate(result);
+                  const thumbnail = thumbnailPath(result);
 
                   // A movie carries title fields and a show or person name fields, so one list covers every kind.
                   const name =
@@ -217,7 +226,20 @@ export const SiteSearch = () => {
                       }}
                       value={`${result.media_type}-${result.id}`}
                     >
-                      <Icon aria-hidden />
+                      {/* The name follows in the row, so the picture adds nothing to read aloud. */}
+                      {isTruthy(thumbnail) ? (
+                        <img
+                          alt=""
+                          className="h-12 w-8 shrink-0 rounded-sm bg-muted object-cover"
+                          decoding="async"
+                          loading="lazy"
+                          src={tmdbImageUrl(thumbnail, "w185")}
+                        />
+                      ) : (
+                        <span className="flex h-12 w-8 shrink-0 items-center justify-center rounded-sm bg-muted">
+                          <Icon aria-hidden />
+                        </span>
+                      )}
                       <span className="min-w-0 flex-1 truncate">{name}</span>
                       <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                         {result.destination.label}
