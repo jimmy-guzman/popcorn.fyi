@@ -120,6 +120,129 @@ describe("list_person_credits tool", () => {
     ]);
   });
 
+  it("should list undated titles, then the newest, first when asked for the newest", async () => {
+    server.use(
+      http.get(
+        "https://api.themoviedb.org/3/person/1373737/combined_credits",
+        () =>
+          HttpResponse.json({
+            cast: [
+              {
+                character: "Dani",
+                id: 530_385,
+                media_type: "movie",
+                release_date: "2019-07-03",
+                title: "Midsommar",
+                vote_count: 9000,
+              },
+              {
+                character: "Yelena Belova",
+                id: 1_003_596,
+                media_type: "movie",
+                release_date: "2026-12-15",
+                title: "Avengers: Doomsday",
+                vote_count: 23,
+              },
+              {
+                character: "Yelena Belova",
+                id: 986_056,
+                media_type: "movie",
+                release_date: "2025-04-30",
+                title: "Thunderbolts*",
+                vote_count: 3000,
+              },
+            ],
+            crew: [
+              {
+                id: 1_234_567,
+                job: "Producer",
+                media_type: "movie",
+                title: "The Maid",
+                vote_count: 0,
+              },
+            ],
+          }),
+      ),
+    );
+
+    const credits = await listPersonCredits.execute?.({
+      personId: 1_373_737,
+      sortBy: "newest",
+    });
+
+    expect(credits?.map((credit) => credit.name)).toStrictEqual([
+      "The Maid",
+      "Avengers: Doomsday",
+      "Thunderbolts*",
+      "Midsommar",
+    ]);
+  });
+
+  it.each([
+    {
+      expected: ["Good Will Hunting", "The Martian", "Elysium"],
+      sortBy: "best_rated",
+    },
+    {
+      expected: ["Elysium", "The Martian", "Good Will Hunting"],
+      sortBy: "worst_rated",
+    },
+  ] as const)(
+    "should list titles with at least 200 votes by rating when asked for the $sortBy",
+    async ({ expected, sortBy }) => {
+      server.use(
+        http.get(
+          "https://api.themoviedb.org/3/person/1892/combined_credits",
+          () =>
+            HttpResponse.json({
+              cast: [
+                {
+                  character: "Max",
+                  id: 68_724,
+                  media_type: "movie",
+                  title: "Elysium",
+                  vote_average: 6.5,
+                  vote_count: 9000,
+                },
+                {
+                  character: "Will Hunting",
+                  id: 489,
+                  media_type: "movie",
+                  title: "Good Will Hunting",
+                  vote_average: 8.2,
+                  vote_count: 12_000,
+                },
+                {
+                  character: "Mark Watney",
+                  id: 286_217,
+                  media_type: "movie",
+                  title: "The Martian",
+                  vote_average: 7.7,
+                  vote_count: 20_000,
+                },
+                {
+                  character: "Himself",
+                  id: 1_111_111,
+                  media_type: "movie",
+                  title: "A Documentary Few Have Seen",
+                  vote_average: 9.5,
+                  vote_count: 12,
+                },
+              ],
+              crew: [],
+            }),
+        ),
+      );
+
+      const credits = await listPersonCredits.execute?.({
+        personId: 1892,
+        sortBy,
+      });
+
+      expect(credits?.map((credit) => credit.name)).toStrictEqual(expected);
+    },
+  );
+
   it("should list at most 20 titles", async () => {
     server.use(
       http.get("https://api.themoviedb.org/3/person/31/combined_credits", () =>
