@@ -346,10 +346,10 @@ describe("discover_titles tool", () => {
 
   it.each([
     {
-      listed: "the first 10 titles",
+      listed: "all 20 titles of page 1",
       page: undefined,
       requested: "1",
-      total: 10,
+      total: 20,
     },
     { listed: "all 20 titles of page 3", page: 3, requested: "3", total: 20 },
   ])(
