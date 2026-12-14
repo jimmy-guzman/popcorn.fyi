@@ -6,13 +6,25 @@ import * as v from "valibot";
 
 import { SearchField } from "@/components/search/search-field";
 import { SearchList } from "@/components/search/search-list";
+import { ListContentSkeleton } from "@/components/shared/list-content-skeleton";
 import { ListPagination } from "@/components/shared/list-pagination";
+import { Skeleton } from "@/components/ui/skeleton";
 import { site } from "@/config/site";
 import { searchOptions } from "@/data/search.list";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 import { seo } from "@/lib/seo";
 import { SearchSchema } from "@/schemas/search";
+
+const RoutePending = () => (
+  <div className="flex flex-col gap-6">
+    <h1 className="text-2xl font-semibold tracking-tight text-balance">
+      Search
+    </h1>
+    <Skeleton className="h-9 w-full max-w-xl" />
+    <ListContentSkeleton />
+  </div>
+);
 
 const RouteComponent = () => {
   const search = Route.useSearch();
@@ -43,6 +55,7 @@ const RouteComponent = () => {
 
 export const Route = createFileRoute("/_layout/search")({
   component: RouteComponent,
+  pendingComponent: RoutePending,
   validateSearch: SearchSchema,
   // No loaderDeps: a new query must not put the page into a pending state, which would hide the field while the visitor types. The component fetches every query after the first.
   loader: async ({ context, location }) => {

@@ -10,6 +10,7 @@ import { hasId } from "@/lib/predicates";
 import { Prose } from "../shared/prose";
 import { CastList } from "./cast-list";
 import { CrewList } from "./crew-list";
+import { CREDITS_PREVIEW_LIMIT } from "./media-credits-skeleton";
 
 interface MediaCreditsProps {
   credits: {
@@ -27,9 +28,6 @@ interface MediaCreditsProps {
     }[];
   };
 }
-
-/** Blockbusters list 100+ cast and 500+ crew; render a screenful until asked. */
-const CREDITS_PREVIEW_LIMIT = 20;
 
 export const MediaCredits = ({ credits }: MediaCreditsProps) => {
   const [showAllCast, setShowAllCast] = useState(false);

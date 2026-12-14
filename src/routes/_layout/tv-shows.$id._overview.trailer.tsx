@@ -34,8 +34,6 @@ const RouteComponent = () => {
 export const Route = createFileRoute("/_layout/tv-shows/$id/_overview/trailer")(
   {
     component: RouteComponent,
-    // The dialog shows its own loading. Infinity keeps the overview on screen while the route's code loads, where the router would otherwise show its page-sized pending view for at least 500ms.
-    pendingMs: Number.POSITIVE_INFINITY,
     loader: ({ context, params: { id } }) => {
       void context.queryClient
         .query({ ...tvVideosOptions(id), staleTime: "static" })

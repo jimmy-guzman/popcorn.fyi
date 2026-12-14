@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { MovieDiscoverList } from "@/components/movie/movie-discover-list";
+import { ListContentSkeleton } from "@/components/shared/list-content-skeleton";
 import {
   discoverMoviesOptions,
   DiscoverSchema,
@@ -24,6 +25,7 @@ const RouteComponent = () => {
 
 export const Route = createFileRoute("/_layout/movies/discover/_layout/")({
   component: RouteComponent,
+  pendingComponent: ListContentSkeleton,
   validateSearch: DiscoverSchema,
   loaderDeps: ({ search }) => ({
     page: search.page,

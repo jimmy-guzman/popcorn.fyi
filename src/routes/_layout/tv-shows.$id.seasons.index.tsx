@@ -4,6 +4,7 @@ import { TvIcon } from "lucide-react";
 import { isTruthy } from "remeda";
 
 import { PosterFrame } from "@/components/media/poster-frame";
+import { ListContentSkeleton } from "@/components/shared/list-content-skeleton";
 import { Prose } from "@/components/shared/prose";
 import {
   Empty,
@@ -16,6 +17,15 @@ import { tvDetailsOptions } from "@/data/tv/details";
 import { orEmpty } from "@/lib/array";
 import { year } from "@/lib/date";
 import { hasKey } from "@/lib/predicates";
+
+const RoutePending = () => (
+  <section className="flex w-full flex-col gap-8">
+    <Prose>
+      <h2>Seasons</h2>
+    </Prose>
+    <ListContentSkeleton />
+  </section>
+);
 
 const RouteComponent = () => {
   const { id } = Route.useParams();
@@ -83,6 +93,7 @@ const RouteComponent = () => {
 
 export const Route = createFileRoute("/_layout/tv-shows/$id/seasons/")({
   component: RouteComponent,
+  pendingComponent: RoutePending,
   loader: async ({ context, params: { id } }) => {
     await context.queryClient.query({
       ...tvDetailsOptions(id),

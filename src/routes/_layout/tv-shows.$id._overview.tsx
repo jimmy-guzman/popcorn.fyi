@@ -7,6 +7,7 @@ import { isTruthy } from "remeda";
 import { CastMember } from "@/components/media/cast-member";
 import { MediaOverviewList } from "@/components/media/media-overview-list";
 import { MediaShelf } from "@/components/media/media-shelf";
+import { MediaShelfSkeleton } from "@/components/media/media-shelf-skeleton";
 import { ShelfQuery } from "@/components/media/shelf-query";
 import { TVShowCard } from "@/components/tv/tv-show-card";
 import { buttonVariants } from "@/components/ui/button";
@@ -24,6 +25,13 @@ const CAST_LIMIT = 12;
 const viewAllClassName = cn(
   buttonVariants({ size: "sm", variant: "ghost" }),
   "touch-target",
+);
+
+const RoutePending = () => (
+  <div className="flex w-full flex-col gap-10">
+    <MediaShelfSkeleton title="Top cast" />
+    <MediaShelfSkeleton title="More like this" />
+  </div>
 );
 
 const RouteComponent = () => {
@@ -119,7 +127,10 @@ const RouteComponent = () => {
 
   return (
     <div className="flex w-full flex-col gap-10">
-      <ShelfQuery options={tvCreditsOptions(id)}>
+      <ShelfQuery
+        fallback={<MediaShelfSkeleton title="Top cast" />}
+        options={tvCreditsOptions(id)}
+      >
         {(credits) => {
           const cast = orEmpty(credits.cast).filter(hasId).slice(0, CAST_LIMIT);
 
@@ -145,7 +156,10 @@ const RouteComponent = () => {
           ) : null;
         }}
       </ShelfQuery>
-      <ShelfQuery options={tvRecommendationsOptions(id)}>
+      <ShelfQuery
+        fallback={<MediaShelfSkeleton title="More like this" />}
+        options={tvRecommendationsOptions(id)}
+      >
         {(recommendations) => {
           const related = orEmpty(recommendations.results);
 
@@ -186,6 +200,7 @@ const RouteComponent = () => {
 
 export const Route = createFileRoute("/_layout/tv-shows/$id/_overview")({
   component: RouteComponent,
+  pendingComponent: RoutePending,
   loader: ({ context, params: { id } }) => {
     void context.queryClient.query(tvSeriesProvidersOptions(id)).catch(noop);
 

@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { TvIcon } from "lucide-react";
 
 import { ListContent } from "@/components/shared/list-content";
+import { ListContentSkeleton } from "@/components/shared/list-content-skeleton";
 import { TVShowCard } from "@/components/tv/tv-show-card";
 import {
   Empty,
@@ -14,6 +15,13 @@ import {
 import { tvRecommendationsOptions } from "@/data/tv/details.recommendations";
 import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
+
+const RoutePending = () => (
+  <section className="flex w-full flex-col gap-4">
+    <h2 className="text-lg font-semibold tracking-tight">More like this</h2>
+    <ListContentSkeleton />
+  </section>
+);
 
 const RouteComponent = () => {
   const { id } = Route.useParams();
@@ -54,6 +62,7 @@ const RouteComponent = () => {
 
 export const Route = createFileRoute("/_layout/tv-shows/$id/recommendations")({
   component: RouteComponent,
+  pendingComponent: RoutePending,
   loader: async ({ context, params: { id } }) => {
     await context.queryClient.query({
       ...tvRecommendationsOptions(id),

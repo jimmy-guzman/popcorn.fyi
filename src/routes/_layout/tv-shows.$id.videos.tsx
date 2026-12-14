@@ -12,8 +12,29 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import { tvVideosOptions } from "@/data/tv/details.videos";
 import { orEmpty } from "@/lib/array";
+
+// Twelve cards fill two rows at the widest column count.
+const videoTiles = Array.from({ length: 12 }, (_, index) => index);
+
+const RoutePending = () => (
+  <section className="flex w-full flex-col gap-8">
+    <Prose>
+      <h2>Videos</h2>
+    </Prose>
+    <ListContent aria-hidden>
+      {videoTiles.map((tile) => (
+        <li className="flex flex-col gap-3" key={tile}>
+          <Skeleton className="aspect-video w-full" />
+          <Skeleton className="h-4 w-4/5" />
+          <Skeleton className="h-4 w-1/3" />
+        </li>
+      ))}
+    </ListContent>
+  </section>
+);
 
 const RouteComponent = () => {
   const { id } = Route.useParams();
@@ -55,6 +76,7 @@ const RouteComponent = () => {
 
 export const Route = createFileRoute("/_layout/tv-shows/$id/videos")({
   component: RouteComponent,
+  pendingComponent: RoutePending,
   loader: async ({ context, params: { id } }) => {
     await context.queryClient.query({
       ...tvVideosOptions(id),

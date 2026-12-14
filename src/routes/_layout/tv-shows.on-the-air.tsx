@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { isTruthy } from "remeda";
 
+import { ListPageSkeleton } from "@/components/shared/list-page-skeleton";
 import { ListPagination } from "@/components/shared/list-pagination";
 import { TVShowList } from "@/components/tv/tv-show-list";
 import { site } from "@/config/site";
@@ -10,6 +11,10 @@ import { orEmpty } from "@/lib/array";
 import { hasId } from "@/lib/predicates";
 import { seo } from "@/lib/seo";
 import { PaginationSchema } from "@/schemas/pagination";
+
+const RoutePending = () => (
+  <ListPageSkeleton title={site.pages.onTheAir.tvShows.title} />
+);
 
 const RouteComponent = () => {
   const search = Route.useSearch();
@@ -30,6 +35,7 @@ const RouteComponent = () => {
 
 export const Route = createFileRoute("/_layout/tv-shows/on-the-air")({
   component: RouteComponent,
+  pendingComponent: RoutePending,
   validateSearch: PaginationSchema,
   loaderDeps: ({ search: { page } }) => ({ page }),
   loader: async ({ context, deps }) => {

@@ -72,6 +72,27 @@ describe(ExternalLinks, () => {
     );
   });
 
+  it("should put the Wikipedia link after the IMDb link", async () => {
+    await render(<ExternalLinks options={movieExternalOptions(550)} />, {
+      queryData: [
+        [
+          ["movie", "details", 550, "external"],
+          {
+            imdb_url: "https://www.imdb.com/title/tt0137523",
+            wikidata_id: "Q190050",
+          },
+        ],
+        [["wikipedia", "Q190050"], "https://en.wikipedia.org/wiki/Fight_Club"],
+      ],
+    });
+
+    await screen.findByRole("link", { name: /wikipedia/iu });
+
+    expect(
+      screen.getAllByRole("link").map((link) => link.textContent.trim()),
+    ).toStrictEqual(["IMDb", "Wikipedia"]);
+  });
+
   it("should not link to Wikipedia for an item without an English article", async () => {
     await render(<ExternalLinks options={movieExternalOptions(550)} />, {
       queryData: [

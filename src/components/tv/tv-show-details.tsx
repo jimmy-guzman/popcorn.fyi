@@ -1,4 +1,4 @@
-import { Link, Outlet, useChildMatches } from "@tanstack/react-router";
+import { Link, Outlet } from "@tanstack/react-router";
 import { cn } from "cn";
 import { PlayIcon } from "lucide-react";
 import { isTruthy } from "remeda";
@@ -20,10 +20,8 @@ import { MediaStatus } from "../media/media-status";
 import { WatchProviders } from "../media/watch-providers";
 import { ExternalLinks } from "../shared/external-links";
 import { ShareButton } from "../shared/share-button";
+import { useIsSubPage } from "./tv-show-details-pending";
 import { TvShowDetailsTabs } from "./tv-show-details-tabs";
-
-/** The overview and the trailer dialog over it show the whole header. Every other page under a TV show leads with its own content. */
-const overviewRouteId = "/_layout/tv-shows/$id/_overview";
 
 interface TVShowDetailsProps {
   tvShow: {
@@ -60,10 +58,7 @@ export const TVShowDetails = ({ tvShow }: TVShowDetailsProps) => {
     ? { alt: tvShow.name ?? "TV show poster", path: tvShow.poster_path }
     : undefined;
 
-  const isSubPage = useChildMatches({
-    select: (matches) =>
-      matches.some((match) => !match.routeId.startsWith(overviewRouteId)),
-  });
+  const isSubPage = useIsSubPage();
 
   if (isSubPage) {
     return (
@@ -106,11 +101,11 @@ export const TVShowDetails = ({ tvShow }: TVShowDetailsProps) => {
                 <PlayIcon data-icon="inline-start" /> Trailer
               </Link>
             ) : null}
-            {isTruthy(tvShow.id) ? (
-              <ExternalLinks options={tvExternalOptions(tvShow.id)} />
-            ) : null}
             {isTruthy(tvShow.name) && isTruthy(tvShow.id) ? (
               <ShareButton title={tvShow.name} url={`/tv-shows/${tvShow.id}`} />
+            ) : null}
+            {isTruthy(tvShow.id) ? (
+              <ExternalLinks options={tvExternalOptions(tvShow.id)} />
             ) : null}
           </div>
         </>

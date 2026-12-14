@@ -7,10 +7,12 @@ import { isTruthy, take } from "remeda";
 import { MediaFeature } from "@/components/media/media-feature";
 import { MediaGenres } from "@/components/media/media-genres";
 import { MediaShelf } from "@/components/media/media-shelf";
+import { MediaShelfSkeleton } from "@/components/media/media-shelf-skeleton";
 import { MovieCard } from "@/components/movie/movie-card";
 import { PersonCard } from "@/components/people/person-card";
 import { TVShowCard } from "@/components/tv/tv-show-card";
 import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { site } from "@/config/site";
 import { movieLogoOptions } from "@/data/movie/details.logo";
 import { movieGenresOptions } from "@/data/movie/genres.list";
@@ -106,6 +108,28 @@ const FeaturedTitle = ({ featured }: FeaturedTitleProps) => {
     />
   );
 };
+
+const RoutePending = () => (
+  <div className="flex flex-col gap-10">
+    <div className="grid items-center gap-6 md:grid-cols-[3fr_2fr] md:gap-10">
+      <Skeleton className="aspect-video w-full" />
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-9 w-3/4 lg:h-10" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-2/3" />
+        </div>
+        <Skeleton className="h-8 w-32" />
+      </div>
+    </div>
+    <MediaShelfSkeleton title="Trending movies" />
+    <MediaShelfSkeleton title="Trending TV shows" />
+  </div>
+);
 
 const Home = () => {
   const { data: trending } = useSuspenseQuery(trendingAllOptions());
@@ -233,6 +257,7 @@ const Home = () => {
 
 export const Route = createFileRoute("/_layout/")({
   component: Home,
+  pendingComponent: RoutePending,
   loader: async ({ context }) => {
     const { queryClient } = context;
 

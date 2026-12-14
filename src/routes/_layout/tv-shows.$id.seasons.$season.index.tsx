@@ -15,11 +15,39 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import { tvDetailsOptions } from "@/data/tv/details";
 import { tvSeasonOptions } from "@/data/tv/details.season";
 import { orEmpty } from "@/lib/array";
 import { hasKey } from "@/lib/predicates";
 import { SeasonPathParamsSchema } from "@/schemas/path-params";
+
+// Six episodes fill a tall screen.
+const episodeSlots = Array.from({ length: 6 }, (_, index) => index);
+
+const RoutePending = () => (
+  <section aria-hidden className="flex w-full flex-col gap-8">
+    <Skeleton className="h-5 w-56" />
+    <div className="flex max-w-prose flex-col gap-3">
+      <Skeleton className="h-8 w-40" />
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-2/3" />
+    </div>
+    <ul className="flex flex-col gap-4">
+      {episodeSlots.map((slot) => (
+        <li className="flex flex-col gap-3 md:flex-row md:gap-4" key={slot}>
+          <Skeleton className="aspect-video w-full shrink-0 md:w-64" />
+          <div className="flex flex-1 flex-col gap-2 py-1">
+            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-3/4" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
 
 const RouteComponent = () => {
   const { id, season } = Route.useParams();
@@ -118,6 +146,7 @@ const RouteComponent = () => {
 
 export const Route = createFileRoute("/_layout/tv-shows/$id/seasons/$season/")({
   component: RouteComponent,
+  pendingComponent: RoutePending,
   params: {
     parse: (params) => v.parse(SeasonPathParamsSchema, params),
   },

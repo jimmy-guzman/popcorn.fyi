@@ -6,6 +6,7 @@ import * as v from "valibot";
 
 import { MovieCard } from "@/components/movie/movie-card";
 import { ListContent } from "@/components/shared/list-content";
+import { ListContentSkeleton } from "@/components/shared/list-content-skeleton";
 import { Prose } from "@/components/shared/prose";
 import {
   Empty,
@@ -14,12 +15,27 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import { site } from "@/config/site";
 import { collectionOptions } from "@/data/collection";
 import { orEmpty } from "@/lib/array";
 import { seo } from "@/lib/seo";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 import { PathParamsSchema } from "@/schemas/path-params";
+
+const RoutePending = () => (
+  <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-4">
+      <Skeleton className="h-10 w-2/3" />
+      <div className="flex max-w-prose flex-col gap-2">
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-1/2" />
+      </div>
+    </div>
+    <ListContentSkeleton />
+  </div>
+);
 
 const RouteComponent = () => {
   const { id } = Route.useParams();
@@ -62,6 +78,7 @@ const RouteComponent = () => {
 
 export const Route = createFileRoute("/_layout/collections/$id")({
   component: RouteComponent,
+  pendingComponent: RoutePending,
   params: {
     parse: (params) => v.parse(PathParamsSchema, params),
   },
