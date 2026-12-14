@@ -22,8 +22,8 @@ const renderNothing = () => null;
 
 const ExternalLinksSkeleton = () => (
   <>
-    <Skeleton className="h-8 w-24" />
     <Skeleton className="h-8 w-20" />
+    <Skeleton className="h-8 w-24" />
   </>
 );
 
@@ -61,6 +61,20 @@ const ExternalLinksList = <TQueryKey extends QueryKey>({
 
   return (
     <>
+      {isTruthy(data.imdb_url) && (
+        <a
+          className={cn(buttonVariants({ variant: "outline" }), "touch-target")}
+          href={data.imdb_url}
+          rel="noreferrer"
+          target="_blank"
+        >
+          IMDb{" "}
+          <span
+            className="iconify size-4 simple-icons--imdb"
+            data-icon="inline-end"
+          />
+        </a>
+      )}
       {isTruthy(wikidataId) && (
         // Wikidata failing hides only its own link, since the IMDb link comes from TMDB.
         <CatchBoundary
@@ -81,20 +95,6 @@ const ExternalLinksList = <TQueryKey extends QueryKey>({
           </ClientOnly>
         </CatchBoundary>
       )}
-      {isTruthy(data.imdb_url) && (
-        <a
-          className={cn(buttonVariants({ variant: "outline" }), "touch-target")}
-          href={data.imdb_url}
-          rel="noreferrer"
-          target="_blank"
-        >
-          IMDb{" "}
-          <span
-            className="iconify size-4 simple-icons--imdb"
-            data-icon="inline-end"
-          />
-        </a>
-      )}
     </>
   );
 };
@@ -102,7 +102,8 @@ const ExternalLinksList = <TQueryKey extends QueryKey>({
 /**
  * Links to a movie's, TV show's, or person's pages on other sites. The links
  * supplement the page, so a failed lookup renders nothing instead of reaching
- * the route's error boundary.
+ * the route's error boundary. Wikipedia comes last and is often missing, so
+ * render the links at the end of a row: then its empty slot moves no button.
  */
 export const ExternalLinks = <TQueryKey extends QueryKey>({
   options,

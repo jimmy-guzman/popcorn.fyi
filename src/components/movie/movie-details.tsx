@@ -1,4 +1,4 @@
-import { Link, Outlet, useChildMatches } from "@tanstack/react-router";
+import { Link, Outlet } from "@tanstack/react-router";
 import { cn } from "cn";
 import { LayersIcon, PlayIcon } from "lucide-react";
 import { isTruthy } from "remeda";
@@ -21,12 +21,10 @@ import { MediaStatus } from "../media/media-status";
 import { WatchProviders } from "../media/watch-providers";
 import { ExternalLinks } from "../shared/external-links";
 import { ShareButton } from "../shared/share-button";
+import { useIsSubPage } from "./movie-details-pending";
 import { MovieDetailsTabs } from "./movie-details-tabs";
 
 const ONE_MINUTE_MS = 60_000;
-
-/** The overview and the trailer dialog over it show the whole header. Every other page under a movie leads with its own content. */
-const overviewRouteId = "/_layout/movies/$id/_overview";
 
 interface MovieDetailsProps {
   movie: {
@@ -62,10 +60,7 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
       }
     : undefined;
 
-  const isSubPage = useChildMatches({
-    select: (matches) =>
-      matches.some((match) => !match.routeId.startsWith(overviewRouteId)),
-  });
+  const isSubPage = useIsSubPage();
 
   if (isSubPage) {
     return (
@@ -108,9 +103,6 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
                 <PlayIcon data-icon="inline-start" /> Trailer
               </Link>
             ) : null}
-            {isTruthy(movie.id) ? (
-              <ExternalLinks options={movieExternalOptions(movie.id)} />
-            ) : null}
             {isTruthy(movie.belongs_to_collection?.id) ? (
               <Link
                 className={buttonVariants({ variant: "outline" })}
@@ -122,6 +114,9 @@ export const MovieDetails = ({ movie }: MovieDetailsProps) => {
             ) : null}
             {isTruthy(movie.title) && isTruthy(movie.id) ? (
               <ShareButton title={movie.title} url={`/movies/${movie.id}`} />
+            ) : null}
+            {isTruthy(movie.id) ? (
+              <ExternalLinks options={movieExternalOptions(movie.id)} />
             ) : null}
           </div>
         </>

@@ -8,6 +8,7 @@ import { Prose } from "@/components/shared/prose";
 import { TvSeasonBreadcrumb } from "@/components/tv/tv-season-breadcrumb";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { tvEpisodeOptions } from "@/data/tv/details.episode";
 import { tvSeasonOptions } from "@/data/tv/details.season";
 import { orEmpty } from "@/lib/array";
@@ -15,6 +16,20 @@ import { date } from "@/lib/date";
 import { hasKey } from "@/lib/predicates";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 import { EpisodePathParamsSchema } from "@/schemas/path-params";
+
+const RoutePending = () => (
+  <section aria-hidden className="flex w-full flex-col gap-8">
+    <Skeleton className="h-5 w-72" />
+    <Skeleton className="h-8 w-1/2" />
+    <Skeleton className="aspect-video w-full max-w-3xl" />
+    <Skeleton className="h-5 w-48" />
+    <div className="flex max-w-prose flex-col gap-2">
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-1/2" />
+    </div>
+  </section>
+);
 
 const RouteComponent = () => {
   const { episode, id, season } = Route.useParams();
@@ -119,6 +134,7 @@ export const Route = createFileRoute(
   "/_layout/tv-shows/$id/seasons/$season/episodes/$episode",
 )({
   component: RouteComponent,
+  pendingComponent: RoutePending,
   params: {
     parse: (params) => v.parse(EpisodePathParamsSchema, params),
   },

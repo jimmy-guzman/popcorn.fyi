@@ -4,12 +4,19 @@ import { isTruthy } from "remeda";
 import * as v from "valibot";
 
 import { MovieDetails } from "@/components/movie/movie-details";
+import { MovieDetailsPending } from "@/components/movie/movie-details-pending";
 import { site } from "@/config/site";
 import { movieDetailsOptions } from "@/data/movie/details";
 import { movieExternalOptions } from "@/data/movie/details.external";
 import { seo } from "@/lib/seo";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 import { PathParamsSchema } from "@/schemas/path-params";
+
+const RoutePending = () => {
+  const { id } = Route.useParams();
+
+  return <MovieDetailsPending id={id} />;
+};
 
 const RouteComponent = () => {
   const { id } = Route.useParams();
@@ -21,6 +28,7 @@ const RouteComponent = () => {
 
 export const Route = createFileRoute("/_layout/movies/$id")({
   component: RouteComponent,
+  pendingComponent: RoutePending,
   params: {
     parse: (params) => v.parse(PathParamsSchema, params),
   },

@@ -411,6 +411,31 @@ test.describe("Movie details", () => {
   });
 });
 
+test("should show a person's tabs and known-for placeholder while the person loads", async ({
+  page,
+}) => {
+  await page.goto("/movies/550/credits");
+  await page.waitForLoadState("networkidle");
+  const { promise, resolve } = Promise.withResolvers<undefined>();
+  await page.route("**/_serverFn/**", async (route) => {
+    await promise;
+    await route.continue();
+  });
+
+  try {
+    await page.locator("#cast-list").getByRole("link").first().click();
+
+    await expect(
+      page.getByRole("tab", { name: "Known for", selected: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Known for" }),
+    ).toBeVisible();
+  } finally {
+    resolve(undefined);
+  }
+});
+
 test.describe("Trailer", () => {
   test("should leave the title page on Back after closing a trailer opened from it", async ({
     page,

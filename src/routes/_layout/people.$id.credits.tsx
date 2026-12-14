@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ClapperboardIcon } from "lucide-react";
 
 import { PersonFilmography } from "@/components/people/person-filmography";
+import { PersonFilmographySkeleton } from "@/components/people/person-filmography-skeleton";
 import {
   Empty,
   EmptyDescription,
@@ -46,6 +47,7 @@ const RouteComponent = () => {
 
 export const Route = createFileRoute("/_layout/people/$id/credits")({
   component: RouteComponent,
+  pendingComponent: PersonFilmographySkeleton,
   validateSearch: FilmographySearchSchema,
   loader: async ({ context, params: { id } }) => {
     const [person] = await Promise.all([

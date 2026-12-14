@@ -4,12 +4,19 @@ import { isTruthy } from "remeda";
 import * as v from "valibot";
 
 import { PersonDetails } from "@/components/people/person-details";
+import { PersonDetailsPending } from "@/components/people/person-details-pending";
 import { site } from "@/config/site";
 import { personDetailsOptions } from "@/data/people/details";
 import { personExternalOptions } from "@/data/people/details.external";
 import { seo } from "@/lib/seo";
 import { tmdbImageUrl } from "@/lib/tmdb-images";
 import { PathParamsSchema } from "@/schemas/path-params";
+
+const RoutePending = () => {
+  const { id } = Route.useParams();
+
+  return <PersonDetailsPending id={id} />;
+};
 
 const RouteComponent = () => {
   const { id } = Route.useParams();
@@ -20,6 +27,7 @@ const RouteComponent = () => {
 
 export const Route = createFileRoute("/_layout/people/$id")({
   component: RouteComponent,
+  pendingComponent: RoutePending,
   params: {
     parse: (params) => v.parse(PathParamsSchema, params),
   },

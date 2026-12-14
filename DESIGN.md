@@ -82,6 +82,7 @@ These patterns repeat across the site. Reuse one before building another:
 - **Filters:** `DiscoverFilterBar`. Each filter is a button that shows its value once set. On a phone the filters live in a bottom panel, and the ones that are set stay in the row.
 - **Title header:** `MediaDetailView` gives Overview the full header with the backdrop. A phone shows the backdrop as a short strip, so the title stays on the first screen. A tablet shows the whole frame, up to half the screen, with the poster and the title on its faded lower part. From 1280px it is a strip again. The ratings and genres run the full width under the poster on a phone. `MediaDetailSummary` gives every other tab a small poster, the name, and one line of facts.
 - **Empty state:** the shadcn `Empty` component.
+- **Loading:** a route that waits on its data gives the router a `pendingComponent` in the shape of its page, built from skeletons such as `ListContentSkeleton` and `MediaShelfSkeleton`. It keeps the text a page knows before its data arrives, like a list's title or a title's tabs. The router shows it after 300ms, so a fast load swaps pages without a placeholder. A route with no `pendingComponent` keeps the last page on screen until the next one is ready.
 
 ## Do's and don'ts
 

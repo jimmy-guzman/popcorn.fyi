@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ImageIcon } from "lucide-react";
 
 import { MediaImageGrid } from "@/components/media/media-image-grid";
+import { MediaImageGridSkeleton } from "@/components/media/media-image-grid-skeleton";
 import { Prose } from "@/components/shared/prose";
 import {
   Empty,
@@ -13,6 +14,15 @@ import {
 } from "@/components/ui/empty";
 import { personImagesOptions } from "@/data/people/details.images";
 import { orEmpty } from "@/lib/array";
+
+const RoutePending = () => (
+  <section className="flex w-full flex-col gap-8">
+    <Prose>
+      <h2>Images</h2>
+    </Prose>
+    <MediaImageGridSkeleton aspect="poster" />
+  </section>
+);
 
 const RouteComponent = () => {
   const { id } = Route.useParams();
@@ -47,6 +57,7 @@ const RouteComponent = () => {
 
 export const Route = createFileRoute("/_layout/people/$id/images")({
   component: RouteComponent,
+  pendingComponent: RoutePending,
   loader: async ({ context, params: { id } }) => {
     await context.queryClient.query({
       ...personImagesOptions(id),
